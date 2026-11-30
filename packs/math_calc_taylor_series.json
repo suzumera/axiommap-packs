@@ -1441,6 +1441,18 @@
         "math.calc.t06_exp_power_derivatives"
       ],
       "required_math_node_ids": [
+        "math.alg.abs_triangle_multiplicative",
+        "math.alg.abs_value_def",
+        "math.alg.equality_inequality_chain_rule",
+        "math.alg.geometric_finite_sum_limit",
+        "math.alg.nonzero_scalar_division",
+        "math.alg.real_inequality_order_props",
+        "math.alg.real_power_exponent_laws",
+        "math.alg.real_transposition",
+        "math.calc.abs_value_limit_zero_equiv",
+        "math.calc.exp_as_inverse_log_def",
+        "math.calc.limit_linearity_constant",
+        "math.calc.limit_scalar_multiple",
         "math.calc.m25_integral_monotonicity_squeeze"
       ],
       "assumptions": [
@@ -1452,27 +1464,40 @@
           "order": 1,
           "granularity_level": 1,
           "parent_step_id": null,
-          "from_latex": "f(x) = e^x,\\quad f'(x) = e^x",
-          "to_latex": "e^x = \\sum_{k=0}^{\\infty} \\frac{x^k}{k!}\\quad (\\forall x \\in \\mathbb{R})",
-          "operation_label": "高階導関数の評価と剰余項の収束証明",
-          "explanation": "e^xのすべての高階導関数がe^xに等しいことを用い、ラグランジュ剰余項が全実数上で0に収束することを示して級数展開を導く。",
+          "from_latex": "f(x) = e^x,\\quad f'(x) = e^x\\quad (x \\in \\mathbb{R})",
+          "to_latex": "e^x = \\sum_{k=0}^{\\infty} \\frac{x^k}{k!} = 1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots\\quad (\\forall x \\in \\mathbb{R})",
+          "operation_label": "高階導関数の評価と剰余項の収束による展開の導出",
+          "explanation": "指数関数 e^x の任意の階数の導関数が e^x 自身に等しいことを用いて有限次のマクローリン展開式とラグランジュ剰余項を構成し、全実数上で剰余項の絶対値の上界が指数的に減衰して 0 に収束することをはさみうちの原理で示して無限級数展開を導く。",
           "used_node_ids": [
+            "math.alg.abs_triangle_multiplicative",
+            "math.alg.abs_value_def",
+            "math.alg.equality_inequality_chain_rule",
+            "math.alg.geometric_finite_sum_limit",
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_inequality_order_props",
+            "math.alg.real_power_exponent_laws",
+            "math.alg.real_transposition",
+            "math.calc.abs_value_limit_zero_equiv",
+            "math.calc.exp_as_inverse_log_def",
+            "math.calc.limit_linearity_constant",
+            "math.calc.limit_scalar_multiple",
             "math.calc.m25_integral_monotonicity_squeeze",
             "math.calc.t05_maclaurin_series_def",
             "math.calc.t06_exp_power_derivatives"
           ],
-          "sympy_check_hint": "series(exp(x), x, 0, 6)"
+          "sympy_check_hint": null
         },
         {
           "step_id": "s2_1",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "f^{(k)}(x) = e^x \\implies f^{(k)}(0) = 1",
+          "from_latex": "f(x) = e^x,\\quad f'(x) = e^x",
           "to_latex": "e^x = \\sum_{k=0}^{n} \\frac{x^k}{k!} + R_n(x; 0),\\quad R_n(x; 0) = \\frac{e^{\\theta x}}{(n+1)!} x^{n+1}\\ (0 < \\theta < 1)",
-          "operation_label": "マクローリンの定理の適用",
-          "explanation": "(e^x)'=e^xより任意のk階導関数はe^xであり、原点での値f^{(k)}(0)=1を用いてマクローリンの定理を適用する。",
+          "operation_label": "高階導関数の評価とマクローリンの定理の適用",
+          "explanation": "微分法則 (e^x)'=e^x を反復適用してすべての k 階導関数 f^{(k)}(x)=e^x および原点での値 f^{(k)}(0)=1 を求め、マクローリンの定理に代入して剰余項付きの有限展開式を得る。",
           "used_node_ids": [
+            "math.calc.exp_as_inverse_log_def",
             "math.calc.t05_maclaurin_series_def",
             "math.calc.t06_exp_power_derivatives"
           ],
@@ -1483,12 +1508,18 @@
           "order": 3,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "0 \\le |R_n(x; 0)| \\le e^{|x|} \\frac{|x|^{n+1}}{(n+1)!},\\quad \\lim_{n\\to\\infty}\\frac{|x|^{n+1}}{(n+1)!} = 0",
-          "to_latex": "\\lim_{n \\to \\infty} R_n(x; 0) = 0",
-          "operation_label": "はさみうちの原理による剰余項の収束",
-          "explanation": "e^{θx}≦e^{|x|}で上界を評価し、階乗の増大度がべき乗より速いことからはさみうちの原理により剰余項が0に収束する。",
+          "from_latex": "R_n(x; 0) = \\frac{e^{\\theta x}}{(n+1)!} x^{n+1}\\quad (0 < \\theta < 1)",
+          "to_latex": "0 \\le |R_n(x; 0)| \\le e^{|x|} \\frac{|x|^{n+1}}{(n+1)!}",
+          "operation_label": "剰余項の絶対値の上界評価",
+          "explanation": "剰余項 R_n(x; 0) に絶対値を取り、指数関数の正値性と 0 < θ < 1 による不等式 e^{θx} ≦ e^{|x|} を用いて |R_n(x; 0)| の上界を得る。",
           "used_node_ids": [
-            "math.calc.m25_integral_monotonicity_squeeze"
+            "math.alg.abs_triangle_multiplicative",
+            "math.alg.abs_value_def",
+            "math.alg.equality_inequality_chain_rule",
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_inequality_order_props",
+            "math.calc.exp_as_inverse_log_def",
+            "math.calc.t06_exp_power_derivatives"
           ],
           "sympy_check_hint": null
         },
@@ -1497,16 +1528,261 @@
           "order": 4,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
+          "from_latex": "0 \\le |R_n(x; 0)| \\le e^{|x|} \\frac{|x|^{n+1}}{(n+1)!}",
+          "to_latex": "\\lim_{n \\to \\infty} R_n(x; 0) = 0",
+          "operation_label": "縮小比の評価とはさみうちの原理による剰余項の収束",
+          "explanation": "N > 2|x| となる自然数 N を固定して上界を公比 1/2 の等比数列で抑え、その極限が 0 になることからはさみうちの原理により剰余項が 0 に収束することを示す。",
+          "used_node_ids": [
+            "math.alg.equality_inequality_chain_rule",
+            "math.alg.geometric_finite_sum_limit",
+            "math.alg.real_inequality_order_props",
+            "math.alg.real_power_exponent_laws",
+            "math.calc.abs_value_limit_zero_equiv",
+            "math.calc.limit_scalar_multiple",
+            "math.calc.m25_integral_monotonicity_squeeze"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4",
+          "order": 5,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
           "from_latex": "\\lim_{n \\to \\infty} R_n(x; 0) = 0",
-          "to_latex": "e^x = \\sum_{k=0}^{\\infty} \\frac{x^k}{k!}\\quad (\\forall x \\in \\mathbb{R})",
-          "operation_label": "無限級数展開の確定",
-          "explanation": "すべての実数xで剰余項が0に収束するため、e^xのマクローリン級数が全実数上で収束しe^xに一致する。",
+          "to_latex": "e^x = \\sum_{k=0}^{\\infty} \\frac{x^k}{k!} = 1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots\\quad (\\forall x \\in \\mathbb{R})",
+          "operation_label": "部分和の極限による無限級数展開の確定",
+          "explanation": "有限展開式を移項して n → ∞ の極限を取り、すべての実数 x に対してマクローリン級数が e^x に収束して一致することを確定し、低次項を書き下す。",
+          "used_node_ids": [
+            "math.alg.real_transposition",
+            "math.calc.limit_linearity_constant",
+            "math.calc.t05_maclaurin_series_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_1",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "f(x) = e^x,\\quad f'(x) = e^x",
+          "to_latex": "f^{(k)}(x) = e^x\\quad (\\forall k \\in \\mathbb{Z}_{\\ge 0})",
+          "operation_label": "指数関数の微分公式の反復適用",
+          "explanation": "指数関数の導関数公式 (e^x)' = e^x を k=0 の f^{(0)}(x) = e^x から始めて k 回反復適用することで、すべての非負整数 k に対して f^{(k)}(x) = e^x が成り立つことを得る。",
+          "used_node_ids": [
+            "math.calc.t06_exp_power_derivatives"
+          ],
+          "sympy_check_hint": "diff(exp(x), x) == exp(x)"
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 7,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "f^{(k)}(x) = e^x\\quad (\\forall k \\in \\mathbb{Z}_{\\ge 0})",
+          "to_latex": "f^{(k)}(0) = e^0 = 1\\quad (\\forall k \\in \\mathbb{Z}_{\\ge 0})",
+          "operation_label": "x = 0 の代入による微係数の評価",
+          "explanation": "得られた式 f^{(k)}(x) = e^x に x = 0 を代入し、自然指数関数の定義 e^x := ln^{-1}(x) と ln(1) = 0 より e^0 = 1 となることから f^{(k)}(0) = 1 を得る。",
+          "used_node_ids": [
+            "math.calc.exp_as_inverse_log_def"
+          ],
+          "sympy_check_hint": "exp(0) == 1"
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "f^{(k)}(0) = e^0 = 1\\quad (\\forall k \\in \\mathbb{Z}_{\\ge 0})",
+          "to_latex": "e^x = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!} x^k + \\frac{f^{(n+1)}(\\theta x)}{(n+1)!} x^{n+1}\\quad (0 < \\theta < 1)",
+          "operation_label": "マクローリンの定理の適用・導入",
+          "explanation": "f(x) = e^x は全実数上で任意回微分可能であるため、マクローリンの定理を適用して n 次多項式部分和とラグランジュ剰余項の和として展開式を立てる。",
+          "used_node_ids": [
+            "math.calc.t05_maclaurin_series_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_4",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "e^x = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!} x^k + \\frac{f^{(n+1)}(\\theta x)}{(n+1)!} x^{n+1}\\quad (0 < \\theta < 1)",
+          "to_latex": "e^x = \\sum_{k=0}^{n} \\frac{x^k}{k!} + R_n(x; 0),\\quad R_n(x; 0) = \\frac{e^{\\theta x}}{(n+1)!} x^{n+1}\\ (0 < \\theta < 1)",
+          "operation_label": "導関数の値の代入による展開式の具体化",
+          "explanation": "係数部分の f^{(k)}(0) に 1 を代入し、剰余項部分の f^{(n+1)}(\\theta x) に f^{(n+1)}(u) = e^u の u = \\theta x での値 e^{\\theta x} を代入して、剰余項 R_n(x; 0) を明示する。",
+          "used_node_ids": [
+            "math.calc.t05_maclaurin_series_def",
+            "math.calc.t06_exp_power_derivatives"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "R_n(x; 0) = \\frac{e^{\\theta x}}{(n+1)!} x^{n+1}\\quad (0 < \\theta < 1)",
+          "to_latex": "|R_n(x; 0)| = \\frac{|e^{\\theta x}|\\,|x|^{n+1}}{(n+1)!}\\quad (0 < \\theta < 1)",
+          "operation_label": "両辺の絶対値と積・商の分解法則の適用",
+          "explanation": "剰余項の定義式の両辺の絶対値を取り、非零正数 (n+1)! > 0 に対する絶対値の商の法則と実数の絶対値の乗法性 |xy|=|x||y| を適用して各項の絶対値に分解する。",
+          "used_node_ids": [
+            "math.alg.abs_triangle_multiplicative",
+            "math.alg.abs_value_def",
+            "math.alg.nonzero_scalar_division"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "|R_n(x; 0)| = \\frac{|e^{\\theta x}|\\,|x|^{n+1}}{(n+1)!}\\quad (0 < \\theta < 1)",
+          "to_latex": "0 \\le |R_n(x; 0)| = \\frac{e^{\\theta x}\\,|x|^{n+1}}{(n+1)!}\\quad (0 < \\theta < 1)",
+          "operation_label": "絶対値の非負性と指数関数の正値性の適用",
+          "explanation": "絶対値の定義により 0 ≦ |R_n(x; 0)| であり、かつ指数関数 e^{\\theta x} > 0 であるため |e^{\\theta x}| = e^{\\theta x} となることを適用する。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.calc.exp_as_inverse_log_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "0 \\le |R_n(x; 0)| = \\frac{e^{\\theta x}\\,|x|^{n+1}}{(n+1)!}\\quad (0 < \\theta < 1)",
+          "to_latex": "0 \\le |R_n(x; 0)| = \\frac{e^{\\theta x}\\,|x|^{n+1}}{(n+1)!},\\quad e^{\\theta x} \\le e^{|x|}",
+          "operation_label": "指数の上界評価と指数関数の単調性の適用",
+          "explanation": "絶対値の定義より x ≦ |x| であり、0 < \\theta < 1 かつ |x| ≧ 0 に対して不等式の定数倍保存則を適用すると \\theta x ≦ \\theta |x| ≦ |x| となる。さらに (e^u)' = e^u > 0 による単調増加性から e^{\\theta x} ≦ e^{|x|} を得る。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.alg.real_inequality_order_props",
+            "math.calc.t06_exp_power_derivatives"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "0 \\le |R_n(x; 0)| = \\frac{e^{\\theta x}\\,|x|^{n+1}}{(n+1)!},\\quad e^{\\theta x} \\le e^{|x|}",
+          "to_latex": "0 \\le |R_n(x; 0)| \\le e^{|x|} \\frac{|x|^{n+1}}{(n+1)!}",
+          "operation_label": "非負因数の乗算と等式・不等式の連結",
+          "explanation": "不等式 e^{\\theta x} ≦ e^{|x|} の両辺に非負の定数 |x|^{n+1}/(n+1)! ≧ 0 を掛けて不等号の向きを保ち、等式と不等式の連結推論規則により 0 ≦ |R_n(x; 0)| ≦ e^{|x|} |x|^{n+1}/(n+1)! を得る。",
+          "used_node_ids": [
+            "math.alg.equality_inequality_chain_rule",
+            "math.alg.real_inequality_order_props"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "0 \\le |R_n(x; 0)| \\le e^{|x|} \\frac{|x|^{n+1}}{(n+1)!}",
+          "to_latex": "0 \\le |R_n(x; 0)| \\le e^{|x|} \\frac{|x|^N}{N!} \\left(\\frac{1}{2}\\right)^{n+1-N}\\quad (n \\ge N > 2|x|)",
+          "operation_label": "固定自然数 N を用いた階乗比の縮小評価",
+          "explanation": "x \\in \\mathbb{R} に対して N > 2|x| を満たす自然数 N を 1 つ固定すると、n ≧ N のとき各因子 k = N+1, ..., n+1 で |x|/k < |x|/N < 1/2 が成り立つため、指数法則と不等式の積の保存則より |x|^{n+1}/(n+1)! ≦ (|x|^N/N!)(1/2)^{n+1-N} で上界を抑えることができる。",
+          "used_node_ids": [
+            "math.alg.equality_inequality_chain_rule",
+            "math.alg.real_inequality_order_props",
+            "math.alg.real_power_exponent_laws"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "0 \\le |R_n(x; 0)| \\le e^{|x|} \\frac{|x|^N}{N!} \\left(\\frac{1}{2}\\right)^{n+1-N}\\quad (n \\ge N > 2|x|)",
+          "to_latex": "0 \\le |R_n(x; 0)| \\le e^{|x|} \\frac{|x|^N}{N!} \\left(\\frac{1}{2}\\right)^{n+1-N},\\quad \\lim_{n \\to \\infty} e^{|x|} \\frac{|x|^N}{N!} \\left(\\frac{1}{2}\\right)^{n+1-N} = 0",
+          "operation_label": "等比数列の極限消滅則と定数倍法則の適用",
+          "explanation": "縮小比 \\gamma = 1/2 は 0 ≦ \\gamma < 1 を満たすため \\lim_{n \\to \\infty} (1/2)^{n+1-N} = 0 となり、n に依存しない定数 e^{|x|}|x|^N/N! に対する極限の定数倍法則より上界の極限が 0 になる。",
+          "used_node_ids": [
+            "math.alg.geometric_finite_sum_limit",
+            "math.calc.limit_scalar_multiple"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 16,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "0 \\le |R_n(x; 0)| \\le e^{|x|} \\frac{|x|^N}{N!} \\left(\\frac{1}{2}\\right)^{n+1-N},\\quad \\lim_{n \\to \\infty} e^{|x|} \\frac{|x|^N}{N!} \\left(\\frac{1}{2}\\right)^{n+1-N} = 0",
+          "to_latex": "\\lim_{n \\to \\infty} |R_n(x; 0)| = 0",
+          "operation_label": "はさみうちの原理の適用",
+          "explanation": "下界が 0 であり上界の極限が 0 であることから、はさみうちの原理により \\lim_{n \\to \\infty} |R_n(x; 0)| = 0 を得る。",
+          "used_node_ids": [
+            "math.calc.m25_integral_monotonicity_squeeze"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_4",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\lim_{n \\to \\infty} |R_n(x; 0)| = 0",
+          "to_latex": "\\lim_{n \\to \\infty} R_n(x; 0) = 0",
+          "operation_label": "絶対値の極限消滅と極限値の同値性の適用",
+          "explanation": "|R_n(x; 0) - 0| = |R_n(x; 0)| の極限が 0 であることは R_n(x; 0) の極限が 0 であることと同値であるため、\\lim_{n \\to \\infty} R_n(x; 0) = 0 を得る。",
+          "used_node_ids": [
+            "math.calc.abs_value_limit_zero_equiv"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\lim_{n \\to \\infty} R_n(x; 0) = 0",
+          "to_latex": "\\sum_{k=0}^{n} \\frac{x^k}{k!} = e^x - R_n(x; 0),\\quad \\lim_{n \\to \\infty} R_n(x; 0) = 0",
+          "operation_label": "有限展開式の移項と極限結果の合流",
+          "explanation": "ステップ s2_1 で導出した有限展開式 e^x = \\sum_{k=0}^{n} \\frac{x^k}{k!} + R_n(x; 0) に対して R_n(x; 0) を左辺に移項し、部分和を e^x - R_n(x; 0) として極限結果 \\lim_{n \\to \\infty} R_n(x; 0) = 0 と並べる。",
+          "used_node_ids": [
+            "math.alg.real_transposition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\sum_{k=0}^{n} \\frac{x^k}{k!} = e^x - R_n(x; 0),\\quad \\lim_{n \\to \\infty} R_n(x; 0) = 0",
+          "to_latex": "e^x = \\lim_{n \\to \\infty} \\sum_{k=0}^{n} \\frac{x^k}{k!} = \\sum_{k=0}^{\\infty} \\frac{x^k}{k!}\\quad (\\forall x \\in \\mathbb{R})",
+          "operation_label": "極限の線形性とマクローリン級数収束判定の適用",
+          "explanation": "部分和の等式で n \\to \\infty の極限を取ると、定数の極限と極限の加法性より e^x - 0 = e^x に収束し、マクローリン級数展開の収束条件より無限級数がすべての実数 x 上で e^x に等しくなる。",
+          "used_node_ids": [
+            "math.calc.limit_linearity_constant",
+            "math.calc.t05_maclaurin_series_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 20,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "e^x = \\lim_{n \\to \\infty} \\sum_{k=0}^{n} \\frac{x^k}{k!} = \\sum_{k=0}^{\\infty} \\frac{x^k}{k!}\\quad (\\forall x \\in \\mathbb{R})",
+          "to_latex": "e^x = \\sum_{k=0}^{\\infty} \\frac{x^k}{k!} = 1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots\\quad (\\forall x \\in \\mathbb{R})",
+          "operation_label": "級数の低次項の展開表示",
+          "explanation": "和の記号の最初の 4 項 k = 0, 1, 2, 3 を具体的に書き出し、0! = 1, 1! = 1, x^0 = 1, x^1 = x を用いて各項を明示した展開式を得る。",
           "used_node_ids": [
             "math.calc.t05_maclaurin_series_def"
           ],
           "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-11-30T05:02:30.560374+00:00"
     },
     {
       "id": "deriv.math.calc.t08_maclaurin_sin_cos",
@@ -1518,8 +1794,18 @@
         "math.calc.m31_trig_derivatives"
       ],
       "required_math_node_ids": [
+        "math.alg.abs_triangle_multiplicative",
+        "math.alg.abs_value_def",
+        "math.alg.geometric_finite_sum_limit",
+        "math.alg.nonzero_scalar_division",
+        "math.alg.real_addition_associativity",
+        "math.alg.real_additive_identity",
+        "math.alg.real_inequality_order_props",
+        "math.calc.abs_value_limit_zero_equiv",
+        "math.calc.limit_scalar_multiple",
         "math.calc.m25_integral_monotonicity_squeeze",
-        "math.calc.m36_derivative_linearity"
+        "math.calc.m36_derivative_linearity",
+        "math.calc.m37_trig_pythagorean_addition"
       ],
       "assumptions": [
         "x \\in \\mathbb{R}"
@@ -1531,16 +1817,25 @@
           "granularity_level": 1,
           "parent_step_id": null,
           "from_latex": "(\\sin x)' = \\cos x,\\quad (\\cos x)' = -\\sin x",
-          "to_latex": "\\sin x = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(2m+1)!} x^{2m+1},\\quad \\cos x = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(2m)!} x^{2m}",
-          "operation_label": "周期的導関数の計算と剰余項評価",
-          "explanation": "正弦・余弦の4周期の高階導関数と|sin|, |cos|≦1の有界性から剰余項の0収束を示し、マクローリン展開を導出する。",
+          "to_latex": "\\sin x = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(2m+1)!} x^{2m+1},\\quad \\cos x = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(2m)!} x^{2m}\\\\",
+          "operation_label": "高階導関数の周期構造の導出と剰余項の0収束によるマクローリン展開",
+          "explanation": "正弦・余弦の2階導関数による符号反転の反復から原点での高階微分係数を求め、ピタゴラス恒等式とはさみうちの原理で剰余項の0収束を示したのち、零項を除いてマクローリン展開を導出する。",
           "used_node_ids": [
+            "math.alg.abs_triangle_multiplicative",
+            "math.alg.abs_value_def",
+            "math.alg.geometric_finite_sum_limit",
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_addition_associativity",
+            "math.alg.real_additive_identity",
+            "math.alg.real_inequality_order_props",
+            "math.calc.abs_value_limit_zero_equiv",
+            "math.calc.limit_scalar_multiple",
             "math.calc.m25_integral_monotonicity_squeeze",
             "math.calc.m31_trig_derivatives",
             "math.calc.m36_derivative_linearity",
-            "math.calc.t05_maclaurin_series_def"
+            "math.calc.m37_trig_pythagorean_addition"
           ],
-          "sympy_check_hint": "[series(sin(x), x, 0, 7), series(cos(x), x, 0, 7)]"
+          "sympy_check_hint": "Sum((-1)**m*x**(2*m+1)/factorial(2*m+1), (m, 0, oo)) == sin(x)"
         },
         {
           "step_id": "s2_1",
@@ -1548,9 +1843,9 @@
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
           "from_latex": "(\\sin x)' = \\cos x,\\quad (\\cos x)' = -\\sin x",
-          "to_latex": "\\sin^{(k)}(0) = \\sin\\!\\left(\\frac{k\\pi}{2}\\right),\\quad \\cos^{(k)}(0) = \\cos\\!\\left(\\frac{k\\pi}{2}\\right)",
-          "operation_label": "高階導関数の周期構造の特定",
-          "explanation": "三角関数の導関数公式と微分の線形性を反復適用し、k階導関数の原点値に奇数項・偶数項のみの交項性が現れることを確認する。",
+          "to_latex": "\\sin^{(2m)}(0) = 0,\\quad \\sin^{(2m+1)}(0) = (-1)^m,\\quad \\cos^{(2m)}(0) = (-1)^m,\\quad \\cos^{(2m+1)}(0) = 0",
+          "operation_label": "偶数階・奇数階導関数の一般式と原点における微分係数の算出",
+          "explanation": "三角関数の導関数公式と微分の線形性を用いて2階導関数から偶数階・奇数階導関数を導き、x = 0 を代入して原点における高階微分係数を求める。",
           "used_node_ids": [
             "math.calc.m31_trig_derivatives",
             "math.calc.m36_derivative_linearity"
@@ -1562,12 +1857,19 @@
           "order": 3,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "0 \\le |R_n(x;0)| \\le \\frac{|x|^{n+1}}{(n+1)!},\\quad \\lim_{n\\to\\infty}\\frac{|x|^{n+1}}{(n+1)!} = 0",
-          "to_latex": "\\lim_{n \\to \\infty} R_n(x; 0) = 0",
-          "operation_label": "有界性とはさみうちの原理による収束証明",
-          "explanation": "任意のkに対し|sin^{(k)}(c)|≦1、|cos^{(k)}(c)|≦1であるため、はさみうちの原理により両関数の剰余項は全実数xで0に収束する。",
+          "from_latex": "\\cos^2(\\theta x) + \\sin^2(\\theta x) = 1",
+          "to_latex": "0 \\le |R_n(x; 0)| \\le \\frac{|x|^{n+1}}{(n+1)!},\\quad \\lim_{n\\to\\infty}\\frac{|x|^{n+1}}{(n+1)!} = 0",
+          "operation_label": "剰余項の絶対値上界評価と階乗分母項の0収束証明",
+          "explanation": "ピタゴラス恒等式から高階導関数の絶対値が1以下であることを示してラグランジュ剰余項の上界を求め、等比数列との比較によって上界式が0に収束することを示す。",
           "used_node_ids": [
-            "math.calc.m25_integral_monotonicity_squeeze"
+            "math.alg.abs_triangle_multiplicative",
+            "math.alg.abs_value_def",
+            "math.alg.geometric_finite_sum_limit",
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_inequality_order_props",
+            "math.calc.limit_scalar_multiple",
+            "math.calc.m25_integral_monotonicity_squeeze",
+            "math.calc.m37_trig_pythagorean_addition"
           ],
           "sympy_check_hint": null
         },
@@ -1576,16 +1878,231 @@
           "order": 4,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "\\lim_{n \\to \\infty} R_n(x; 0) = 0",
-          "to_latex": "\\sin x = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(2m+1)!} x^{2m+1},\\quad \\cos x = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(2m)!} x^{2m}",
-          "operation_label": "非零項の整理と級数展開",
-          "explanation": "マクローリン級数において零となる偶数項（sin）および奇数項（cos）を除き、k=2m+1およびk=2mで添字付け直す。",
+          "from_latex": "0 \\le |R_n(x; 0)| \\le \\frac{|x|^{n+1}}{(n+1)!},\\quad \\lim_{n\\to\\infty}\\frac{|x|^{n+1}}{(n+1)!} = 0",
+          "to_latex": "\\sin x = \\sum_{k=0}^{\\infty} \\frac{\\sin^{(k)}(0)}{k!} x^k,\\quad \\cos x = \\sum_{k=0}^{\\infty} \\frac{\\cos^{(k)}(0)}{k!} x^k",
+          "operation_label": "はさみうちの原理による剰余項の0収束と級数表示の導出",
+          "explanation": "はさみうちの原理により剰余項の絶対値が0に収束することを示し、剰余項自体の0収束へ変換した上でマクローリンの定理を適用して無限級数表示を得る。",
           "used_node_ids": [
-            "math.calc.t05_maclaurin_series_def"
+            "math.calc.abs_value_limit_zero_equiv",
+            "math.calc.m25_integral_monotonicity_squeeze"
           ],
           "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4",
+          "order": 5,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\sin x = \\sum_{k=0}^{\\infty} \\frac{\\sin^{(k)}(0)}{k!} x^k,\\quad \\cos x = \\sum_{k=0}^{\\infty} \\frac{\\cos^{(k)}(0)}{k!} x^k",
+          "to_latex": "\\sin x = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(2m+1)!} x^{2m+1},\\quad \\cos x = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(2m)!} x^{2m}\\\\",
+          "operation_label": "偶数項・奇数項の分離と零項の消去による展開式の導出",
+          "explanation": "級数を偶数番目と奇数番目の項に組分けし、原点における高階微分係数を代入して0となる項を取り除くことで、sin x と cos x のマクローリン展開を導く。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity",
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": "Sum((-1)**m*x**(2*m+1)/factorial(2*m+1), (m, 0, oo)) == sin(x)"
+        },
+        {
+          "step_id": "s3_1_1",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "(\\sin x)' = \\cos x,\\quad (\\cos x)' = -\\sin x",
+          "to_latex": "(\\sin x)'' = -\\sin x,\\quad (\\cos x)'' = -\\cos x",
+          "operation_label": "両辺の1階微分による2階導関数の算出",
+          "explanation": "1階導関数の両辺を x で微分し、三角関数の導関数公式と微分の線形性を適用すると (\\sin x)'' = (\\cos x)' = -\\sin x および (\\cos x)'' = (-\\sin x)' = -(\\sin x)' = -\\cos x を得る。",
+          "used_node_ids": [
+            "math.calc.m31_trig_derivatives",
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": "diff(sin(x), x, 2) == -sin(x)"
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 7,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "(\\sin x)'' = -\\sin x,\\quad (\\cos x)'' = -\\cos x",
+          "to_latex": "(\\sin x)^{(2m)} = (-1)^m \\sin x,\\quad (\\cos x)^{(2m)} = (-1)^m \\cos x",
+          "operation_label": "2階微分のm回反復による偶数階導関数の導出",
+          "explanation": "微分の線形性より2階微分を行うたびに定数 -1 が前に出る操作を非負整数 m 回反復する（m = 0 のときは 0 階導関数で (-1)^0 = 1 より成立する）。これにより任意の m >= 0 に対して 2m 階導関数が得られる。",
+          "used_node_ids": [
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "(\\sin x)^{(2m)} = (-1)^m \\sin x,\\quad (\\cos x)^{(2m)} = (-1)^m \\cos x",
+          "to_latex": "(\\sin x)^{(2m)} = (-1)^m \\sin x,\\quad (\\sin x)^{(2m+1)} = (-1)^m \\cos x,\\quad (\\cos x)^{(2m)} = (-1)^m \\cos x,\\quad (\\cos x)^{(2m+1)} = (-1)^{m+1} \\sin x",
+          "operation_label": "2m階導関数の1階微分による奇数階導関数の導出",
+          "explanation": "2m 階導関数の両辺をさらに x で1回微分し、微分の線形性と三角関数の導関数公式を適用すると、(\\sin x)^{(2m+1)} = (-1)^m \\cos x および (\\cos x)^{(2m+1)} = (-1)^m (-\\sin x) = (-1)^{m+1} \\sin x となる。",
+          "used_node_ids": [
+            "math.calc.m31_trig_derivatives",
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_4",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "(\\sin x)^{(2m)} = (-1)^m \\sin x,\\quad (\\sin x)^{(2m+1)} = (-1)^m \\cos x,\\quad (\\cos x)^{(2m)} = (-1)^m \\cos x,\\quad (\\cos x)^{(2m+1)} = (-1)^{m+1} \\sin x",
+          "to_latex": "\\sin^{(2m)}(0) = 0,\\quad \\sin^{(2m+1)}(0) = (-1)^m,\\quad \\cos^{(2m)}(0) = (-1)^m,\\quad \\cos^{(2m+1)}(0) = 0",
+          "operation_label": "x = 0 の代入による高階微分係数の評価",
+          "explanation": "偶数階および奇数階導関数のすべての式に x = 0 を代入し、\\sin 0 = 0 および \\cos 0 = 1 の値を用いることで、原点における各階数の微分係数が定まる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\cos^2(\\theta x) + \\sin^2(\\theta x) = 1",
+          "to_latex": "|f^{(n+1)}(\\theta x)| \\le 1\\quad (f \\in \\{\\sin,\\cos\\})",
+          "operation_label": "ピタゴラス恒等式による高階導関数の有界性評価",
+          "explanation": "任意の実数 \\theta x に対して \\cos^2(\\theta x) >= 0 かつ \\sin^2(\\theta x) >= 0 であるから、ピタゴラス恒等式より |\\sin(\\theta x)| <= 1 かつ |\\cos(\\theta x)| <= 1 となる。s2_1 で導いた通り f^{(n+1)}(\\theta x) は \\pm\\sin(\\theta x) または \\pm\\cos(\\theta x) の形であるため、|f^{(n+1)}(\\theta x)| <= 1 が成り立つ。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.calc.m37_trig_pythagorean_addition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "|f^{(n+1)}(\\theta x)| \\le 1\\quad (f \\in \\{\\sin,\\cos\\})",
+          "to_latex": "0 \\le |R_n(x; 0)| = \\frac{|f^{(n+1)}(\\theta x)|\\,|x|^{n+1}}{(n+1)!},\\quad |f^{(n+1)}(\\theta x)| \\le 1",
+          "operation_label": "ラグランジュ剰余項の代入・導入と絶対値の分解",
+          "explanation": "マクローリンの定理の剰余項 R_n(x; 0) = f^{(n+1)}(\\theta x) x^{n+1} / (n+1)! を導入して絶対値をとり、絶対値の非負性、乗法性、および非零正整数 (n+1)! > 0 による商の絶対値法則を適用する。",
+          "used_node_ids": [
+            "math.alg.abs_triangle_multiplicative",
+            "math.alg.abs_value_def",
+            "math.alg.nonzero_scalar_division"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "0 \\le |R_n(x; 0)| = \\frac{|f^{(n+1)}(\\theta x)|\\,|x|^{n+1}}{(n+1)!},\\quad |f^{(n+1)}(\\theta x)| \\le 1",
+          "to_latex": "0 \\le |R_n(x; 0)| \\le \\frac{|x|^{n+1}}{(n+1)!}\\\\",
+          "operation_label": "非負定数倍による剰余項絶対値の上界評価",
+          "explanation": "不等式 |f^{(n+1)}(\\theta x)| <= 1 の両辺に非負数 |x|^{n+1} / (n+1)! >= 0 を掛ける（不等式の非負定数倍の保存則）。これにより |R_n(x; 0)| の上界式が得られる。",
+          "used_node_ids": [
+            "math.alg.real_inequality_order_props"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "0 \\le |R_n(x; 0)| \\le \\frac{|x|^{n+1}}{(n+1)!}\\\\",
+          "to_latex": "0 \\le |R_n(x; 0)| \\le \\frac{|x|^{n+1}}{(n+1)!},\\quad \\lim_{n\\to\\infty}\\frac{|x|^{n+1}}{(n+1)!} = 0",
+          "operation_label": "等比数列との比較による階乗分母項の0収束導出",
+          "explanation": "固定した実数 x に対し N >= 2|x| を満たす正整数 N をとると、n + 1 > N では各因子が |x|/k <= 1/2 となるため 0 <= |x|^{n+1}/(n+1)! <= (|x|^N/N!)(1/2)^{n+1-N} が成り立つ。縮小比 \\gamma = 1/2 のべき乗極限消滅則、極限の定数倍法則、およびはさみうちの原理より、n -> \\infty で |x|^{n+1}/(n+1)! -> 0 となる。",
+          "used_node_ids": [
+            "math.alg.geometric_finite_sum_limit",
+            "math.calc.limit_scalar_multiple",
+            "math.calc.m25_integral_monotonicity_squeeze"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "0 \\le |R_n(x; 0)| \\le \\frac{|x|^{n+1}}{(n+1)!},\\quad \\lim_{n\\to\\infty}\\frac{|x|^{n+1}}{(n+1)!} = 0",
+          "to_latex": "\\lim_{n \\to \\infty} |R_n(x; 0)| = 0",
+          "operation_label": "はさみうちの原理による剰余項絶対値の0収束",
+          "explanation": "0 <= |R_n(x; 0)| <= |x|^{n+1}/(n+1)! が成り立ち、かつ上界である右辺の極限が 0 に等しいため、はさみうちの原理により |R_n(x; 0)| の極限も 0 となる。",
+          "used_node_ids": [
+            "math.calc.m25_integral_monotonicity_squeeze"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\lim_{n \\to \\infty} |R_n(x; 0)| = 0",
+          "to_latex": "\\lim_{n \\to \\infty} R_n(x; 0) = 0",
+          "operation_label": "絶対値極限の消滅と剰余項極限の等価変換",
+          "explanation": "絶対値付きの差の極限消滅と極限の等価性（極限値 L = 0 の場合）を適用すると、\\lim_{n\\to\\infty} |R_n(x; 0) - 0| = 0 から \\lim_{n\\to\\infty} R_n(x; 0) = 0 が従う。",
+          "used_node_ids": [
+            "math.calc.abs_value_limit_zero_equiv"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 16,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\lim_{n \\to \\infty} R_n(x; 0) = 0",
+          "to_latex": "\\sin x = \\sum_{k=0}^{\\infty} \\frac{\\sin^{(k)}(0)}{k!} x^k,\\quad \\cos x = \\sum_{k=0}^{\\infty} \\frac{\\cos^{(k)}(0)}{k!} x^k",
+          "operation_label": "マクローリンの定理への収束条件の代入・導入",
+          "explanation": "前提であるマクローリンの定理より、剰余項 R_n(x; 0) が n -> \\infty で 0 に収束するとき関数はそのマクローリン級数に一致する。これを全実数 x における \\sin x と \\cos x にそれぞれ適用する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\sin x = \\sum_{k=0}^{\\infty} \\frac{\\sin^{(k)}(0)}{k!} x^k,\\quad \\cos x = \\sum_{k=0}^{\\infty} \\frac{\\cos^{(k)}(0)}{k!} x^k",
+          "to_latex": "\\sin x = \\sum_{m=0}^{\\infty} \\left(\\frac{\\sin^{(2m)}(0)}{(2m)!} x^{2m} + \\frac{\\sin^{(2m+1)}(0)}{(2m+1)!} x^{2m+1}\\right),\\quad \\cos x = \\sum_{m=0}^{\\infty} \\left(\\frac{\\cos^{(2m)}(0)}{(2m)!} x^{2m} + \\frac{\\cos^{(2m+1)}(0)}{(2m+1)!} x^{2m+1}\\right)\\\\",
+          "operation_label": "級数和の偶数項 k = 2m と奇数項 k = 2m+1 への組分け",
+          "explanation": "級数の各項の絶対値が |x|^k / k! で抑えられるため級数は絶対収束し、加法の結合法則を用いて連続する偶数番目 k = 2m と奇数番目 k = 2m + 1 の2項ずつに組分けしても和は変わらない。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\sin x = \\sum_{m=0}^{\\infty} \\left(\\frac{\\sin^{(2m)}(0)}{(2m)!} x^{2m} + \\frac{\\sin^{(2m+1)}(0)}{(2m+1)!} x^{2m+1}\\right),\\quad \\cos x = \\sum_{m=0}^{\\infty} \\left(\\frac{\\cos^{(2m)}(0)}{(2m)!} x^{2m} + \\frac{\\cos^{(2m+1)}(0)}{(2m+1)!} x^{2m+1}\\right)\\\\",
+          "to_latex": "\\sin x = \\sum_{m=0}^{\\infty} \\left(\\frac{0}{(2m)!} x^{2m} + \\frac{(-1)^m}{(2m+1)!} x^{2m+1}\\right),\\quad \\cos x = \\sum_{m=0}^{\\infty} \\left(\\frac{(-1)^m}{(2m)!} x^{2m} + \\frac{0}{(2m+1)!} x^{2m+1}\\right)\\\\",
+          "operation_label": "原点における高階微分係数の代入・導入",
+          "explanation": "s2_1 で求めた高階微分係数 \\sin^{(2m)}(0) = 0, \\sin^{(2m+1)}(0) = (-1)^m, \\cos^{(2m)}(0) = (-1)^m, \\cos^{(2m+1)}(0) = 0 を各組分け項の分子に代入する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\sin x = \\sum_{m=0}^{\\infty} \\left(\\frac{0}{(2m)!} x^{2m} + \\frac{(-1)^m}{(2m+1)!} x^{2m+1}\\right),\\quad \\cos x = \\sum_{m=0}^{\\infty} \\left(\\frac{(-1)^m}{(2m)!} x^{2m} + \\frac{0}{(2m+1)!} x^{2m+1}\\right)\\\\",
+          "to_latex": "\\sin x = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(2m+1)!} x^{2m+1},\\quad \\cos x = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(2m)!} x^{2m}\\\\",
+          "operation_label": "加法単位元（零項）の消去による最終展開式の導出",
+          "explanation": "分子が 0 の項は 0 に等しいため、加法単位元の公理（0 + a = a および a + 0 = a）を適用して各括弧内の零項を消去すると、任意の x \\in \\mathbb{R} に対する \\sin x と \\cos x のマクローリン展開が得られる。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": "Sum((-1)**m*x**(2*m+1)/factorial(2*m+1), (m, 0, oo)) == sin(x)"
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-11-30T05:05:23.393675+00:00"
     },
     {
       "id": "deriv.math.calc.t09_maclaurin_binomial",
