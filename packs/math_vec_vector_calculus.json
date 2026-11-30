@@ -260,7 +260,21 @@
         "math.vec.m34_vector_line_integral_def"
       ],
       "required_math_node_ids": [
-        "math.calc.m16_integral_linearity"
+        "math.alg.finite_sum_linearity",
+        "math.alg.real_additive_identity",
+        "math.alg.real_additive_inverse_axiom",
+        "math.alg.real_commutative_law",
+        "math.alg.real_distributive_law",
+        "math.calc.definite_integral_sign_flip",
+        "math.calc.fundamental_theorem_calculus_2",
+        "math.calc.line_surface_domain_additivity",
+        "math.calc.m02b_zero_length_definite_integral",
+        "math.calc.m02d_c1_function_class_def",
+        "math.calc.m16_integral_linearity",
+        "math.calc.m43_definite_integral_substitution",
+        "math.calc.m52_continuous_function_integrability",
+        "math.calc.m54_integral_equality_preservation",
+        "math.calc.mesh_limit_linearity"
       ],
       "assumptions": [
         "領域 D は区分的に滑らかな単一閉曲線 ∂D（正の向き：反時計回り）で囲まれた有界閉領域であり、基本領域（x単純かつy単純領域の有限和）に分割できる。",
@@ -274,62 +288,376 @@
           "parent_step_id": null,
           "from_latex": "\\iint_{D} \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right) dx\\,dy",
           "to_latex": "\\oint_{\\partial D} (P\\,dx + Q\\,dy)",
-          "operation_label": "フビニの定理と微積分学の基本定理による境界積分への帰着",
-          "explanation": "領域 D 上の重積分を累次積分に変換し、内側積分に微積分学の基本定理を適用することで、境界 ∂D 上の周回線積分に一致することを示す。",
+          "operation_label": "フビニの定理と微積分学の基本定理による境界線積分への変換",
+          "explanation": "領域 D を基本領域の有限和に分割し、各基本領域で積分の線形性、フビニの定理および微積分学の第2基本定理を適用して境界上の線積分に帰着させ、内部共通境界の逆向き積分の相殺により境界 ∂D 上の周回積分を得る。",
           "used_node_ids": [
-            "math.calc.m02_fundamental_theorem_calc",
-            "math.calc.mi02_fubini_theorem",
-            "math.vec.m34_vector_line_integral_def"
+            "math.calc.fundamental_theorem_calculus_2",
+            "math.calc.line_surface_domain_additivity",
+            "math.calc.m16_integral_linearity",
+            "math.calc.mi01_multiple_integral_def",
+            "math.calc.mi02_fubini_theorem"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_1_y_simple_p_term",
+          "step_id": "s2_1_p_term_eval",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
           "from_latex": "-\\iint_{D} \\frac{\\partial P}{\\partial y}(x,y)\\,dx\\,dy",
-          "to_latex": "\\oint_{\\partial D} P(x,y)\\,dx",
-          "operation_label": "y単純領域におけるP項の積分評価",
-          "explanation": "y単純領域 D = {(x,y) : a <= x <= b, g_1(x) <= y <= g_2(x)} に対し、フビニの定理と微積分学の基本定理を適用すると -\\int_a^b [P(x,g_2(x)) - P(x,g_1(x))] dx となり、上下の境界の向きを考慮した線積分定義から \\oint_{\\partial D} P dx に等しい。",
+          "to_latex": "\\int_{a}^{b} P(x,g_1(x))\\,dx + \\int_{b}^{a} P(x,g_2(x))\\,dx",
+          "operation_label": "y単純領域におけるP項の累次積分と基本定理による評価",
+          "explanation": "y単純領域 D = {(x,y) : a <= x <= b, g_1(x) <= y <= g_2(x)} 上の重積分にフビニの定理と微積分学の第2基本定理を適用し、負号の処理と積分区間の上下端交換を行って下端・上端曲線に沿う定積分の和へ変形する。",
           "used_node_ids": [
-            "math.calc.m02_fundamental_theorem_calc",
-            "math.calc.mi02_fubini_theorem",
-            "math.vec.m34_vector_line_integral_def"
+            "math.calc.definite_integral_sign_flip",
+            "math.calc.fundamental_theorem_calculus_2",
+            "math.calc.m16_integral_linearity",
+            "math.calc.mi02_fubini_theorem"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_2_x_simple_q_term",
+          "step_id": "s3_1_1_p_fubini",
           "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_p_term_eval",
+          "from_latex": "-\\iint_{D} \\frac{\\partial P}{\\partial y}(x,y)\\,dx\\,dy",
+          "to_latex": "-\\int_{a}^{b} \\left(\\int_{g_1(x)}^{g_2(x)} \\frac{\\partial P}{\\partial y}(x,y)\\,dy\\right) dx",
+          "operation_label": "y単純領域に対するフビニの定理の適用",
+          "explanation": "P が C1 級であることから ∂P/∂y は D 上で連続かつリーマン可積分であり、y単純領域 D = {(x,y) : a <= x <= b, g_1(x) <= y <= g_2(x)} に対してフビニの定理を適用し、x を外側、y を内側とする累次積分に書き換える。",
+          "used_node_ids": [
+            "math.calc.m02d_c1_function_class_def",
+            "math.calc.m52_continuous_function_integrability",
+            "math.calc.mi02_fubini_theorem"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2_p_ftc",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_p_term_eval",
+          "from_latex": "-\\int_{a}^{b} \\left(\\int_{g_1(x)}^{g_2(x)} \\frac{\\partial P}{\\partial y}(x,y)\\,dy\\right) dx",
+          "to_latex": "-\\int_{a}^{b} \\big(P(x,g_2(x)) - P(x,g_1(x))\\big)\\,dx",
+          "operation_label": "内側y積分への微積分学の第2基本定理の適用",
+          "explanation": "各 x を固定すると y に対する P(x,y) の導関数が ∂P/∂y(x,y) であるため、内側の定積分に微積分学の第2基本定理を適用して上端 g_2(x) と下端 g_1(x) における値の差に評価する。",
+          "used_node_ids": [
+            "math.calc.fundamental_theorem_calculus_2",
+            "math.calc.m54_integral_equality_preservation"
+          ],
+          "sympy_check_hint": "integrate(diff(P(x, y), y), (y, g1, g2)) == P(x, g2) - P(x, g1)"
+        },
+        {
+          "step_id": "s3_1_3_p_linearity",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_p_term_eval",
+          "from_latex": "-\\int_{a}^{b} \\big(P(x,g_2(x)) - P(x,g_1(x))\\big)\\,dx",
+          "to_latex": "\\int_{a}^{b} P(x,g_1(x))\\,dx - \\int_{a}^{b} P(x,g_2(x))\\,dx",
+          "operation_label": "負号の分配と定積分の線形性による2項分離",
+          "explanation": "被積分関数の前に掛かる係数 -1 を分配法則により各項へ分配し、加法の交換法則と定積分の線形性を適用して P(x,g_1(x)) の定積分と P(x,g_2(x)) の定積分の差に分離する。",
+          "used_node_ids": [
+            "math.alg.real_commutative_law",
+            "math.alg.real_distributive_law",
+            "math.calc.m16_integral_linearity"
+          ],
+          "sympy_check_hint": "-(P2 - P1) == P1 - P2"
+        },
+        {
+          "step_id": "s3_1_4_p_flip",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_p_term_eval",
+          "from_latex": "\\int_{a}^{b} P(x,g_1(x))\\,dx - \\int_{a}^{b} P(x,g_2(x))\\,dx",
+          "to_latex": "\\int_{a}^{b} P(x,g_1(x))\\,dx + \\int_{b}^{a} P(x,g_2(x))\\,dx",
+          "operation_label": "第2項の積分区間の上下端交換による符号反転",
+          "explanation": "定積分の上端・下端交換による符号反転法則を用い、第2項の負号付き積分 -∫_a^b P(x,g_2(x)) dx を +∫_b^a P(x,g_2(x)) dx に書き換える。",
+          "used_node_ids": [
+            "math.calc.definite_integral_sign_flip"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_2_p_boundary_ident",
+          "order": 7,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\int_{a}^{b} P(x,g_1(x))\\,dx + \\int_{b}^{a} P(x,g_2(x))\\,dx",
+          "to_latex": "\\oint_{\\partial D} P(x,y)\\,dx",
+          "operation_label": "P項の定積分と境界∂D上の周回線積分の同一視",
+          "explanation": "下端曲線と上端曲線のパラメータ表示から線積分へ書き換え、左右の垂直境界線分上の dx=0 による零積分を補って境界 ∂D 全体の周回線積分にまとめる。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
+            "math.calc.line_surface_domain_additivity",
+            "math.calc.m02b_zero_length_definite_integral",
+            "math.calc.m43_definite_integral_substitution"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1_p_param_curves",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_p_boundary_ident",
+          "from_latex": "\\int_{a}^{b} P(x,g_1(x))\\,dx + \\int_{b}^{a} P(x,g_2(x))\\,dx",
+          "to_latex": "\\int_{C_{\\mathrm{bot}}} P(x,y)\\,dx + \\int_{C_{\\mathrm{top}}} P(x,y)\\,dx",
+          "operation_label": "下端・上端曲線のパラメータ表示による線積分への書換え",
+          "explanation": "下端曲線 C_bot : y=g_1(x) (x が a から b へ増加) と上端曲線 C_top : y=g_2(x) (x が b から a へ減少) は ∂D の反時計回りの向きに沿うため、定積分の変数置換関係により各定積分は C_bot および C_top 上の線積分 ∫ P dx に一致する。",
+          "used_node_ids": [
+            "math.calc.m43_definite_integral_substitution",
+            "math.calc.m54_integral_equality_preservation"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2_p_add_vertical_zero",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_p_boundary_ident",
+          "from_latex": "\\int_{C_{\\mathrm{bot}}} P(x,y)\\,dx + \\int_{C_{\\mathrm{top}}} P(x,y)\\,dx",
+          "to_latex": "\\int_{C_{\\mathrm{bot}}} P(x,y)\\,dx + \\int_{C_{\\mathrm{right}}} P(x,y)\\,dx + \\int_{C_{\\mathrm{top}}} P(x,y)\\,dx + \\int_{C_{\\mathrm{left}}} P(x,y)\\,dx",
+          "operation_label": "左右の垂直境界上の零積分の付加",
+          "explanation": "右端の垂直線分 C_right (x=b 上で y が g_1(b) から g_2(b) へ増加) と左端の垂直線分 C_left (x=a 上で y が g_2(a) から g_1(a) へ減少) では x が一定で積分区間の幅が零となるため ∫_{C_right} P dx = 0 かつ ∫_{C_left} P dx = 0 となり、実数の加法単位元の公理より和に付加しても値が保たれる。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
+            "math.calc.m02b_zero_length_definite_integral"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3_p_combine_contour",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_p_boundary_ident",
+          "from_latex": "\\int_{C_{\\mathrm{bot}}} P(x,y)\\,dx + \\int_{C_{\\mathrm{right}}} P(x,y)\\,dx + \\int_{C_{\\mathrm{top}}} P(x,y)\\,dx + \\int_{C_{\\mathrm{left}}} P(x,y)\\,dx",
+          "to_latex": "\\oint_{\\partial D} P(x,y)\\,dx",
+          "operation_label": "境界線分の加法性による周回線積分への統合",
+          "explanation": "閉曲線 ∂D は正の向き（反時計回り）に連結された4つの区分的滑らかな曲線 C_bot, C_right, C_top, C_left の和集合 ∂D = C_bot ∪ C_right ∪ C_top ∪ C_left であるため、線積分の領域加法性により4項の和は周回線積分 ∮_{∂D} P(x,y) dx に等しい。",
+          "used_node_ids": [
+            "math.calc.line_surface_domain_additivity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_3_q_term_eval",
+          "order": 11,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
           "from_latex": "\\iint_{D} \\frac{\\partial Q}{\\partial x}(x,y)\\,dx\\,dy",
-          "to_latex": "\\oint_{\\partial D} Q(x,y)\\,dy",
-          "operation_label": "x単純領域におけるQ項の積分評価",
-          "explanation": "x単純領域 D = {(x,y) : c <= y <= d, h_1(y) <= x <= h_2(y)} に対し、フビニの定理と微積分学の基本定理を適用すると \\int_c^d [Q(h_2(y),y) - Q(h_1(y),y)] dy となり、左右の境界の向きを考慮して \\oint_{\\partial D} Q dy に等しい。",
+          "to_latex": "\\int_{c}^{d} Q(h_2(y),y)\\,dy + \\int_{d}^{c} Q(h_1(y),y)\\,dy",
+          "operation_label": "x単純領域におけるQ項の累次積分と基本定理による評価",
+          "explanation": "x単純領域 D = {(x,y) : c <= y <= d, h_1(y) <= x <= h_2(y)} 上の重積分にフビニの定理と微積分学の第2基本定理を適用し、線形性による分解と積分区間の上下端交換を行って右端・左端曲線に沿う定積分の和へ変形する。",
           "used_node_ids": [
-            "math.calc.m02_fundamental_theorem_calc",
-            "math.calc.mi02_fubini_theorem",
-            "math.vec.m34_vector_line_integral_def"
+            "math.calc.definite_integral_sign_flip",
+            "math.calc.fundamental_theorem_calculus_2",
+            "math.calc.m16_integral_linearity",
+            "math.calc.mi02_fubini_theorem"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_3_combine_linearity",
-          "order": 4,
-          "granularity_level": 2,
-          "parent_step_id": "s1_overview",
-          "from_latex": "\\iint_{D} \\frac{\\partial Q}{\\partial x}\\,dx\\,dy - \\iint_{D} \\frac{\\partial P}{\\partial y}\\,dx\\,dy",
-          "to_latex": "\\oint_{\\partial D} (P\\,dx + Q\\,dy) = \\iint_{D} \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right) dx\\,dy",
-          "operation_label": "線形性による統合と一般領域への拡張",
-          "explanation": "積分の線形性により両式を加え合わせ、一般の領域は基本領域への分割において内部の共通境界上の積分が逆向きで相殺されるため、外境界 ∂D でのグリーンの定理が成立する。",
+          "step_id": "s3_3_1_q_fubini",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_q_term_eval",
+          "from_latex": "\\iint_{D} \\frac{\\partial Q}{\\partial x}(x,y)\\,dx\\,dy",
+          "to_latex": "\\int_{c}^{d} \\left(\\int_{h_1(y)}^{h_2(y)} \\frac{\\partial Q}{\\partial x}(x,y)\\,dx\\right) dy",
+          "operation_label": "x単純領域に対するフビニの定理の適用",
+          "explanation": "Q が C1 級であることから ∂Q/∂x は D 上で連続かつリーマン可積分であり、x単純領域 D = {(x,y) : c <= y <= d, h_1(y) <= x <= h_2(y)} に対してフビニの定理を適用し、y を外側、x を内側とする累次積分に書き換える。",
+          "used_node_ids": [
+            "math.calc.m02d_c1_function_class_def",
+            "math.calc.m52_continuous_function_integrability",
+            "math.calc.mi02_fubini_theorem"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2_q_ftc",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_q_term_eval",
+          "from_latex": "\\int_{c}^{d} \\left(\\int_{h_1(y)}^{h_2(y)} \\frac{\\partial Q}{\\partial x}(x,y)\\,dx\\right) dy",
+          "to_latex": "\\int_{c}^{d} \\big(Q(h_2(y),y) - Q(h_1(y),y)\\big)\\,dy",
+          "operation_label": "内側x積分への微積分学の第2基本定理の適用",
+          "explanation": "各 y を固定すると x に対する Q(x,y) の導関数が ∂Q/∂x(x,y) であるため、内側の定積分に微積分学の第2基本定理を適用して上端 h_2(y) と下端 h_1(y) における値の差に評価する。",
+          "used_node_ids": [
+            "math.calc.fundamental_theorem_calculus_2",
+            "math.calc.m54_integral_equality_preservation"
+          ],
+          "sympy_check_hint": "integrate(diff(Q(x, y), x), (x, h1, h2)) == Q(h2, y) - Q(h1, y)"
+        },
+        {
+          "step_id": "s3_3_3_q_linearity",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_q_term_eval",
+          "from_latex": "\\int_{c}^{d} \\big(Q(h_2(y),y) - Q(h_1(y),y)\\big)\\,dy",
+          "to_latex": "\\int_{c}^{d} Q(h_2(y),y)\\,dy - \\int_{c}^{d} Q(h_1(y),y)\\,dy",
+          "operation_label": "定積分の線形性による2項分離",
+          "explanation": "被積分関数の差 Q(h_2(y),y) - Q(h_1(y),y) に対し定積分の線形性（係数 1 および -1）を適用し、2つの定積分の差に分離する。",
           "used_node_ids": [
             "math.calc.m16_integral_linearity"
           ],
           "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_4_q_flip",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_q_term_eval",
+          "from_latex": "\\int_{c}^{d} Q(h_2(y),y)\\,dy - \\int_{c}^{d} Q(h_1(y),y)\\,dy",
+          "to_latex": "\\int_{c}^{d} Q(h_2(y),y)\\,dy + \\int_{d}^{c} Q(h_1(y),y)\\,dy",
+          "operation_label": "第2項の積分区間の上下端交換による符号反転",
+          "explanation": "定積分の上端・下端交換による符号反転法則を用い、第2項の負号付き積分 -∫_c^d Q(h_1(y),y) dy を +∫_d^c Q(h_1(y),y) dy に書き換える。",
+          "used_node_ids": [
+            "math.calc.definite_integral_sign_flip"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4_q_boundary_ident",
+          "order": 16,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\int_{c}^{d} Q(h_2(y),y)\\,dy + \\int_{d}^{c} Q(h_1(y),y)\\,dy",
+          "to_latex": "\\oint_{\\partial D} Q(x,y)\\,dy",
+          "operation_label": "Q項の定積分と境界∂D上の周回線積分の同一視",
+          "explanation": "右端曲線と左端曲線のパラメータ表示から線積分へ書き換え、上下の水平境界線分上の dy=0 による零積分を補って境界 ∂D 全体の周回線積分にまとめる。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
+            "math.calc.line_surface_domain_additivity",
+            "math.calc.m02b_zero_length_definite_integral",
+            "math.calc.m43_definite_integral_substitution"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1_q_param_curves",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_q_boundary_ident",
+          "from_latex": "\\int_{c}^{d} Q(h_2(y),y)\\,dy + \\int_{d}^{c} Q(h_1(y),y)\\,dy",
+          "to_latex": "\\int_{C_{\\mathrm{right}}} Q(x,y)\\,dy + \\int_{C_{\\mathrm{left}}} Q(x,y)\\,dy",
+          "operation_label": "右端・左端曲線のパラメータ表示による線積分への書換え",
+          "explanation": "右端曲線 C_right : x=h_2(y) (y が c から d へ増加) と左端曲線 C_left : x=h_1(y) (y が d から c へ減少) は ∂D の反時計回りの向きに沿うため、定積分の変数置換関係により各定積分は C_right および C_left 上の線積分 ∫ Q dy に一致する。",
+          "used_node_ids": [
+            "math.calc.m43_definite_integral_substitution",
+            "math.calc.m54_integral_equality_preservation"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2_q_add_horizontal_zero",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_q_boundary_ident",
+          "from_latex": "\\int_{C_{\\mathrm{right}}} Q(x,y)\\,dy + \\int_{C_{\\mathrm{left}}} Q(x,y)\\,dy",
+          "to_latex": "\\int_{C_{\\mathrm{bot}}} Q(x,y)\\,dy + \\int_{C_{\\mathrm{right}}} Q(x,y)\\,dy + \\int_{C_{\\mathrm{top}}} Q(x,y)\\,dy + \\int_{C_{\\mathrm{left}}} Q(x,y)\\,dy",
+          "operation_label": "上下の水平境界上の零積分の付加",
+          "explanation": "下端の水平線分 C_bot (y=c 上で x が h_1(c) から h_2(c) へ増加) と上端の水平線分 C_top (y=d 上で x が h_2(d) から h_1(d) へ減少) では y が一定で積分区間の幅が零となるため ∫_{C_bot} Q dy = 0 かつ ∫_{C_top} Q dy = 0 となり、実数の加法単位元の公理より和に付加しても値が保たれる。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
+            "math.calc.m02b_zero_length_definite_integral"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3_q_combine_contour",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_q_boundary_ident",
+          "from_latex": "\\int_{C_{\\mathrm{bot}}} Q(x,y)\\,dy + \\int_{C_{\\mathrm{right}}} Q(x,y)\\,dy + \\int_{C_{\\mathrm{top}}} Q(x,y)\\,dy + \\int_{C_{\\mathrm{left}}} Q(x,y)\\,dy",
+          "to_latex": "\\oint_{\\partial D} Q(x,y)\\,dy",
+          "operation_label": "境界線分の加法性による周回線積分への統合",
+          "explanation": "閉曲線 ∂D は正の向き（反時計回り）に連結された4つの区分的滑らかな曲線 C_bot, C_right, C_top, C_left の和集合 ∂D = C_bot ∪ C_right ∪ C_top ∪ C_left であるため、線積分の領域加法性により4項の和は周回線積分 ∮_{∂D} Q(x,y) dy に等しい。",
+          "used_node_ids": [
+            "math.calc.line_surface_domain_additivity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_5_combine_and_extend",
+          "order": 20,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\iint_{D} \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right) dx\\,dy",
+          "to_latex": "\\oint_{\\partial D} (P\\,dx + Q\\,dy)",
+          "operation_label": "基本領域分割における線形結合と内部境界相殺による一般化",
+          "explanation": "一般領域 D を基本領域の有限和 D = ∪_{k=1}^m D_k に分割し、各 D_k 上で線形性によりQ項とP項の境界積分公式を合流させた後、隣接する基本領域間の内部共通境界の逆向き積分が相殺されることで外境界 ∂D 上のグリーンの定理を得る。",
+          "used_node_ids": [
+            "math.calc.definite_integral_sign_flip",
+            "math.calc.line_surface_domain_additivity",
+            "math.calc.m16_integral_linearity",
+            "math.calc.mi01_multiple_integral_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_1_decompose_domain",
+          "order": 21,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5_combine_and_extend",
+          "from_latex": "\\iint_{D} \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right) dx\\,dy",
+          "to_latex": "\\sum_{k=1}^{m} \\iint_{D_k} \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right) dx\\,dy",
+          "operation_label": "領域の基本領域分割に対する重積分の加法性",
+          "explanation": "仮定より領域 D は互いに内点を共有しない有限個の基本領域 D_1, ..., D_m の和集合に分割できるため、重積分の定義、有限和の線形性および分割幅極限の線形性により、D 上の重積分を各基本領域 D_k 上の重積分の和へ分解する。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.calc.mesh_limit_linearity",
+            "math.calc.mi01_multiple_integral_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_2_split_integrand_linearity",
+          "order": 22,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5_combine_and_extend",
+          "from_latex": "\\sum_{k=1}^{m} \\iint_{D_k} \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right) dx\\,dy",
+          "to_latex": "\\sum_{k=1}^{m} \\left(\\iint_{D_k} \\frac{\\partial Q}{\\partial x}\\,dx\\,dy - \\iint_{D_k} \\frac{\\partial P}{\\partial y}\\,dx\\,dy\\right)",
+          "operation_label": "各基本領域上の重積分への線形性の適用",
+          "explanation": "各基本領域 D_k において累次積分に適用した定積分の線形性およびフビニの定理により、被積分関数の差 ∂Q/∂x - ∂P/∂y の重積分を Q の x 偏導関数の重積分と P の y 偏導関数の重積分の差へ分離する。",
+          "used_node_ids": [
+            "math.calc.m16_integral_linearity",
+            "math.calc.mi02_fubini_theorem"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_3_substitute_elementary_results",
+          "order": 23,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5_combine_and_extend",
+          "from_latex": "\\sum_{k=1}^{m} \\left(\\iint_{D_k} \\frac{\\partial Q}{\\partial x}\\,dx\\,dy - \\iint_{D_k} \\frac{\\partial P}{\\partial y}\\,dx\\,dy\\right)",
+          "to_latex": "\\sum_{k=1}^{m} \\oint_{\\partial D_k} (P\\,dx + Q\\,dy)",
+          "operation_label": "各基本領域へのP項・Q項の境界積分公式の代入・導入",
+          "explanation": "各基本領域 D_k に前段で示した -∬_{D_k} (∂P/∂y) dx dy = ∮_{∂D_k} P dx および ∬_{D_k} (∂Q/∂x) dx dy = ∮_{∂D_k} Q dy の等式を代入・導入し、積分の線形性によって ∮_{∂D_k} (P dx + Q dy) へまとめる。",
+          "used_node_ids": [
+            "math.calc.m16_integral_linearity",
+            "math.calc.m54_integral_equality_preservation"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_4_cancel_interior_boundaries",
+          "order": 24,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5_combine_and_extend",
+          "from_latex": "\\sum_{k=1}^{m} \\oint_{\\partial D_k} (P\\,dx + Q\\,dy)",
+          "to_latex": "\\oint_{\\partial D} (P\\,dx + Q\\,dy)",
+          "operation_label": "内部共通境界の逆向き線積分の相殺による外境界への統合",
+          "explanation": "隣接する基本領域 D_i と D_j が共有する内部境界線分では正の向きが互いに逆向きになるため、定積分の区間反転法則と実数の加法逆元の公理により逆向き線積分の和が零となって相殺され、加法単位元の公理と線積分の領域加法性より外境界 ∂D 上の周回線積分のみが残る。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
+            "math.alg.real_additive_inverse_axiom",
+            "math.calc.definite_integral_sign_flip",
+            "math.calc.line_surface_domain_additivity"
+          ],
+          "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-11-30T12:11:47.442756+00:00"
     },
     {
       "id": "deriv_vc05_gauss_divergence_theorem",
@@ -775,10 +1103,20 @@
         "math.vec.m34_vector_line_integral_def"
       ],
       "required_math_node_ids": [
+        "math.alg.finite_sum_linearity",
+        "math.alg.real_addition_associativity",
+        "math.alg.real_additive_identity",
+        "math.alg.real_additive_inverse_axiom",
+        "math.alg.real_commutative_law",
+        "math.alg.real_distributive_law",
+        "math.alg.vec3_cross_product_properties",
         "math.calc.e01_hessian_matrix_def",
+        "math.calc.leibniz_derivative_notation_def",
+        "math.calc.m13_vector_component_derivative",
         "math.calc.m15_product_rule",
         "math.calc.m35_multivariable_chain_rule",
-        "math.vec.m29_cross_product_levi_civita_def"
+        "math.calc.m36_derivative_linearity",
+        "math.calc.m54_integral_equality_preservation"
       ],
       "assumptions": [
         "S は C2 級のパラメータ表示 r(u,v) を持つ区分的に滑らかな向き付けられた曲面であり、パラメータ領域 D における境界 ∂D が正の向きに ∂S に写る。",
@@ -792,65 +1130,342 @@
           "parent_step_id": null,
           "from_latex": "\\oint_{\\partial S} \\mathbf{F} \\cdot d\\mathbf{r}",
           "to_latex": "\\iint_{S} (\\nabla \\times \\mathbf{F}) \\cdot \\mathbf{n}\\,dS",
-          "operation_label": "パラメータ領域への引き戻しとグリーンの定理の適用",
-          "explanation": "境界線積分を曲面のパラメータ領域 D の境界 ∂D 上の線積分に引き戻してグリーンの定理を適用し、連鎖律と混合偏微分の対称性を用いて回転の面積分に変形する。",
+          "operation_label": "パラメータ領域への引き戻し・グリーンの定理・回転の面積分への変換",
+          "explanation": "曲面 S の境界上の線積分をパラメータ領域 D の境界上の線積分へ引き戻し、グリーンの定理によって D 上の重積分へ変換した後、積の微分法と混合偏微分の対称性、多変数連鎖律、およびレビ＝チビタ記号を用いた回転と外積の成分表示を経て、曲面 S 上の回転の面積分へ導く。",
           "used_node_ids": [
-            "math.vec.m34_vector_line_integral_def",
-            "math.vec.vc02_curl_def",
-            "math.vec.vc03_surface_integral_def",
-            "math.vec.vc04_greens_theorem"
+            "math.alg.finite_sum_linearity",
+            "math.alg.real_addition_associativity",
+            "math.alg.real_additive_identity",
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law",
+            "math.alg.real_distributive_law",
+            "math.alg.vec3_cross_product_properties",
+            "math.calc.e01_hessian_matrix_def",
+            "math.calc.leibniz_derivative_notation_def",
+            "math.calc.m13_vector_component_derivative",
+            "math.calc.m15_product_rule",
+            "math.calc.m35_multivariable_chain_rule",
+            "math.calc.m36_derivative_linearity",
+            "math.calc.m54_integral_equality_preservation"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_1_pullback_line_integral",
+          "step_id": "s2_1",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
           "from_latex": "\\oint_{\\partial S} \\mathbf{F} \\cdot d\\mathbf{r}",
           "to_latex": "\\oint_{\\partial D} \\left[\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial u}\\right)du + \\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial v}\\right)dv\\right]",
-          "operation_label": "線積分のパラメータ平面への引き戻し",
-          "explanation": "パラメータ曲線 (u(t),v(t)) に沿う接ベクトル dr/dt = (∂r/∂u)(du/dt) + (∂r/∂v)(dv/dt) を連鎖律から得て線積分の定義に代入し、D の境界 ∂D 上の積分に変換する。",
+          "operation_label": "線積分のパラメータ平面境界への引き戻し",
+          "explanation": "境界曲線を表すパラメータ表示 (u(t), v(t)) に対して線積分の定義と多変数連鎖律を適用し、空間曲線 ∂S 上の線積分をパラメータ平面の境界 ∂D 上の線積分に引き戻す。",
           "used_node_ids": [
+            "math.alg.real_distributive_law",
+            "math.calc.leibniz_derivative_notation_def",
+            "math.calc.m13_vector_component_derivative",
             "math.calc.m35_multivariable_chain_rule",
-            "math.vec.m34_vector_line_integral_def"
+            "math.calc.m54_integral_equality_preservation"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_2_apply_greens_theorem",
+          "step_id": "s3_1_1",
           "order": 3,
-          "granularity_level": 2,
-          "parent_step_id": "s1_overview",
-          "from_latex": "\\oint_{\\partial D} (P\\,du + Q\\,dv),\\quad P=\\mathbf{F}\\cdot\\mathbf{r}_u,\\; Q=\\mathbf{F}\\cdot\\mathbf{r}_v",
-          "to_latex": "\\iint_{D} \\left[\\frac{\\partial}{\\partial u}\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial v}\\right) - \\frac{\\partial}{\\partial v}\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial u}\\right)\\right] du\\,dv",
-          "operation_label": "パラメータ領域 D でのグリーンの定理の適用",
-          "explanation": "平面領域 D に対してグリーンの定理を適用し、境界積分をパラメータ領域内部の2重積分に変換する。",
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\oint_{\\partial S} \\mathbf{F} \\cdot d\\mathbf{r}",
+          "to_latex": "\\int_{t_1}^{t_2} \\mathbf{F}\\big(\\mathbf{r}(u(t),v(t))\\big) \\cdot \\frac{d}{dt}\\mathbf{r}\\big(u(t),v(t)\\big)\\,dt",
+          "operation_label": "線積分の定義と境界パラメータ表示の導入",
+          "explanation": "仮定より ∂D の正の向きのパラメータ表示 (u(t), v(t)) (t ∈ [t_1, t_2]) が ∂S のパラメータ表示 r(u(t), v(t)) を与えるので、線積分の定義（前提ノード）と導関数のライプニッツ記法を適用する。",
           "used_node_ids": [
-            "math.vec.vc04_greens_theorem"
+            "math.calc.leibniz_derivative_notation_def"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_3_chain_rule_and_cross",
+          "step_id": "s3_1_2",
           "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\int_{t_1}^{t_2} \\mathbf{F}\\big(\\mathbf{r}(u(t),v(t))\\big) \\cdot \\frac{d}{dt}\\mathbf{r}\\big(u(t),v(t)\\big)\\,dt",
+          "to_latex": "\\int_{t_1}^{t_2} \\mathbf{F}\\big(\\mathbf{r}(u(t),v(t))\\big) \\cdot \\left(\\frac{\\partial \\mathbf{r}}{\\partial u}\\frac{du}{dt} + \\frac{\\partial \\mathbf{r}}{\\partial v}\\frac{dv}{dt}\\right)dt",
+          "operation_label": "位置ベクトルの時間微分への多変数連鎖律の適用",
+          "explanation": "位置ベクトル r(u(t), v(t)) の各成分関数に多変数関数の連鎖律と成分ごとの微分分解を適用し、接ベクトル dr/dt を u 方向と v 方向の偏導関数の線形結合に展開する。",
+          "used_node_ids": [
+            "math.calc.m13_vector_component_derivative",
+            "math.calc.m35_multivariable_chain_rule",
+            "math.calc.m54_integral_equality_preservation"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\int_{t_1}^{t_2} \\mathbf{F}\\big(\\mathbf{r}(u(t),v(t))\\big) \\cdot \\left(\\frac{\\partial \\mathbf{r}}{\\partial u}\\frac{du}{dt} + \\frac{\\partial \\mathbf{r}}{\\partial v}\\frac{dv}{dt}\\right)dt",
+          "to_latex": "\\int_{t_1}^{t_2} \\left[\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial u}\\right)\\frac{du}{dt} + \\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial v}\\right)\\frac{dv}{dt}\\right]dt",
+          "operation_label": "内積に対する分配法則の適用",
+          "explanation": "各成分積の和における分配法則と実数の加法・乗法の線形性を用いて、ベクトル F と括弧内の和との内積を 2 つの内積の和に展開する。",
+          "used_node_ids": [
+            "math.alg.real_distributive_law",
+            "math.calc.m54_integral_equality_preservation"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_4",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\int_{t_1}^{t_2} \\left[\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial u}\\right)\\frac{du}{dt} + \\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial v}\\right)\\frac{dv}{dt}\\right]dt",
+          "to_latex": "\\oint_{\\partial D} \\left[\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial u}\\right)du + \\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial v}\\right)dv\\right]",
+          "operation_label": "パラメータ平面の境界 ∂D 上の線積分記法への書き換え",
+          "explanation": "線積分の定義（前提ノード）に従い、パラメータ曲線 (u(t), v(t)) に沿う定積分 (du/dt)dt, (dv/dt)dt をパラメータ平面の境界 ∂D 上の線積分として表す。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_2",
+          "order": 7,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "\\iint_{D} \\left(\\frac{\\partial \\mathbf{F}}{\\partial u}\\cdot\\mathbf{r}_v - \\frac{\\partial \\mathbf{F}}{\\partial v}\\cdot\\mathbf{r}_u\\right) du\\,dv",
-          "to_latex": "\\iint_{D} (\\nabla \\times \\mathbf{F}) \\cdot (\\mathbf{r}_u \\times \\mathbf{r}_v)\\,du\\,dv = \\iint_{S} (\\nabla \\times \\mathbf{F}) \\cdot \\mathbf{n}\\,dS",
-          "operation_label": "連鎖律・混合偏微分の相殺と外積・面積分への整理",
-          "explanation": "積の微分法で展開すると r_{uv} = r_{vu}（C2級の対称性）により F・r_{uv} - F・r_{vu} = 0 と相殺し、残る項を連鎖律で成分展開すると回転定義および外積の成分式と一致するため、面積分の定義から右辺を得る。",
+          "from_latex": "\\oint_{\\partial D} \\left[\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial u}\\right)du + \\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial v}\\right)dv\\right]",
+          "to_latex": "\\iint_{D} \\left(\\frac{\\partial \\mathbf{F}}{\\partial u}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial v} - \\frac{\\partial \\mathbf{F}}{\\partial v}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial u}\\right) du\\,dv",
+          "operation_label": "グリーンの定理の適用および混合偏微分の相殺",
+          "explanation": "パラメータ領域 D に対してグリーンの定理を適用して重積分に直し、内積に積の微分法則を適用して展開した後、C2 級曲面の 2 階混合偏微分の対称性によって 2 階微分項を相殺する。",
           "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.alg.real_addition_associativity",
+            "math.alg.real_additive_identity",
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law",
+            "math.alg.real_distributive_law",
             "math.calc.e01_hessian_matrix_def",
             "math.calc.m15_product_rule",
-            "math.calc.m35_multivariable_chain_rule",
-            "math.vec.m29_cross_product_levi_civita_def",
-            "math.vec.vc02_curl_def",
-            "math.vec.vc03_surface_integral_def"
+            "math.calc.m36_derivative_linearity"
           ],
           "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\oint_{\\partial D} \\left[\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial u}\\right)du + \\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial v}\\right)dv\\right]",
+          "to_latex": "\\iint_{D} \\left[\\frac{\\partial}{\\partial u}\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial v}\\right) - \\frac{\\partial}{\\partial v}\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial u}\\right)\\right] du\\,dv",
+          "operation_label": "パラメータ領域 D におけるグリーンの定理の適用",
+          "explanation": "P = F・(∂r/∂u), Q = F・(∂r/∂v) とおき、前提ノードのグリーンの定理を平面領域 D とその正の向きの境界 ∂D に適用して 2 重積分へ変換する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\iint_{D} \\left[\\frac{\\partial}{\\partial u}\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial v}\\right) - \\frac{\\partial}{\\partial v}\\left(\\mathbf{F} \\cdot \\frac{\\partial \\mathbf{r}}{\\partial u}\\right)\\right] du\\,dv",
+          "to_latex": "\\iint_{D} \\left[\\left(\\frac{\\partial \\mathbf{F}}{\\partial u}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial v} + \\mathbf{F}\\cdot\\frac{\\partial^2 \\mathbf{r}}{\\partial u\\partial v}\\right) - \\left(\\frac{\\partial \\mathbf{F}}{\\partial v}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial u} + \\mathbf{F}\\cdot\\frac{\\partial^2 \\mathbf{r}}{\\partial v\\partial u}\\right)\\right] du\\,dv",
+          "operation_label": "内積に対する積の微分法則の適用",
+          "explanation": "内積の成分和に対して微分作用素の線形性と積の微分法（ライプニッツ則）をそれぞれ適用し、u および v に関する偏微分を展開する。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.calc.m15_product_rule",
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\iint_{D} \\left[\\left(\\frac{\\partial \\mathbf{F}}{\\partial u}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial v} + \\mathbf{F}\\cdot\\frac{\\partial^2 \\mathbf{r}}{\\partial u\\partial v}\\right) - \\left(\\frac{\\partial \\mathbf{F}}{\\partial v}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial u} + \\mathbf{F}\\cdot\\frac{\\partial^2 \\mathbf{r}}{\\partial v\\partial u}\\right)\\right] du\\,dv",
+          "to_latex": "\\iint_{D} \\left[\\left(\\frac{\\partial \\mathbf{F}}{\\partial u}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial v} - \\frac{\\partial \\mathbf{F}}{\\partial v}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial u}\\right) + \\mathbf{F}\\cdot\\left(\\frac{\\partial^2 \\mathbf{r}}{\\partial u\\partial v} - \\frac{\\partial^2 \\mathbf{r}}{\\partial v\\partial u}\\right)\\right] du\\,dv",
+          "operation_label": "括弧の展開と 2 階混合偏微分項のくくり出し",
+          "explanation": "分配法則、加法の交換法則、および結合法則を用いて 1 階偏微分の項と 2 階偏微分の項をそれぞれまとめ、2 階偏微分項から共通のベクトル F を内積の線形性によりくくり出す。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity",
+            "math.alg.real_commutative_law",
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\iint_{D} \\left[\\left(\\frac{\\partial \\mathbf{F}}{\\partial u}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial v} - \\frac{\\partial \\mathbf{F}}{\\partial v}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial u}\\right) + \\mathbf{F}\\cdot\\left(\\frac{\\partial^2 \\mathbf{r}}{\\partial u\\partial v} - \\frac{\\partial^2 \\mathbf{r}}{\\partial v\\partial u}\\right)\\right] du\\,dv",
+          "to_latex": "\\iint_{D} \\left(\\frac{\\partial \\mathbf{F}}{\\partial u}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial v} - \\frac{\\partial \\mathbf{F}}{\\partial v}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial u}\\right) du\\,dv",
+          "operation_label": "C2 級曲面における混合偏微分の対称性による相殺",
+          "explanation": "仮定より r(u,v) は C2 級であるためシュワルツの対称性から ∂^2 r/(∂u∂v) = ∂^2 r/(∂v∂u) が成り立ち、加法逆元および加法単位元の公理により 2 階微分を含む項が零となり消去される。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
+            "math.alg.real_additive_inverse_axiom",
+            "math.calc.e01_hessian_matrix_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_3",
+          "order": 12,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\iint_{D} \\left(\\frac{\\partial \\mathbf{F}}{\\partial u}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial v} - \\frac{\\partial \\mathbf{F}}{\\partial v}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial u}\\right) du\\,dv",
+          "to_latex": "\\iint_{D} \\sum_{j,k=1}^{3} \\frac{\\partial F_k}{\\partial x_j}\\left(\\frac{\\partial x_j}{\\partial u}\\frac{\\partial x_k}{\\partial v} - \\frac{\\partial x_k}{\\partial u}\\frac{\\partial x_j}{\\partial v}\\right) du\\,dv",
+          "operation_label": "被積分関数の成分表示と多変数連鎖律による展開",
+          "explanation": "内積を 3 次元直交成分の和に分解し、F_k(r(u,v)) の偏導関数に多変数連鎖律を適用して、共通因数 ∂F_k/∂x_j でくくり出した二重和の表現に変形する。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.alg.real_commutative_law",
+            "math.alg.real_distributive_law",
+            "math.calc.m35_multivariable_chain_rule"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\iint_{D} \\left(\\frac{\\partial \\mathbf{F}}{\\partial u}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial v} - \\frac{\\partial \\mathbf{F}}{\\partial v}\\cdot\\frac{\\partial \\mathbf{r}}{\\partial u}\\right) du\\,dv",
+          "to_latex": "\\iint_{D} \\sum_{k=1}^{3} \\left(\\frac{\\partial F_k}{\\partial u}\\frac{\\partial x_k}{\\partial v} - \\frac{\\partial F_k}{\\partial v}\\frac{\\partial x_k}{\\partial u}\\right) du\\,dv",
+          "operation_label": "内積の直交座標成分和への展開",
+          "explanation": "r = (x_1, x_2, x_3), F = (F_1, F_2, F_3) とし、各内積を k = 1, 2, 3 の成分積の和に書き換え、有限和の線形性によって 1 つのシグマ和にまとめる。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\iint_{D} \\sum_{k=1}^{3} \\left(\\frac{\\partial F_k}{\\partial u}\\frac{\\partial x_k}{\\partial v} - \\frac{\\partial F_k}{\\partial v}\\frac{\\partial x_k}{\\partial u}\\right) du\\,dv",
+          "to_latex": "\\iint_{D} \\sum_{k=1}^{3} \\left[\\left(\\sum_{j=1}^{3}\\frac{\\partial F_k}{\\partial x_j}\\frac{\\partial x_j}{\\partial u}\\right)\\frac{\\partial x_k}{\\partial v} - \\left(\\sum_{j=1}^{3}\\frac{\\partial F_k}{\\partial x_j}\\frac{\\partial x_j}{\\partial v}\\right)\\frac{\\partial x_k}{\\partial u}\\right] du\\,dv",
+          "operation_label": "F_k の偏導関数への多変数連鎖律の適用",
+          "explanation": "合成関数 F_k(x_1(u,v), x_2(u,v), x_3(u,v)) の u および v に関する偏微分にそれぞれ多変数関数の連鎖律を適用する。",
+          "used_node_ids": [
+            "math.calc.m35_multivariable_chain_rule"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\iint_{D} \\sum_{k=1}^{3} \\left[\\left(\\sum_{j=1}^{3}\\frac{\\partial F_k}{\\partial x_j}\\frac{\\partial x_j}{\\partial u}\\right)\\frac{\\partial x_k}{\\partial v} - \\left(\\sum_{j=1}^{3}\\frac{\\partial F_k}{\\partial x_j}\\frac{\\partial x_j}{\\partial v}\\right)\\frac{\\partial x_k}{\\partial u}\\right] du\\,dv",
+          "to_latex": "\\iint_{D} \\sum_{j,k=1}^{3} \\frac{\\partial F_k}{\\partial x_j}\\left(\\frac{\\partial x_j}{\\partial u}\\frac{\\partial x_k}{\\partial v} - \\frac{\\partial x_k}{\\partial u}\\frac{\\partial x_j}{\\partial v}\\right) du\\,dv",
+          "operation_label": "和の統合・乗法順序の整理および共通因数 ∂F_k/∂x_j のくくり出し",
+          "explanation": "分配法則により ∂x_k/∂v と ∂x_k/∂u を j の和の中へ入れ、第 2 項に実数の乗法の交換法則を適用して (∂x_k/∂u)(∂x_j/∂v) と並び替えた上で、有限和の線形性と分配法則により共通因数 ∂F_k/∂x_j をくくり出す。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.alg.real_commutative_law",
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4",
+          "order": 16,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\iint_{D} \\sum_{j,k=1}^{3} \\frac{\\partial F_k}{\\partial x_j}\\left(\\frac{\\partial x_j}{\\partial u}\\frac{\\partial x_k}{\\partial v} - \\frac{\\partial x_k}{\\partial u}\\frac{\\partial x_j}{\\partial v}\\right) du\\,dv",
+          "to_latex": "\\iint_{D} (\\nabla \\times \\mathbf{F}) \\cdot \\left(\\frac{\\partial \\mathbf{r}}{\\partial u} \\times \\frac{\\partial \\mathbf{r}}{\\partial v}\\right) du\\,dv",
+          "operation_label": "レビ＝チビタ記号による回転と外積の内積への書き換え",
+          "explanation": "レビ＝チビタ記号の縮約恒等式を用いて 2 次小行列式の項を分解し、和の順序を入れ替えて回転ベクトルと接ベクトルの外積との内積として表す。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.alg.real_distributive_law",
+            "math.alg.vec3_cross_product_properties"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\iint_{D} \\sum_{j,k=1}^{3} \\frac{\\partial F_k}{\\partial x_j}\\left(\\frac{\\partial x_j}{\\partial u}\\frac{\\partial x_k}{\\partial v} - \\frac{\\partial x_k}{\\partial u}\\frac{\\partial x_j}{\\partial v}\\right) du\\,dv",
+          "to_latex": "\\iint_{D} \\sum_{j,k=1}^{3} \\frac{\\partial F_k}{\\partial x_j}\\left(\\sum_{i,p,q=1}^{3} \\varepsilon_{ijk}\\varepsilon_{ipq}\\frac{\\partial x_p}{\\partial u}\\frac{\\partial x_q}{\\partial v}\\right) du\\,dv",
+          "operation_label": "レビ＝チビタ記号の縮約恒等式の適用",
+          "explanation": "外積の成分関係に基づく縮約恒等式 Σ_{i=1}^3 ε_{ijk}ε_{ipq} = δ_{jp}δ_{kq} - δ_{jq}δ_{kp} を適用し、括弧内の差 (∂x_j/∂u)(∂x_k/∂v) - (∂x_k/∂u)(∂x_j/∂v) を i, p, q に関する 3 重和に書き換える。",
+          "used_node_ids": [
+            "math.alg.vec3_cross_product_properties"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\iint_{D} \\sum_{j,k=1}^{3} \\frac{\\partial F_k}{\\partial x_j}\\left(\\sum_{i,p,q=1}^{3} \\varepsilon_{ijk}\\varepsilon_{ipq}\\frac{\\partial x_p}{\\partial u}\\frac{\\partial x_q}{\\partial v}\\right) du\\,dv",
+          "to_latex": "\\iint_{D} \\sum_{i=1}^{3} \\left(\\sum_{j,k=1}^{3} \\varepsilon_{ijk}\\frac{\\partial F_k}{\\partial x_j}\\right)\\left(\\sum_{p,q=1}^{3} \\varepsilon_{ipq}\\frac{\\partial x_p}{\\partial u}\\frac{\\partial x_q}{\\partial v}\\right) du\\,dv",
+          "operation_label": "有限和の順序交換と独立した 2 つの和の積への因数分解",
+          "explanation": "有限和の線形性と実数の分配法則を用いて i に関する和を最も外側に括り出し、各 i に対して j, k の和と p, q の和を独立した 2 つの括弧の積に因数分解する。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\iint_{D} \\sum_{i=1}^{3} \\left(\\sum_{j,k=1}^{3} \\varepsilon_{ijk}\\frac{\\partial F_k}{\\partial x_j}\\right)\\left(\\sum_{p,q=1}^{3} \\varepsilon_{ipq}\\frac{\\partial x_p}{\\partial u}\\frac{\\partial x_q}{\\partial v}\\right) du\\,dv",
+          "to_latex": "\\iint_{D} (\\nabla \\times \\mathbf{F}) \\cdot \\left(\\frac{\\partial \\mathbf{r}}{\\partial u} \\times \\frac{\\partial \\mathbf{r}}{\\partial v}\\right) du\\,dv",
+          "operation_label": "回転と外積の成分定義による内積への統合",
+          "explanation": "第 1 の括弧は回転の成分定義（前提ノード）より (∇×F)_i に等しく、第 2 の括弧は 3 次元ベクトルの外積の成分定義より (∂r/∂u × ∂r/∂v)_i に等しいため、i = 1, 2, 3 の和を 2 つのベクトルの内積として表す。",
+          "used_node_ids": [
+            "math.alg.vec3_cross_product_properties"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_5",
+          "order": 20,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\iint_{D} (\\nabla \\times \\mathbf{F}) \\cdot \\left(\\frac{\\partial \\mathbf{r}}{\\partial u} \\times \\frac{\\partial \\mathbf{r}}{\\partial v}\\right) du\\,dv",
+          "to_latex": "\\iint_{S} (\\nabla \\times \\mathbf{F}) \\cdot \\mathbf{n}\\,dS",
+          "operation_label": "面積分の定義による曲面 S 上の積分への変換",
+          "explanation": "パラメータ領域 D 上の重積分に対して向き付けられた曲面 S 上の面積分の定義を適用し、単位法線ベクトル n と面積要素 dS を用いた最終表現を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_1",
+          "order": 21,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "\\iint_{D} (\\nabla \\times \\mathbf{F}) \\cdot \\left(\\frac{\\partial \\mathbf{r}}{\\partial u} \\times \\frac{\\partial \\mathbf{r}}{\\partial v}\\right) du\\,dv",
+          "to_latex": "\\iint_{S} (\\nabla \\times \\mathbf{F}) \\cdot d\\mathbf{S}",
+          "operation_label": "向き付けられた曲面上のベクトル面積分の定義の適用",
+          "explanation": "ベクトル場 ∇×F に対して向き付けられた曲面 S の面積分（流束積分）の定義（前提ノード）を適用し、D 上の重積分を S 上の面積分に書き換える。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_2",
+          "order": 22,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "\\iint_{S} (\\nabla \\times \\mathbf{F}) \\cdot d\\mathbf{S}",
+          "to_latex": "\\iint_{S} (\\nabla \\times \\mathbf{F}) \\cdot \\mathbf{n}\\,dS",
+          "operation_label": "単位法線ベクトル n とスカラー面積要素 dS による表記への変換",
+          "explanation": "向き付けられた曲面 S の面積分の定義（前提ノード）における dS ベクトルと単位法線ベクトル n および面積要素 dS の関係 dS_vec = n dS を代入し、求める等式の右辺を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-11-30T12:13:19.487243+00:00"
     },
     {
       "id": "deriv_vc07_curl_grad_zero",
