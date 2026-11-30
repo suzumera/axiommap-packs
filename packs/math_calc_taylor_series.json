@@ -1191,7 +1191,12 @@
         "math.calc.t03_taylor_polynomial_def"
       ],
       "required_math_node_ids": [
-        "math.calc.m23_limit_algebra"
+        "math.alg.nonzero_scalar_division",
+        "math.alg.real_additive_identity",
+        "math.alg.real_transposition",
+        "math.alg.strict_ineq_positive_scale",
+        "math.calc.limit_linearity_constant",
+        "math.calc.limit_scalar_multiple"
       ],
       "assumptions": [
         "f \\in C^\\infty(I)\\text{ with } 0, x \\in I"
@@ -1202,14 +1207,17 @@
           "order": 1,
           "granularity_level": 1,
           "parent_step_id": null,
-          "from_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!}(x - a)^k + \\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1}",
-          "to_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!} x^k + \\frac{f^{(n+1)}(\\theta x)}{(n+1)!} x^{n+1},\\quad \\lim_{n\\to\\infty} R_n(x;0)=0 \\implies f(x) = \\sum_{k=0}^{\\infty} \\frac{f^{(k)}(0)}{k!} x^k",
-          "operation_label": "原点への特殊化とn→∞極限",
-          "explanation": "展開中心をa=0とおき、ラグランジュ剰余項が0に収束する条件下で無限級数表示を導く。",
+          "from_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!}(x - a)^k + \\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1},\\quad c \\in (a, x)",
+          "to_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!} x^k + \\frac{f^{(n+1)}(\\theta x)}{(n+1)!} x^{n+1}\\quad (0 < \\theta < 1),\\quad \\lim_{n \\to \\infty} R_n(x; 0) = 0 \\implies f(x) = \\sum_{k=0}^{\\infty} \\frac{f^{(k)}(0)}{k!} x^k",
+          "operation_label": "展開中心の原点への特殊化と剰余項消滅極限による級数展開",
+          "explanation": "テイラーの定理の展開中心を a = 0 に特殊化し、中間点 c を c = \\theta x (0 < \\theta < 1) と表してマクローリンの定理を導く。さらに剰余項が n \\to \\infty で 0 に収束するとき、n 次テイラー多項式の極限からマクローリン級数展開を導出する。",
           "used_node_ids": [
-            "math.calc.m23_limit_algebra",
-            "math.calc.t03_taylor_polynomial_def",
-            "math.calc.t04_taylor_lagrange_remainder"
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_additive_identity",
+            "math.alg.real_transposition",
+            "math.alg.strict_ineq_positive_scale",
+            "math.calc.limit_linearity_constant",
+            "math.calc.limit_scalar_multiple"
           ],
           "sympy_check_hint": null
         },
@@ -1218,31 +1226,210 @@
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "a = 0,\\quad c = \\theta x\\ (0 < \\theta < 1)",
-          "to_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!} x^k + \\frac{f^{(n+1)}(\\theta x)}{(n+1)!} x^{n+1}",
-          "operation_label": "中心a=0の代入",
-          "explanation": "テイラーの定理でa=0とし、0とxの間の点cをc=θx (0<θ<1)と表示してマクローリンの定理を得る。",
+          "from_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!}(x - a)^k + \\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1},\\quad c \\in (a, x)",
+          "to_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!} x^k + \\frac{f^{(n+1)}(c)}{(n+1)!} x^{n+1},\\quad c \\in (0, x)",
+          "operation_label": "展開中心 a = 0 の代入と差の簡約",
+          "explanation": "テイラーの定理に展開中心 a = 0 を代入し、各項の因子 (x - 0) を実数の加法単位元の公理によって x へ簡約する。",
           "used_node_ids": [
-            "math.calc.t04_taylor_lagrange_remainder"
+            "math.alg.real_additive_identity"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_2",
+          "step_id": "s3_1_1",
           "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!}(x - a)^k + \\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1},\\quad c \\in (a, x)",
+          "to_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!}(x - 0)^k + \\frac{f^{(n+1)}(c)}{(n+1)!}(x - 0)^{n+1},\\quad c \\in (0, x)",
+          "operation_label": "展開中心 a = 0 の代入",
+          "explanation": "前提 f \\in C^\\infty(I) と 0, x \\in I によりテイラーの定理が a = 0 で適用可能であり、式中のすべての a に 0 を代入する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!}(x - 0)^k + \\frac{f^{(n+1)}(c)}{(n+1)!}(x - 0)^{n+1},\\quad c \\in (0, x)",
+          "to_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!} x^k + \\frac{f^{(n+1)}(c)}{(n+1)!} x^{n+1},\\quad c \\in (0, x)",
+          "operation_label": "加法単位元による差 x - 0 の簡約",
+          "explanation": "実数の加法単位元 0 の性質により x - 0 = x + (-0) = x + 0 = x となるため、和の中および剰余項の (x - 0) をすべて x に置き換える。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": "x - 0 == x"
+        },
+        {
+          "step_id": "s2_2",
+          "order": 5,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "P_n(x; 0) = f(x) - R_n(x; 0),\\quad \\lim_{n \\to \\infty} R_n(x; 0) = 0",
-          "to_latex": "f(x) = \\lim_{n \\to \\infty} P_n(x; 0) = \\sum_{k=0}^{\\infty} \\frac{f^{(k)}(0)}{k!} x^k",
-          "operation_label": "部分和の極限操作",
-          "explanation": "極限の線形性より、R_n(x;0)→0ならば部分和P_n(x;0)がf(x)に収束しマクローリン展開が成立する。",
+          "from_latex": "0 < c < x\\quad (x > 0)",
+          "to_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!} x^k + \\frac{f^{(n+1)}(\\theta x)}{(n+1)!} x^{n+1}\\quad (0 < \\theta < 1)",
+          "operation_label": "中間点 c の \\theta x 表示とマクローリンの定理の導出",
+          "explanation": "0 と x の間にある中間点 c を \\theta := c/x (0 < \\theta < 1) を用いて c = \\theta x と書き換え、剰余項に代入することでマクローリンの定理を得る。",
           "used_node_ids": [
-            "math.calc.m23_limit_algebra",
-            "math.calc.t03_taylor_polynomial_def"
+            "math.alg.nonzero_scalar_division",
+            "math.alg.strict_ineq_positive_scale"
           ],
           "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "0 < c < x\\quad (x > 0)",
+          "to_latex": "0 < \\frac{c}{x} < 1",
+          "operation_label": "正の定数 1/x 倍による不等式の変形",
+          "explanation": "x > 0 のとき逆数 1/x > 0 であるため、厳密不等式の正定数倍法則を 0 < c と c < x の双方に適用し、0 < c/x < 1 を得る（x < 0 かつ x < c < 0 の場合も負数 1/x < 0 の乗算で不等号が反転し 1 > c/x > 0 すなわち 0 < c/x < 1 が導かれる）。",
+          "used_node_ids": [
+            "math.alg.strict_ineq_positive_scale"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 7,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "0 < \\frac{c}{x} < 1",
+          "to_latex": "c = \\theta x\\quad \\left(\\theta := \\frac{c}{x},\\; 0 < \\theta < 1\\right)",
+          "operation_label": "媒介変数 \\theta の定義と等式の乗法変形",
+          "explanation": "\\theta := c/x と定義すると先の不等式から 0 < \\theta < 1 が従い、等式 \\theta = c/x の両辺に非零定数 x を掛ける（あるいは両辺を 1/x で割る）ことで c = \\theta x を得る。",
+          "used_node_ids": [
+            "math.alg.nonzero_scalar_division"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!} x^k + \\frac{f^{(n+1)}(c)}{(n+1)!} x^{n+1},\\quad c = \\theta x\\ (0 < \\theta < 1)",
+          "to_latex": "f(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!} x^k + \\frac{f^{(n+1)}(\\theta x)}{(n+1)!} x^{n+1}\\quad (0 < \\theta < 1)",
+          "operation_label": "中間点 c = \\theta x の代入・導入",
+          "explanation": "前の段落で得た展開中心 a = 0 の式に c = \\theta x\\ (0 < \\theta < 1) を代入してマクローリンの定理を得る（x = 0 のときは任意の \\theta \\in (0, 1) で両辺が f(0) に一致するため成立する）。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_3",
+          "order": 9,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "R_n(x; 0) = f(x) - P_n(x; 0)",
+          "to_latex": "\\lim_{n \\to \\infty} P_n(x; 0) = f(x) - \\lim_{n \\to \\infty} R_n(x; 0)",
+          "operation_label": "剰余項定義の移項と n \\to \\infty 極限の線形適用",
+          "explanation": "剰余項の定義式を P_n(x; 0) について解き、両辺の n \\to \\infty 極限をとって極限の線形性と定数項の極限法則を適用する。",
+          "used_node_ids": [
+            "math.alg.real_transposition",
+            "math.calc.limit_linearity_constant",
+            "math.calc.limit_scalar_multiple"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "R_n(x; 0) = f(x) - P_n(x; 0)",
+          "to_latex": "P_n(x; 0) = f(x) - R_n(x; 0)",
+          "operation_label": "移項法則による部分和 P_n(x; 0) の分離",
+          "explanation": "テイラー多項式と剰余項の定義 R_n(x; 0) = f(x) - P_n(x; 0) に対し実数の移項法則を適用し、左辺の P_n(x; 0) を分離して P_n(x; 0) = f(x) - R_n(x; 0) を得る。",
+          "used_node_ids": [
+            "math.alg.real_transposition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "P_n(x; 0) = f(x) - R_n(x; 0)",
+          "to_latex": "\\lim_{n \\to \\infty} P_n(x; 0) = \\lim_{n \\to \\infty} f(x) - \\lim_{n \\to \\infty} R_n(x; 0)",
+          "operation_label": "両辺の極限操作と極限の加法性・定数倍法則の適用",
+          "explanation": "条件 \\lim_{n \\to \\infty} R_n(x; 0) = 0 より右辺各項の極限が存在するため、両辺の n \\to \\infty 極限をとり、極限の加法性と定数倍 (-1) の法則により右辺の極限を分解する。",
+          "used_node_ids": [
+            "math.calc.limit_linearity_constant",
+            "math.calc.limit_scalar_multiple"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\lim_{n \\to \\infty} P_n(x; 0) = \\lim_{n \\to \\infty} f(x) - \\lim_{n \\to \\infty} R_n(x; 0)",
+          "to_latex": "\\lim_{n \\to \\infty} P_n(x; 0) = f(x) - \\lim_{n \\to \\infty} R_n(x; 0)",
+          "operation_label": "n に依存しない定数項 f(x) の極限評価",
+          "explanation": "f(x) は極限変数 n に依存しない定数であるため、定数関数の極限法則により \\lim_{n \\to \\infty} f(x) = f(x) へ置き換える。",
+          "used_node_ids": [
+            "math.calc.limit_linearity_constant"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4",
+          "order": 13,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\lim_{n \\to \\infty} P_n(x; 0) = f(x) - \\lim_{n \\to \\infty} R_n(x; 0)",
+          "to_latex": "f(x) = \\sum_{k=0}^{\\infty} \\frac{f^{(k)}(0)}{k!} x^k",
+          "operation_label": "剰余項消滅条件の適用とマクローリン級数の導出",
+          "explanation": "\\lim_{n \\to \\infty} R_n(x; 0) = 0 を代入して右辺を f(x) へ簡約し、部分和の定義と無限級数記法を用いてマクローリン級数展開を完成させる。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\lim_{n \\to \\infty} P_n(x; 0) = f(x) - \\lim_{n \\to \\infty} R_n(x; 0)",
+          "to_latex": "\\lim_{n \\to \\infty} P_n(x; 0) = f(x) - 0",
+          "operation_label": "剰余項極限条件 \\lim_{n \\to \\infty} R_n(x; 0) = 0 の代入・導入",
+          "explanation": "仮定された収束条件 \\lim_{n \\to \\infty} R_n(x; 0) = 0 を右辺の極限項に代入する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\lim_{n \\to \\infty} P_n(x; 0) = f(x) - 0",
+          "to_latex": "\\lim_{n \\to \\infty} P_n(x; 0) = f(x)",
+          "operation_label": "加法単位元による減算 f(x) - 0 の簡約",
+          "explanation": "実数の加法単位元 0 の公理により f(x) - 0 = f(x) + (-0) = f(x) + 0 = f(x) と簡約する。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": "f - 0 == f"
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 16,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\lim_{n \\to \\infty} P_n(x; 0) = f(x)",
+          "to_latex": "f(x) = \\sum_{k=0}^{\\infty} \\frac{f^{(k)}(0)}{k!} x^k",
+          "operation_label": "部分和 P_n(x; 0) の定義と無限級数記号への書き換え",
+          "explanation": "部分和の定義 P_n(x; 0) = \\sum_{k=0}^{n} \\frac{f^{(k)}(0)}{k!} x^k を代入し、部分和の極限 \\lim_{n \\to \\infty} \\sum_{k=0}^{n} を無限級数記号 \\sum_{k=0}^{\\infty} として両辺を左右入れ替えて表記する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-11-30T02:20:06.725254+00:00"
     },
     {
       "id": "deriv.math.calc.t07_maclaurin_exp",

@@ -242,50 +242,279 @@
           "order": 1,
           "granularity_level": 1,
           "parent_step_id": null,
-          "from_latex": "A\\mathbf{v} = \\lambda\\mathbf{v}\\quad (\\mathbf{v}\\neq\\mathbf{0})",
-          "to_latex": "p_A(\\lambda) = \\det(\\lambda I_n - A) = 0,\\qquad p_{P^{-1}AP}(\\lambda) = p_A(\\lambda)",
-          "operation_label": "特性多項式の同値性と相似不変性の導出",
-          "explanation": "固有値方程式の非自明解の存在を線形写像の核と行列式の非正則性に帰着させ、さらに行列式の乗法性から相似変換に対する不変性を示す。",
+          "from_latex": "\\exists \\mathbf{v}\\in\\mathbb{F}^n\\setminus\\{\\mathbf{0}\\},\\; A\\mathbf{v} = \\lambda\\mathbf{v},\\qquad p_{P^{-1}AP}(\\lambda) = \\det(\\lambda I_n - P^{-1}AP)",
+          "to_latex": "p_A(\\lambda) := \\det(\\lambda I_n - A) = 0,\\qquad p_{P^{-1}AP}(\\lambda) = p_A(\\lambda)",
+          "operation_label": "特性方程式の同値条件と特性多項式の相似不変性の導出",
+          "explanation": "固有値方程式の非自明解の存在を線形写像の核の非自明性および正方行列の非正則性に帰着させて特性方程式 p_A(λ)=0 との同値性を示し、さらに行列式の乗法性と逆行列の行列式公式を用いて相似変換 P^{-1}AP に対する特性多項式の不変性を導く。",
           "used_node_ids": [
             "math.linalg.det04_product_multiplicativity",
             "math.linalg.eig01_eigenvalue_eigenvector_def",
             "math.linalg.vs08_ker_im_subspace_injectivity",
             "math.linalg.vs09_matrix_representation_similarity"
           ],
-          "sympy_check_hint": "Verify det(lam*I - A) == det(lam*I - P.inv()*A*P) for symbolic 2x2 or 3x3 matrices."
+          "sympy_check_hint": null
         },
         {
-          "step_id": "s2_1_kernel_singularity",
+          "step_id": "s2_1_eigen_to_kernel",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "(\\lambda I_n - A)\\mathbf{v} = \\mathbf{0}\\quad (\\mathbf{v}\\neq\\mathbf{0})",
-          "to_latex": "\\ker(\\lambda I_n - A) \\neq \\{\\mathbf{0}\\} \\iff \\lambda I_n - A \\notin \\mathrm{GL}_n(\\mathbb{F}) \\iff \\det(\\lambda I_n - A) = 0",
-          "operation_label": "核の非自明性と行列式零の同値化",
-          "explanation": "固有ベクトルの存在はker(λI_n-A)≠{0}すなわち単射でないことと同値であり、正方行列の非正則性からdet(λI_n-A)=0を得る。",
+          "from_latex": "\\exists \\mathbf{v}\\in\\mathbb{F}^n\\setminus\\{\\mathbf{0}\\},\\; A\\mathbf{v} = \\lambda\\mathbf{v}",
+          "to_latex": "\\ker(\\lambda I_n - A) \\neq \\{\\mathbf{0}\\}",
+          "operation_label": "固有値方程式の同次線形方程式化と核の非自明性への言い換え",
+          "explanation": "固有値方程式 A v = λ v を同値変形して同次方程式 (λ I_n - A) v = 0 とし、非零解の存在を線形写像 λ I_n - A の核が非自明であることへ言い換える。",
           "used_node_ids": [
-            "math.linalg.det04_product_multiplicativity",
             "math.linalg.eig01_eigenvalue_eigenvector_def",
             "math.linalg.vs08_ker_im_subspace_injectivity"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_2_similarity_invariance",
+          "step_id": "s3_1_1",
           "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_eigen_to_kernel",
+          "from_latex": "\\exists \\mathbf{v}\\in\\mathbb{F}^n\\setminus\\{\\mathbf{0}\\},\\; A\\mathbf{v} = \\lambda\\mathbf{v}",
+          "to_latex": "\\exists \\mathbf{v}\\in\\mathbb{F}^n\\setminus\\{\\mathbf{0}\\},\\; \\lambda I_n\\mathbf{v} = A\\mathbf{v}",
+          "operation_label": "等式の左右入れ替えと単位行列の挿入",
+          "explanation": "等式の対称性により左右を入れ替えて λ v = A v とし、n次単位行列 I_n に対する恒等関係 v = I_n v を左辺に代入して同値な式 λ I_n v = A v を得る。",
+          "used_node_ids": [
+            "math.linalg.eig01_eigenvalue_eigenvector_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_eigen_to_kernel",
+          "from_latex": "\\exists \\mathbf{v}\\in\\mathbb{F}^n\\setminus\\{\\mathbf{0}\\},\\; \\lambda I_n\\mathbf{v} = A\\mathbf{v}",
+          "to_latex": "\\exists \\mathbf{v}\\in\\mathbb{F}^n\\setminus\\{\\mathbf{0}\\},\\; \\lambda I_n\\mathbf{v} - A\\mathbf{v} = \\mathbf{0}",
+          "operation_label": "右辺のベクトル項の左辺への移項",
+          "explanation": "両辺からベクトル A v を減じる移項操作により、右辺を零ベクトルとした同値な等式 λ I_n v - A v = 0 を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_eigen_to_kernel",
+          "from_latex": "\\exists \\mathbf{v}\\in\\mathbb{F}^n\\setminus\\{\\mathbf{0}\\},\\; \\lambda I_n\\mathbf{v} - A\\mathbf{v} = \\mathbf{0}",
+          "to_latex": "\\exists \\mathbf{v}\\in\\mathbb{F}^n\\setminus\\{\\mathbf{0}\\},\\; (\\lambda I_n - A)\\mathbf{v} = \\mathbf{0}",
+          "operation_label": "行列作用の分配法則によるベクトルのくくり出し",
+          "explanation": "行列とベクトルの積の線形性（分配法則）を用いて共通のベクトル v を右からくくり出し、同値な同次線形方程式 (λ I_n - A) v = 0 にまとめる。",
+          "used_node_ids": [
+            "math.linalg.eig01_eigenvalue_eigenvector_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_4",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_eigen_to_kernel",
+          "from_latex": "\\exists \\mathbf{v}\\in\\mathbb{F}^n\\setminus\\{\\mathbf{0}\\},\\; (\\lambda I_n - A)\\mathbf{v} = \\mathbf{0}",
+          "to_latex": "\\ker(\\lambda I_n - A) \\neq \\{\\mathbf{0}\\}",
+          "operation_label": "核の定義による非自明核への言い換え",
+          "explanation": "線形写像 x ↦ (λ I_n - A)x の核 ker(λ I_n - A) は (λ I_n - A)v = 0 を満たすベクトル v 全体の集合であるため、非零ベクトル v の存在は ker(λ I_n - A) が零部分空間 {0} のみでないことと同値である。",
+          "used_node_ids": [
+            "math.linalg.eig01_eigenvalue_eigenvector_def",
+            "math.linalg.vs08_ker_im_subspace_injectivity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_2_kernel_to_det",
+          "order": 7,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\ker(\\lambda I_n - A) \\neq \\{\\mathbf{0}\\}",
+          "to_latex": "p_A(\\lambda) := \\det(\\lambda I_n - A) = 0",
+          "operation_label": "核の非自明性から非正則性および特性方程式への帰着",
+          "explanation": "核が非自明であることと線形変換 λ I_n - A が単射でないこと・正則でないことの同値性を用い、さらに行列式による正則性判定の対偶をとって特性方程式 p_A(λ)=0 を得る。",
+          "used_node_ids": [
+            "math.linalg.det04_product_multiplicativity",
+            "math.linalg.vs08_ker_im_subspace_injectivity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_kernel_to_det",
+          "from_latex": "\\ker(\\lambda I_n - A) \\neq \\{\\mathbf{0}\\}",
+          "to_latex": "\\lambda I_n - A \\notin \\mathrm{GL}_n(\\mathbb{F})",
+          "operation_label": "単射性の核判定と正方行列の正則性の同値性適用",
+          "explanation": "単射性の核判定定理により ker(λ I_n - A) ≠ {0} は λ I_n - A が単射でないことと同値であり、有限次元ベクトル空間 F^n 上の線形変換（正方行列）に対しては単射性と可逆性（正則性）が同値であるため、λ I_n - A ∉ GL_n(F) と同値になる。",
+          "used_node_ids": [
+            "math.linalg.vs08_ker_im_subspace_injectivity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_kernel_to_det",
+          "from_latex": "\\lambda I_n - A \\notin \\mathrm{GL}_n(\\mathbb{F})",
+          "to_latex": "\\det(\\lambda I_n - A) = 0",
+          "operation_label": "正則性の行列式判定条件の対偶適用",
+          "explanation": "正方行列の正則性判定定理 X ∈ GL_n(F) ⇔ det(X) ≠ 0 の両辺の否定をとる（対偶を適用する）ことで、λ I_n - A ∉ GL_n(F) と det(λ I_n - A) = 0 の同値性を得る。",
+          "used_node_ids": [
+            "math.linalg.det04_product_multiplicativity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_kernel_to_det",
+          "from_latex": "\\det(\\lambda I_n - A) = 0",
+          "to_latex": "p_A(\\lambda) := \\det(\\lambda I_n - A) = 0",
+          "operation_label": "特性多項式 p_A(λ) の定義の導入",
+          "explanation": "行列 A の特性多項式を p_A(λ) := det(λ I_n - A) と定義することにより、λ が A の固有値であることと特性方程式 p_A(λ) = 0 が成り立つことが同値であると結論づけられる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_3_similarity_factorization",
+          "order": 11,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
           "from_latex": "p_{P^{-1}AP}(\\lambda) = \\det(\\lambda I_n - P^{-1}AP)",
-          "to_latex": "\\det\\big(P^{-1}(\\lambda I_n - A)P\\big) = \\det(P^{-1})\\det(\\lambda I_n - A)\\det(P) = \\det(\\lambda I_n - A) = p_A(\\lambda)",
-          "operation_label": "行列式の乗法性による相似不変性の証明",
-          "explanation": "基底変換による表現行列の相似変換P^{-1}APに対し、単位行列の相似不変性λI_n=P^{-1}(λI_n)Pと行列式の積の法則を用いてp_A(λ)の一致を示す。",
+          "to_latex": "p_{P^{-1}AP}(\\lambda) = \\det(P^{-1})\\det(\\lambda I_n - A)\\det(P)",
+          "operation_label": "相似変換された特性行列の因数分解と行列式の乗法性の適用",
+          "explanation": "正則行列 P による単位行列の相似表示を用いて行列式内部を P^{-1}(λ I_n - A)P の積に因数分解し、行列式の乗法性を適用して3つの行列式の積へ分解する。",
           "used_node_ids": [
             "math.linalg.det04_product_multiplicativity",
             "math.linalg.vs09_matrix_representation_similarity"
           ],
-          "sympy_check_hint": "Check factor(det(lam*eye(2) - P.inv()*A*P) - det(lam*eye(2) - A)) == 0"
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_similarity_factorization",
+          "from_latex": "p_{P^{-1}AP}(\\lambda) = \\det(\\lambda I_n - P^{-1}AP)",
+          "to_latex": "p_{P^{-1}AP}(\\lambda) = \\det\\big(P^{-1}(\\lambda I_n)P - P^{-1}AP\\big)",
+          "operation_label": "単位行列の相似不変表示の導入と代入",
+          "explanation": "P は正則行列であるため P^{-1}P = I_n が成り立ち、スカラー倍と行列積の結合性・可換性より P^{-1}(λ I_n)P = λ(P^{-1}I_n P) = λ(P^{-1}P) = λ I_n となるから、第1項の λ I_n に P^{-1}(λ I_n)P を代入する。",
+          "used_node_ids": [
+            "math.linalg.vs09_matrix_representation_similarity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_similarity_factorization",
+          "from_latex": "p_{P^{-1}AP}(\\lambda) = \\det\\big(P^{-1}(\\lambda I_n)P - P^{-1}AP\\big)",
+          "to_latex": "p_{P^{-1}AP}(\\lambda) = \\det\\big(P^{-1}(\\lambda I_n P - AP)\\big)",
+          "operation_label": "行列の左分配法則による P^{-1} のくくり出し",
+          "explanation": "行列の乗法に関する左分配法則 X(Y - Z) = XY - XZ を逆向きに適用し、2つの項の左にある共通因子 P^{-1} を左からくくり出す。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_similarity_factorization",
+          "from_latex": "p_{P^{-1}AP}(\\lambda) = \\det\\big(P^{-1}(\\lambda I_n P - AP)\\big)",
+          "to_latex": "p_{P^{-1}AP}(\\lambda) = \\det\\big(P^{-1}(\\lambda I_n - A)P\\big)",
+          "operation_label": "行列の右分配法則による P のくくり出し",
+          "explanation": "括弧内の λ I_n P - AP に行列の乗法に関する右分配法則 (Y - Z)W = YW - ZW を逆向きに適用し、右にある共通因子 P を右からくくり出す。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_4",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_similarity_factorization",
+          "from_latex": "p_{P^{-1}AP}(\\lambda) = \\det\\big(P^{-1}(\\lambda I_n - A)P\\big)",
+          "to_latex": "p_{P^{-1}AP}(\\lambda) = \\det(P^{-1})\\det(\\lambda I_n - A)\\det(P)",
+          "operation_label": "行列式の乗法性の適用",
+          "explanation": "行列の積に対する行列式の乗法性 det(XY) = det(X)det(Y) を積 P^{-1}(λ I_n - A)P に対して2回適用し、行列式の積 det(P^{-1})det(λ I_n - A)det(P) に分解する。",
+          "used_node_ids": [
+            "math.linalg.det04_product_multiplicativity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4_determinant_cancellation",
+          "order": 16,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "p_{P^{-1}AP}(\\lambda) = \\det(P^{-1})\\det(\\lambda I_n - A)\\det(P)",
+          "to_latex": "p_{P^{-1}AP}(\\lambda) = p_A(\\lambda)",
+          "operation_label": "逆行列の行列式公式とスカラー約分による相似不変性の完結",
+          "explanation": "det(P^{-1}) = (det P)^{-1} と体 F 上の乗法的可換性・逆元約分を適用して因子 (det P)^{-1}det(P) を消去し、p_{P^{-1}AP}(λ) = p_A(λ) を得る。",
+          "used_node_ids": [
+            "math.linalg.det04_product_multiplicativity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_determinant_cancellation",
+          "from_latex": "p_{P^{-1}AP}(\\lambda) = \\det(P^{-1})\\det(\\lambda I_n - A)\\det(P)",
+          "to_latex": "p_{P^{-1}AP}(\\lambda) = (\\det P)^{-1}\\det(\\lambda I_n - A)\\det(P)",
+          "operation_label": "逆行列の行列式公式 det(P^{-1}) = (det P)^{-1} の適用",
+          "explanation": "P は正則行列（P ∈ GL_n(F)）であるため det(P) ≠ 0 かつ det(P^{-1}) = (det P)^{-1} が成り立ち、これを右辺の det(P^{-1}) に代入する。",
+          "used_node_ids": [
+            "math.linalg.det04_product_multiplicativity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_determinant_cancellation",
+          "from_latex": "p_{P^{-1}AP}(\\lambda) = (\\det P)^{-1}\\det(\\lambda I_n - A)\\det(P)",
+          "to_latex": "p_{P^{-1}AP}(\\lambda) = \\big((\\det P)^{-1}\\det(P)\\big)\\det(\\lambda I_n - A)",
+          "operation_label": "体 F におけるスカラー乗法の交換則・結合則の適用",
+          "explanation": "各行列式は体 F のスカラー元であるため、乗法の交換法則および結合法則を用いて det(λ I_n - A) と det(P) の順序を入れ替え、(det P)^{-1} と det(P) の積を括弧でまとめる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_determinant_cancellation",
+          "from_latex": "p_{P^{-1}AP}(\\lambda) = \\big((\\det P)^{-1}\\det(P)\\big)\\det(\\lambda I_n - A)",
+          "to_latex": "p_{P^{-1}AP}(\\lambda) = \\det(\\lambda I_n - A)",
+          "operation_label": "非零スカラー det(P) とその乗法逆元の約分",
+          "explanation": "P ∈ GL_n(F) より det(P) ≠ 0 であるから (det P)^{-1} det(P) = 1 が成り立ち、乗法単位元 1 を乗じても変わらないため det(λ I_n - A) のみが残る。",
+          "used_node_ids": [
+            "math.linalg.det04_product_multiplicativity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_4",
+          "order": 20,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_determinant_cancellation",
+          "from_latex": "p_{P^{-1}AP}(\\lambda) = \\det(\\lambda I_n - A)",
+          "to_latex": "p_{P^{-1}AP}(\\lambda) = p_A(\\lambda)",
+          "operation_label": "特性多項式 p_A(λ) の定義の適用",
+          "explanation": "特性多項式の定義 p_A(λ) := det(λ I_n - A) を右辺に適用することで、相似不変性 p_{P^{-1}AP}(λ) = p_A(λ) が導かれる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-11-30T02:42:53.215879+00:00"
     },
     {
       "id": "drv_eig03_diagonalizability_criterion",
@@ -300,7 +529,12 @@
         "math.linalg.vs09_matrix_representation_similarity"
       ],
       "required_math_node_ids": [
-        "math.logic.m51_proof_by_contradiction"
+        "math.alg.finite_sum_linearity",
+        "math.alg.nonzero_scalar_division",
+        "math.alg.real_additive_identity",
+        "math.alg.real_additive_inverse_axiom",
+        "math.alg.real_distributive_law",
+        "math.alg.real_transposition"
       ],
       "assumptions": [
         "Aは体F上のn次正方行列とする"
@@ -312,53 +546,276 @@
           "granularity_level": 1,
           "parent_step_id": null,
           "from_latex": "A\\mathbf{v}_i = \\lambda_i\\mathbf{v}_i\\quad (\\mathbf{v}_i\\neq\\mathbf{0})",
-          "to_latex": "\\{\\mathbf{v}_1,\\dots,\\mathbf{v}_k\\}\\text{ linearly independent } (\\lambda_i\\neq\\lambda_j);\\quad P^{-1}AP=\\Lambda \\iff \\mathbb{F}^n=\\bigoplus_\\lambda E_\\lambda(A)",
-          "operation_label": "固有ベクトルの線形独立性と対角化基準の導出",
-          "explanation": "相異なる固有値に属する固有ベクトルの線形独立性を帰納法で証明し、対角化が固有ベクトル基底による基底変換と等価であることを示す。",
+          "to_latex": "\\lambda_i\\neq\\lambda_j\\ (i\\neq j) \\implies \\{\\mathbf{v}_1,\\dots,\\mathbf{v}_k\\}\\text{ linearly independent};\\quad P^{-1}AP = \\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n) \\iff \\mathbb{F}^n = \\bigoplus_{\\lambda} E_\\lambda(A)",
+          "operation_label": "相異なる固有値の固有ベクトルの線形独立性と対角化可能性基準の導出",
+          "explanation": "相異なる固有値に属する固有ベクトルの線形独立性をベクトルの個数kに関する数学的帰納法で示し、行列Pによる相似対角化が固有ベクトルからなる基底の存在、すなわち全空間の固有空間への直和分解と同値であることを段階的に導く。",
           "used_node_ids": [
-            "math.linalg.eig01_eigenvalue_eigenvector_def",
-            "math.linalg.vs03_linear_independence_span",
-            "math.linalg.vs04_basis_and_dimension",
-            "math.linalg.vs06_change_of_basis",
-            "math.linalg.vs09_matrix_representation_similarity",
-            "math.logic.m51_proof_by_contradiction"
+            "math.alg.finite_sum_linearity",
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_additive_identity",
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_distributive_law",
+            "math.alg.real_transposition"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_1_distinct_eigen_indep",
+          "step_id": "s2_1",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "\\sum_{i=1}^{k} c_i\\mathbf{v}_i = \\mathbf{0}\\quad (\\lambda_i\\neq\\lambda_j\\text{ for }i\\neq j)",
-          "to_latex": "(\\lambda_k I_n - A)\\sum_{i=1}^{k} c_i\\mathbf{v}_i = \\sum_{i=1}^{k-1} c_i(\\lambda_k - \\lambda_i)\\mathbf{v}_i = \\mathbf{0} \\implies c_1 = \\dots = c_k = 0",
-          "operation_label": "線形関係への(λ_k I - A)作用による帰納的証明",
-          "explanation": "kに関する帰納法（または極小従属関係への背理法）を用い、λ_k I_n - Aを作用させてv_kを消去することで帰納法の仮定からc_i(λ_k-λ_i)=0ゆえに全係数が0となる。",
+          "from_latex": "c_1\\mathbf{v}_1 = \\mathbf{0}\\;(\\mathbf{v}_1\\neq\\mathbf{0}),\\quad \\sum_{i=1}^{k} c_i\\mathbf{v}_i = \\mathbf{0}\\;(k \\ge 2)",
+          "to_latex": "\\sum_{i=1}^{k} c_i(\\lambda_k \\mathbf{v}_i - \\lambda_i\\mathbf{v}_i) = \\mathbf{0}",
+          "operation_label": "帰納法の基底段階の確認と線形関係式への(λ_k I_n - A)の作用展開",
+          "explanation": "k=1のときの線形独立性を確認したうえで、k>=2に対してk-1個までの線形独立性を仮定し、k個の線形関係式に(λ_k I_n - A)を左から作用させて固有値方程式を代入する。",
           "used_node_ids": [
-            "math.linalg.eig01_eigenvalue_eigenvector_def",
-            "math.linalg.vs03_linear_independence_span",
-            "math.logic.m51_proof_by_contradiction"
+            "math.alg.finite_sum_linearity",
+            "math.alg.real_distributive_law"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_2_basis_diagonalization_equiv",
+          "step_id": "s3_1_1",
           "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "c_1\\mathbf{v}_1 = \\mathbf{0}\\quad (\\mathbf{v}_1 \\neq \\mathbf{0})",
+          "to_latex": "c_1 = 0\\quad (\\{\\mathbf{v}_1\\}\\text{ linearly independent})",
+          "operation_label": "k=1における非零固有ベクトルの線形独立性の確認",
+          "explanation": "固有ベクトルの定義よりv_1は零ベクトルではないため、スカラー倍c_1 v_1 = 0が成り立つには係数c_1が0でなければならない。よってk=1の場合が成り立つ。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\sum_{i=1}^{k} c_i\\mathbf{v}_i = \\mathbf{0}\\quad (k \\ge 2)",
+          "to_latex": "(\\lambda_k I_n - A)\\left(\\sum_{i=1}^{k} c_i\\mathbf{v}_i\\right) = \\mathbf{0}",
+          "operation_label": "k>=2の線形関係式を導入し両辺に(λ_k I_n - A)を左から作用",
+          "explanation": "k-1個の固有ベクトルが線形独立であるという帰納法の仮定のもとで、k個の線形関係式を導入し、その両辺に左から行列(λ_k I_n - A)を掛ける。右辺は(λ_k I_n - A)0 = 0となる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "(\\lambda_k I_n - A)\\left(\\sum_{i=1}^{k} c_i\\mathbf{v}_i\\right) = \\mathbf{0}",
+          "to_latex": "\\sum_{i=1}^{k} c_i(\\lambda_k \\mathbf{v}_i - A\\mathbf{v}_i) = \\mathbf{0}",
+          "operation_label": "有限和の線形性と分配法則による行列積の展開",
+          "explanation": "行列(λ_k I_n - A)の線形性および有限和の線形性・分配法則を用いて和とスカラー倍の内部へ作用を分配し、単位行列の性質I_n v_i = v_iを適用する。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_4",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\sum_{i=1}^{k} c_i(\\lambda_k \\mathbf{v}_i - A\\mathbf{v}_i) = \\mathbf{0}",
+          "to_latex": "\\sum_{i=1}^{k} c_i(\\lambda_k \\mathbf{v}_i - \\lambda_i\\mathbf{v}_i) = \\mathbf{0}",
+          "operation_label": "固有方程式 A v_i = λ_i v_i の代入",
+          "explanation": "各v_iは固有値λ_iに対するAの固有ベクトルであるから、A v_i = λ_i v_iを各項のA v_iへ代入する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_2",
+          "order": 7,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "P = (\\mathbf{v}_1,\\dots,\\mathbf{v}_n),\\quad AP = (A\\mathbf{v}_1,\\dots,A\\mathbf{v}_n)",
-          "to_latex": "P^{-1}AP = \\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n) \\iff \\big(A\\mathbf{v}_i=\\lambda_i\\mathbf{v}_i\\big) \\land \\big(\\det P\\neq 0\\big) \\iff \\mathbb{F}^n = \\bigoplus_{\\lambda} E_\\lambda(A)",
-          "operation_label": "正則変換行列Pと固有基底の同値関係",
-          "explanation": "AP=PΛは各列が固有ベクトルであることと同値であり、Pの正則性はその列ベクトルがF^nの基底をなすこと、すなわち固有空間の直和が全空間に一致することと等価になる。",
+          "from_latex": "\\sum_{i=1}^{k} c_i(\\lambda_k \\mathbf{v}_i - \\lambda_i\\mathbf{v}_i) = \\mathbf{0}",
+          "to_latex": "c_1 = \\dots = c_k = 0 \\implies \\{\\mathbf{v}_1,\\dots,\\mathbf{v}_k\\}\\text{ linearly independent}",
+          "operation_label": "第k項の消去と帰納法の仮定による全係数の零化",
+          "explanation": "共通のベクトルv_iをくくり出して第k項を0として消去し、k-1個の線形独立性からc_1=...=c_{k-1}=0、さらに元の関係式からc_k=0を導く。",
           "used_node_ids": [
-            "math.linalg.eig01_eigenvalue_eigenvector_def",
-            "math.linalg.vs04_basis_and_dimension",
-            "math.linalg.vs06_change_of_basis",
-            "math.linalg.vs09_matrix_representation_similarity"
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_additive_identity",
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_distributive_law",
+            "math.alg.real_transposition"
           ],
-          "sympy_check_hint": "Verify P.inv()*A*P == diag(*vals) for diagonalizable matrix A with eigenvector matrix P."
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\sum_{i=1}^{k} c_i(\\lambda_k \\mathbf{v}_i - \\lambda_i\\mathbf{v}_i) = \\mathbf{0}",
+          "to_latex": "\\sum_{i=1}^{k} c_i(\\lambda_k - \\lambda_i)\\mathbf{v}_i = \\mathbf{0}",
+          "operation_label": "分配法則による共通ベクトル v_i のくくり出し",
+          "explanation": "ベクトル空間のスカラー倍に関する分配法則を用いて、λ_k v_i - λ_i v_iを(λ_k - λ_i)v_iにまとめる。",
+          "used_node_ids": [
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\sum_{i=1}^{k} c_i(\\lambda_k - \\lambda_i)\\mathbf{v}_i = \\mathbf{0}",
+          "to_latex": "\\sum_{i=1}^{k-1} c_i(\\lambda_k - \\lambda_i)\\mathbf{v}_i = \\mathbf{0}",
+          "operation_label": "第k項の反数消去と加法単位元による項の除去",
+          "explanation": "i=kの項では加法逆元によりλ_k - λ_k = 0となるためc_k(λ_k - λ_k)v_k = 0が成り立ち、加法単位元の性質から和から第k項が消去される。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
+            "math.alg.real_additive_inverse_axiom"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\sum_{i=1}^{k-1} c_i(\\lambda_k - \\lambda_i)\\mathbf{v}_i = \\mathbf{0}",
+          "to_latex": "c_1 = c_2 = \\dots = c_{k-1} = 0",
+          "operation_label": "帰納法の仮定の適用と非零スカラー(λ_k - λ_i)による除算",
+          "explanation": "k-1個のベクトル{v_1,...,v_{k-1}}が線形独立であるという帰納法の仮定より、各i=1,...,k-1についてc_i(λ_k - λ_i) = 0となる。固有値は相異なるので移項法則よりλ_k - λ_i != 0であり、両辺をλ_k - λ_iで割ることでc_1 = ... = c_{k-1} = 0を得る。",
+          "used_node_ids": [
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_transposition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "c_1 = c_2 = \\dots = c_{k-1} = 0",
+          "to_latex": "c_1 = \\dots = c_k = 0 \\implies \\{\\mathbf{v}_1,\\dots,\\mathbf{v}_k\\}\\text{ linearly independent}",
+          "operation_label": "c_1=...=c_{k-1}=0を元の線形関係式へ代入・導入してc_k=0を導出",
+          "explanation": "得られたc_1=...=c_{k-1}=0を元の線形関係式sum_{i=1}^k c_i v_i = 0に代入すると、第1項から第k-1項までは0となりc_k v_k = 0が残る。v_k != 0よりc_k = 0となるため、全係数が0となり{v_1,...,v_k}の線形独立性が示される。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_3",
+          "order": 12,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "P^{-1}AP = \\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)\\quad (\\det P \\neq 0)",
+          "to_latex": "\\big(\\forall i\\in\\{1,\\dots,n\\},\\; A\\mathbf{v}_i = \\lambda_i\\mathbf{v}_i\\big) \\land \\big((\\mathbf{v}_1,\\dots,\\mathbf{v}_n)\\text{ is a basis of }\\mathbb{F}^n\\big)",
+          "operation_label": "相似対角化等式と固有ベクトル基底の同値関係",
+          "explanation": "正則行列Pによる対角化P^{-1}AP = ΛをAP = PΛに書き換え、Pを列ベクトル表示して比較することで、各列が固有ベクトルでありかつF^nの基底をなすことと同値であることを示す。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "P^{-1}AP = \\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)\\quad (\\det P \\neq 0)",
+          "to_latex": "AP = P\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)\\quad (\\det P \\neq 0)",
+          "operation_label": "正則行列Pの左乗算による相似変換式の変形",
+          "explanation": "Pは正則行列（det P != 0）であるから逆行列P^{-1}が存在し、両辺に左からPを掛けることでP P^{-1} = I_nによりP^{-1}AP = diag(λ_1,...,λ_n)はAP = P diag(λ_1,...,λ_n)と同値になる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "AP = P\\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n)\\quad (\\det P \\neq 0)",
+          "to_latex": "(A\\mathbf{v}_1,\\dots,A\\mathbf{v}_n) = (\\lambda_1\\mathbf{v}_1,\\dots,\\lambda_n\\mathbf{v}_n)\\quad (\\det P \\neq 0)",
+          "operation_label": "列ベクトル表示 P=(v_1,...,v_n) を導入した行列積の列展開",
+          "explanation": "Pの第i列をv_iとおきP=(v_1,...,v_n)とすると、左辺APの第i列はA v_iであり、右辺P diag(λ_1,...,λ_n)の第i列は対角成分λ_iとv_iの積λ_i v_iとなる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "(A\\mathbf{v}_1,\\dots,A\\mathbf{v}_n) = (\\lambda_1\\mathbf{v}_1,\\dots,\\lambda_n\\mathbf{v}_n)\\quad (\\det P \\neq 0)",
+          "to_latex": "\\big(\\forall i\\in\\{1,\\dots,n\\},\\; A\\mathbf{v}_i = \\lambda_i\\mathbf{v}_i\\big) \\land \\big((\\mathbf{v}_1,\\dots,\\mathbf{v}_n)\\text{ is a basis of }\\mathbb{F}^n\\big)",
+          "operation_label": "列等式の成分分解と正則性条件の基底条件への同値書き換え",
+          "explanation": "行列の等式は各列の等式A v_i = λ_i v_iと同値である。また、n次正方行列Pの正則性(det P != 0)はそのn本の列ベクトルが線形独立であることと同値であり、dim F^n = nより各v_i != 0かつ(v_1,...,v_n)がF^nの基底をなすことと同値となる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4",
+          "order": 16,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\big(\\forall i\\in\\{1,\\dots,n\\},\\; \\mathbf{v}_i \\in E_{\\lambda_i}(A)\\big) \\land \\operatorname{span}(\\mathbf{v}_1,\\dots,\\mathbf{v}_n) = \\mathbb{F}^n",
+          "to_latex": "P^{-1}AP = \\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n) \\iff \\mathbb{F}^n = \\bigoplus_{\\lambda} E_\\lambda(A)",
+          "operation_label": "固有ベクトル基底の存在と固有空間直和分解の同値性の導出",
+          "explanation": "固有ベクトル基底の存在から固有空間の和と直和性を示し、逆に固有空間の直和分解から各固有空間の基底を合併して固有ベクトル基底を構成することで、対角化可能条件の同値性を完結する。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\big(\\forall i\\in\\{1,\\dots,n\\},\\; \\mathbf{v}_i \\in E_{\\lambda_i}(A)\\big) \\land \\operatorname{span}(\\mathbf{v}_1,\\dots,\\mathbf{v}_n) = \\mathbb{F}^n",
+          "to_latex": "\\mathbb{F}^n = \\sum_{\\lambda} E_\\lambda(A)",
+          "operation_label": "基底の線形結合の固有空間別グループ化による生成性の導出",
+          "explanation": "任意のx in F^nは基底の線形結合sum_{i=1}^n c_i v_iで表され、固有値λごとに項を和の線形性でまとめることで各部分和がE_λ(A)に属するため、F^nは固有空間の和sum_λ E_λ(A)に一致する。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\mathbb{F}^n = \\sum_{\\lambda} E_\\lambda(A)",
+          "to_latex": "\\mathbb{F}^n = \\bigoplus_{\\lambda} E_\\lambda(A)",
+          "operation_label": "相異なる固有値の固有空間のゼロ和関係を導入して直和性を証明",
+          "explanation": "相異なる固有値μ_1,...,μ_mに対するw_j in E_{μ_j}(A)がsum_{j=1}^m w_j = 0を満たすとする。非零のw_jのみを抜き出すと相異なる固有値の固有ベクトルとなるため先に示した線形独立性よりすべてw_j = 0となり、和は直和であることが示される。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\mathbb{F}^n = \\bigoplus_{\\lambda} E_\\lambda(A)",
+          "to_latex": "\\exists (\\mathbf{v}_1,\\dots,\\mathbf{v}_n)\\text{ basis of }\\mathbb{F}^n\\text{ s.t. } A\\mathbf{v}_i = \\lambda_i\\mathbf{v}_i",
+          "operation_label": "各固有空間の基底の合併による固有ベクトル基底の構成",
+          "explanation": "逆にF^n = oplus_λ E_λ(A)が成り立つとき、各固有空間E_λ(A)の基底B_λをすべて集めた合併B = union_λ B_λの各元は非零の固有ベクトルであり、直和分解の定義により線形独立かつF^nを生成するため、計n個の固有ベクトル基底(v_1,...,v_n)が得られる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_4",
+          "order": 20,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\exists (\\mathbf{v}_1,\\dots,\\mathbf{v}_n)\\text{ basis of }\\mathbb{F}^n\\text{ s.t. } A\\mathbf{v}_i = \\lambda_i\\mathbf{v}_i",
+          "to_latex": "P^{-1}AP = \\operatorname{diag}(\\lambda_1,\\dots,\\lambda_n) \\iff \\mathbb{F}^n = \\bigoplus_{\\lambda} E_\\lambda(A)",
+          "operation_label": "構成した固有ベクトル基底からの正則変換行列Pの再構成と対角化の完結",
+          "explanation": "得られた基底(v_1,...,v_n)を列に並べてP=(v_1,...,v_n)とおくとdet P != 0かつAP = P diag(λ_1,...,λ_n)が成り立つため、左からP^{-1}を掛けてP^{-1}AP = diag(λ_1,...,λ_n)が得られる。先の必要性と合わせて同値性が完結する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-11-30T02:44:00.058808+00:00"
     },
     {
       "id": "drv_eig04_cayley_hamilton",
