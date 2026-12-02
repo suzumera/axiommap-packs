@@ -224,7 +224,12 @@
         "math.linalg.vs07_linear_map_ker_im_def",
         "math.linalg.vs10_rank_nullity_theorem"
       ],
-      "required_math_node_ids": [],
+      "required_math_node_ids": [
+        "math.alg.nonzero_scalar_division",
+        "math.alg.real_inequality_order_props",
+        "math.alg.real_square_nonneg_expansion",
+        "math.alg.real_transposition"
+      ],
       "assumptions": [
         "A ∈ R^{m×n} は実長方行列である。"
       ],
@@ -235,39 +240,141 @@
           "granularity_level": 1,
           "parent_step_id": null,
           "from_latex": "A\\in\\mathbb{R}^{m\\times n},\\quad G := A^\\top A",
-          "to_latex": "(A^\\top A)^\\top = A^\\top A,\\; \\mathbf{x}^\\top(A^\\top A)\\mathbf{x} = \\|A\\mathbf{x}\\|_2^2 \\ge 0,\\; \\ker(A^\\top A)=\\ker(A),\\; \\operatorname{rank}(A^\\top A)=\\operatorname{rank}(A)",
+          "to_latex": "(A^\\top A)^\\top = A^\\top A,\\quad \\forall\\mathbf{x}\\in\\mathbb{R}^n,\\; \\mathbf{x}^\\top(A^\\top A)\\mathbf{x}=\\|A\\mathbf{x}\\|_2^2\\ge 0,\\quad \\ker(A^\\top A)=\\ker(A),\\quad \\operatorname{rank}(A^\\top A)=\\operatorname{rank}(A) ",
           "operation_label": "グラム行列の対称半正定値性と核・階数一致の導出",
-          "explanation": "転置法則と標準内積の正定値性から A^T A の対称性・半正定値性および ker(A^T A)=ker(A) を示し、次元定理により rank(A^T A)=rank(A) を得る。",
+          "explanation": "行列積の転置法則と標準内積の性質からグラム行列 A^T A の対称性および半正定値性を示し、核の定義と内積の正定値性から ker(A^T A)=ker(A) を導き、最後に次元定理を適用して rank(A^T A)=rank(A) を得る。",
           "used_node_ids": [
             "math.linalg.eig05_inner_product_hermitian_orthogonal_def",
             "math.linalg.vs07_linear_map_ker_im_def",
             "math.linalg.vs10_rank_nullity_theorem"
           ],
-          "sympy_check_hint": "A = Matrix(m, n, ...); (A.T * A).is_symmetric()"
+          "sympy_check_hint": null
         },
         {
-          "step_id": "s2_symmetry_psd",
+          "step_id": "s2_1",
           "order": 1,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "(A^\\top A)^\\top,\\quad \\mathbf{x}^\\top(A^\\top A)\\mathbf{x}",
-          "to_latex": "(A^\\top A)^\\top = A^\\top(A^\\top)^\\top = A^\\top A,\\quad \\mathbf{x}^\\top(A^\\top A)\\mathbf{x} = \\langle A\\mathbf{x}, A\\mathbf{x}\\rangle = \\|A\\mathbf{x}\\|_2^2 \\ge 0",
-          "operation_label": "対称性と二次形式の非負性の検証",
-          "explanation": "行列積の転置則と内積の定義 ⟨Ax, Ax⟩ = ||Ax||_2^2 ≥ 0 から対称半正定値性が従う。",
+          "from_latex": "(A^\\top A)^\\top",
+          "to_latex": "A^\\top A",
+          "operation_label": "グラム行列の対称性の導出",
+          "explanation": "行列積の転置法則と二重転置の恒等式を順に適用して、グラム行列 A^T A が対称行列であることを示す。",
           "used_node_ids": [
             "math.linalg.eig05_inner_product_hermitian_orthogonal_def"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_kernel_equality",
+          "step_id": "s3_1_1",
+          "order": 1,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "(A^\\top A)^\\top",
+          "to_latex": "A^\\top (A^\\top)^\\top",
+          "operation_label": "行列積の転置法則の適用",
+          "explanation": "実行列積の転置法則 (BC)^T = C^T B^T を B = A^T、C = A に適用し、積の順序を反転させて各因子に転置を分配する。",
+          "used_node_ids": [
+            "math.linalg.eig05_inner_product_hermitian_orthogonal_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 2,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "A^\\top (A^\\top)^\\top",
+          "to_latex": "A^\\top A",
+          "operation_label": "二重転置の恒等式の適用",
+          "explanation": "実行列の二重転置 (A^T)^T = A を第2因子に適用して A^T A を得る。これにより (A^T A)^T = A^T A が成立し、対称行列の条件を満たす。",
+          "used_node_ids": [
+            "math.linalg.eig05_inner_product_hermitian_orthogonal_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_2",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "A^\\top A\\mathbf{x} = \\mathbf{0}",
-          "to_latex": "\\|A\\mathbf{x}\\|_2^2 = \\mathbf{x}^\\top A^\\top A\\mathbf{x} = 0 \\iff A\\mathbf{x} = \\mathbf{0} \\iff \\mathbf{x}\\in\\ker(A)",
-          "operation_label": "核の一致の証明",
-          "explanation": "ker(A) ⊆ ker(A^T A) は明らか。逆に A^T Ax = 0 なら ||Ax||_2^2 = x^T A^T Ax = 0 より Ax = 0 となるため ker(A^T A) = ker(A) が成り立つ。",
+          "from_latex": "\\mathbf{x}^\\top (A^\\top A)\\mathbf{x}\\quad (\\mathbf{x}\\in\\mathbb{R}^n) ",
+          "to_latex": "\\|A\\mathbf{x}\\|_2^2 \\ge 0",
+          "operation_label": "二次形式のノルム2乗表示と半正定値性の導出",
+          "explanation": "任意の x ∈ R^n に対する二次形式を結合則・転置法則・実標準内積の定義で順に書き換え、各成分の平方の非負性と和の順序保存則から半正定値性を導く。",
+          "used_node_ids": [
+            "math.alg.real_inequality_order_props",
+            "math.alg.real_square_nonneg_expansion",
+            "math.linalg.eig05_inner_product_hermitian_orthogonal_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 1,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\mathbf{x}^\\top (A^\\top A)\\mathbf{x}\\quad (\\mathbf{x}\\in\\mathbb{R}^n) ",
+          "to_latex": "(\\mathbf{x}^\\top A^\\top)(A\\mathbf{x})",
+          "operation_label": "行列積の結合法則の適用",
+          "explanation": "行列とベクトルの積の結合法則を用いて x^T (A^T A) x を左因子 x^T A^T と右因子 Ax の積に組み替える。",
+          "used_node_ids": [
+            "math.linalg.eig05_inner_product_hermitian_orthogonal_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 2,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "(\\mathbf{x}^\\top A^\\top)(A\\mathbf{x})",
+          "to_latex": "(A\\mathbf{x})^\\top (A\\mathbf{x})",
+          "operation_label": "行列積の転置法則の逆適用",
+          "explanation": "行列積の転置法則 (Ax)^T = x^T A^T を左因子 x^T A^T に逆向きに適用し、(Ax)^T と書き換える。",
+          "used_node_ids": [
+            "math.linalg.eig05_inner_product_hermitian_orthogonal_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "(A\\mathbf{x})^\\top (A\\mathbf{x})",
+          "to_latex": "\\langle A\\mathbf{x}, A\\mathbf{x}\\rangle",
+          "operation_label": "実標準内積の定義の適用",
+          "explanation": "実ベクトル空間 R^m における標準内積の定義 ⟨u, v⟩ = u^T v を u = v = Ax に対して適用する。",
+          "used_node_ids": [
+            "math.linalg.eig05_inner_product_hermitian_orthogonal_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\langle A\\mathbf{x}, A\\mathbf{x}\\rangle",
+          "to_latex": "\\sum_{i=1}^{m}(A\\mathbf{x})_i^2 = \\|A\\mathbf{x}\\|_2^2 \\ge 0",
+          "operation_label": "成分和展開と実数平方の非負性の適用",
+          "explanation": "標準内積の成分表示 ⟨Ax, Ax⟩ = Σ_{i=1}^m (Ax)_i^2 = ||Ax||_2^2 を適用し、各実数成分の平方 (Ax)_i^2 ≥ 0 と不等式の加算保存則から ||Ax||_2^2 ≥ 0 を得る。",
+          "used_node_ids": [
+            "math.alg.real_inequality_order_props",
+            "math.alg.real_square_nonneg_expansion",
+            "math.linalg.eig05_inner_product_hermitian_orthogonal_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_3",
+          "order": 3,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\mathbf{x}\\in\\ker(A^\\top A) ",
+          "to_latex": "A\\mathbf{x} = \\mathbf{0}\\implies \\mathbf{x}\\in\\ker(A) ",
+          "operation_label": "核の包含関係 ker(A^T A) ⊆ ker(A) の導出",
+          "explanation": "x ∈ ker(A^T A) から A^T A x = 0 を導き、左から x^T を掛けて前段の二次形式表示を代入することで ||Ax||_2^2 = 0 を得て、内積の正定値性より Ax = 0 すなわち x ∈ ker(A) を示す。",
           "used_node_ids": [
             "math.linalg.eig05_inner_product_hermitian_orthogonal_def",
             "math.linalg.vs07_linear_map_ker_im_def"
@@ -275,20 +382,209 @@
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_rank_equality",
+          "step_id": "s3_3_1",
+          "order": 1,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\mathbf{x}\\in\\ker(A^\\top A) ",
+          "to_latex": "A^\\top A\\mathbf{x} = \\mathbf{0} ",
+          "operation_label": "A^T A の核の定義の適用",
+          "explanation": "線形写像 A^T A に対して核の定義 ker T = {v | T(v) = 0} を適用し、所属条件 x ∈ ker(A^T A) を等式 A^T A x = 0 に書き換える。",
+          "used_node_ids": [
+            "math.linalg.vs07_linear_map_ker_im_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 2,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "A^\\top A\\mathbf{x} = \\mathbf{0} ",
+          "to_latex": "\\mathbf{x}^\\top(A^\\top A)\\mathbf{x} = 0 ",
+          "operation_label": "左からの転置ベクトル x^T の乗算",
+          "explanation": "等式 A^T A x = 0 の両辺に左から x^T を掛け、右辺 x^T 0 = 0 を計算して x^T (A^T A) x = 0 を得る。",
+          "used_node_ids": [
+            "math.linalg.eig05_inner_product_hermitian_orthogonal_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
           "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\mathbf{x}^\\top(A^\\top A)\\mathbf{x} = 0 ",
+          "to_latex": "\\|A\\mathbf{x}\\|_2^2 = 0 ",
+          "operation_label": "二次形式のノルム2乗表示の代入・導入",
+          "explanation": "第2段階の導出で得た恒等式 x^T (A^T A) x = ||Ax||_2^2 を左辺に代入し、||Ax||_2^2 = 0 を得る。",
+          "used_node_ids": [
+            "math.linalg.eig05_inner_product_hermitian_orthogonal_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_4",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\|A\\mathbf{x}\\|_2^2 = 0 ",
+          "to_latex": "A\\mathbf{x} = \\mathbf{0}\\implies \\mathbf{x}\\in\\ker(A) ",
+          "operation_label": "標準内積の正定値性と核の定義の適用",
+          "explanation": "||Ax||_2^2 = Σ_{i=1}^m (Ax)_i^2 = 0 かつ各項 (Ax)_i^2 ≥ 0 よりすべての成分 (Ax)_i = 0 すなわち Ax = 0 となり、核の定義から x ∈ ker(A)（よって ker(A^T A) ⊆ ker(A)）が従う。",
+          "used_node_ids": [
+            "math.alg.real_square_nonneg_expansion",
+            "math.linalg.eig05_inner_product_hermitian_orthogonal_def",
+            "math.linalg.vs07_linear_map_ker_im_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4",
+          "order": 4,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "\\ker(A^\\top A) = \\ker(A)",
-          "to_latex": "\\operatorname{rank}(A^\\top A) = n - \\dim\\ker(A^\\top A) = n - \\dim\\ker(A) = \\operatorname{rank}(A)",
+          "from_latex": "\\mathbf{x}\\in\\ker(A) ",
+          "to_latex": "\\ker(A^\\top A) = \\ker(A) ",
+          "operation_label": "逆包含 ker(A) ⊆ ker(A^T A) と核の一致の導出",
+          "explanation": "任意の x ∈ ker(A) に対して Ax = 0 の両辺に左から A^T を掛けて x ∈ ker(A^T A) を示し、前段の包含関係と合わせて集合の一致 ker(A^T A) = ker(A) を導く。",
+          "used_node_ids": [
+            "math.linalg.vs07_linear_map_ker_im_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 1,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\mathbf{x}\\in\\ker(A) ",
+          "to_latex": "A\\mathbf{x} = \\mathbf{0} ",
+          "operation_label": "A の核の定義の適用",
+          "explanation": "線形写像 A に対して核の定義 ker(A) = {x ∈ R^n | Ax = 0} を適用し、所属条件を等式 Ax = 0 に書き換える。",
+          "used_node_ids": [
+            "math.linalg.vs07_linear_map_ker_im_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 2,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "A\\mathbf{x} = \\mathbf{0} ",
+          "to_latex": "(A^\\top A)\\mathbf{x} = A^\\top(A\\mathbf{x}) = \\mathbf{0} ",
+          "operation_label": "左からの A^T の乗算と結合則の適用",
+          "explanation": "等式 Ax = 0 の両辺に左から A^T を掛け、行列積の結合法則および線形写像 A^T による零ベクトルの像 A^T 0 = 0 を用いて (A^T A)x = 0 を得る。",
+          "used_node_ids": [
+            "math.linalg.vs07_linear_map_ker_im_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "(A^\\top A)\\mathbf{x} = A^\\top(A\\mathbf{x}) = \\mathbf{0} ",
+          "to_latex": "\\ker(A)\\subseteq\\ker(A^\\top A) ",
+          "operation_label": "核の定義による逆包含関係の確定",
+          "explanation": "任意の x ∈ ker(A) に対して (A^T A)x = 0 が成り立つため、核の定義により x ∈ ker(A^T A) となり、包含関係 ker(A) ⊆ ker(A^T A) が確定する。",
+          "used_node_ids": [
+            "math.linalg.vs07_linear_map_ker_im_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_4",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\ker(A)\\subseteq\\ker(A^\\top A) ",
+          "to_latex": "\\ker(A^\\top A) = \\ker(A) ",
+          "operation_label": "前段の包含関係 ker(A^T A) ⊆ ker(A) の代入・導入",
+          "explanation": "第3段階で導出した ker(A^T A) ⊆ ker(A) を合流させ、両方向の包含関係がともに成り立つことから集合としての等式 ker(A^T A) = ker(A) を得る。",
+          "used_node_ids": [
+            "math.linalg.vs07_linear_map_ker_im_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_5",
+          "order": 5,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\ker(A^\\top A) = \\ker(A) ",
+          "to_latex": "\\operatorname{rank}(A^\\top A) = \\operatorname{rank}(A) ",
           "operation_label": "次元定理による階数一致の導出",
-          "explanation": "A^T A と A はともに定義域 R^n を持つ線形写像であるため、次元定理より階数も一致する。",
+          "explanation": "核の一致から両者の次元が等しいことを導き、共通の定義域 R^n 上で次元定理を適用して階数の一致を得る。",
+          "used_node_ids": [
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_transposition",
+            "math.linalg.vs10_rank_nullity_theorem"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_1",
+          "order": 1,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "\\ker(A^\\top A) = \\ker(A) ",
+          "to_latex": "\\dim\\ker(A^\\top A) = \\dim\\ker(A) ",
+          "operation_label": "一致する部分空間の次元の等値化",
+          "explanation": "等しい部分空間 ker(A^T A) と ker(A) の次元（退化次数）は等しいため、両辺の次元をとった等式を得る。",
           "used_node_ids": [
             "math.linalg.vs10_rank_nullity_theorem"
           ],
           "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_2",
+          "order": 2,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "\\dim\\ker(A^\\top A) = \\dim\\ker(A) ",
+          "to_latex": "n - \\operatorname{rank}(A^\\top A) = n - \\operatorname{rank}(A) ",
+          "operation_label": "次元定理の代入・導入",
+          "explanation": "A と A^T A はともに定義域を R^n（次元 n）とする線形写像であるため、次元定理 dim(R^n) = dim(ker T) + rank(T) より得られる dim(ker T) = n - rank(T) を両辺に代入する。",
+          "used_node_ids": [
+            "math.alg.real_transposition",
+            "math.linalg.vs10_rank_nullity_theorem"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_3",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "n - \\operatorname{rank}(A^\\top A) = n - \\operatorname{rank}(A) ",
+          "to_latex": "-\\operatorname{rank}(A^\\top A) = -\\operatorname{rank}(A) ",
+          "operation_label": "両辺からの次元 n の移項による消去",
+          "explanation": "実数の等式における移項法則を用いて、両辺に共通する定数項 n を消去する。",
+          "used_node_ids": [
+            "math.alg.real_transposition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_4",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "-\\operatorname{rank}(A^\\top A) = -\\operatorname{rank}(A) ",
+          "to_latex": "\\operatorname{rank}(A^\\top A) = \\operatorname{rank}(A) ",
+          "operation_label": "非零定数 -1 による両辺の除算",
+          "explanation": "非零実数 -1 で等式の両辺を割る（符号を反転させる）ことで、階数の一致 rank(A^T A) = rank(A) を得る。",
+          "used_node_ids": [
+            "math.alg.nonzero_scalar_division"
+          ],
+          "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-02T09:00:18.517577+00:00"
     },
     {
       "id": "deriv_svd03_singular_value_decomposition",
