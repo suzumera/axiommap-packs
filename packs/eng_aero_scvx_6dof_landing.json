@@ -1,0 +1,646 @@
+{
+  "pack_meta": {
+    "pack_id": "eng_aero_scvx_6dof_landing",
+    "schema_version": "1.0.0",
+    "pack_version": "1.0.0",
+    "domain": "aerospace_engineering",
+    "title": "ロケット誘導実践2：逐次凸化（SCvx）と6自由度垂直着陸誘導",
+    "language": "ja",
+    "description": "二次錐計画（SOCP）の幾何学、無損失凸化（LCvx）の境界一致証明、6DoF着陸ダイナミクスのFOH離散化、仮想制御・信頼領域・実改善比ρによるSCvx反復、および自由終端時刻最適化までを体系化する実践パック。"
+  },
+  "nodes": [
+    {
+      "id": "aerosp.scvx.n01_socp_cone_constraints",
+      "short_code": "SCVX01",
+      "kind": "definition",
+      "title": "二次錐（ローレンツ錐）と着陸幾何制約のSOCP表現",
+      "summary": "推力上限・グライドスロープ角・姿勢傾き角などの3次元幾何制約を、すべて二次錐（Second-Order Cone）の不等式 $\\|A\\mathbf{x}+\\mathbf{b}\\|_2 \\le \\mathbf{c}^\top \\mathbf{x} + d$ として統一表現する定式化。",
+      "canonical_latex": "\\mathcal{Q}^{n+1} := \\left\\{(\\mathbf{y}, t)\\in\\mathbb{R}^n\\times\\mathbb{R} \\mid \\|\\mathbf{y}\\|_2 \\le t\\right\\},\\quad \\|\\mathbf{T}\\|_2 \\le \\Gamma,\\quad \\|\\mathbf{r}_{xy}\\|_2 \\le \\frac{r_z}{\\tan\\gamma_{\\mathrm{gs}}}",
+      "aliases_latex": [
+        "\\|A\\mathbf{x}+\\mathbf{b}\\|_2 \\le \\mathbf{c}^\\top \\mathbf{x} + d"
+      ],
+      "keywords": [
+        "二次錐",
+        "SOCP",
+        "ローレンツ錐",
+        "グライドスロープ",
+        "凸制約"
+      ],
+      "intuition_oneliner": "「推力の大きさ上限」も「地面にぶつからない円錐状の進入角（グライドスロープ）」も、実は同じ“アイスクリームコーン型”の凸集合（二次錐）で書けます。",
+      "diagram_svg": "<svg viewBox=\"0 0 360 155\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"arrS\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n  </defs>\n  <polygon points=\"180,132 55,26 305,26\" fill=\"rgba(37,99,235,0.08)\" stroke=\"#2563eb\" stroke-width=\"1.3\" stroke-dasharray=\"4 3\"/>\n  <path d=\"M 92 32 C 125 65, 165 92, 180 132\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\"/>\n  <path d=\"M 92 32 C 138 56, 174 88, 180 132\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.3\" marker-end=\"url(#arrS)\"/>\n  <circle cx=\"148\" cy=\"76\" r=\"18\" fill=\"rgba(5,150,105,0.12)\" stroke=\"#059669\" stroke-width=\"1.4\"/>\n  <circle cx=\"180\" cy=\"132\" r=\"4\" fill=\"#059669\"/>\n  <text x=\"192\" y=\"136\" font-size=\"9.5\" fill=\"#059669\">着陸点 (0,0,0)</text>\n  <text x=\"215\" y=\"42\" font-size=\"9.5\" fill=\"#2563eb\">グライドスロープ二次錐</text>\n  <text x=\"172\" y=\"78\" font-size=\"9.5\" fill=\"#059669\">信頼領域 ||Δx|| ≤ r_tr</text>\n  <text x=\"28\" y=\"60\" font-size=\"9\" fill=\"#dc2626\">前回軌道 x^(k)</text>\n</svg>",
+      "variables": [
+        {
+          "symbol": "\\mathcal{Q}^{n+1}",
+          "meaning": "$n+1$ 次元二次錐（ローレンツ錐）",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\mathbf{T}",
+          "meaning": "推力ベクトル",
+          "unit_hint": "N"
+        },
+        {
+          "symbol": "\\Gamma",
+          "meaning": "推力大きさの上界スラック変数",
+          "unit_hint": "N"
+        },
+        {
+          "symbol": "\\gamma_{\\mathrm{gs}}",
+          "meaning": "最小グライドスロープ角（地面からの仰角下限）",
+          "unit_hint": "rad"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "convex_optimization",
+        "guidance"
+      ]
+    },
+    {
+      "id": "aerosp.scvx.n02_lcvx_transversality_proof",
+      "short_code": "SCVX02",
+      "kind": "theorem_formula",
+      "title": "無損失凸化（LCvx）の境界一致条件（||T*(t)|| = Γ*(t)）のPMP証明",
+      "summary": "推力下限 $T_{\\min}\\le\\|\\mathbf{T}\\|$ を凸緩和 $\\|\\mathbf{T}\\|\\le\\Gamma,\\; T_{\\min}\\le\\Gamma\\le T_{\\max}$ に置き換えても、可観測性条件の下で最適解はほとんどすべての時刻で $\\|\\mathbf{T}^*(t)\\|=\\Gamma^*(t)$ を満たすことの証明。",
+      "canonical_latex": "\\mathbf{T}^*(t) = \\arg\\max_{\\|\\mathbf{T}\\|\\le \\Gamma^*(t)} \\mathbf{p}_v(t)^\\top \\mathbf{T} \\implies \\big(\\mathbf{p}_v(t)\\neq \\mathbf{0}\\;\\text{a.e.}\\implies \\|\\mathbf{T}^*(t)\\|_2 = \\Gamma^*(t)\\;\\text{a.e.}\\big)",
+      "aliases_latex": [
+        "\\|\\mathbf{u}^*(t)\\|_2 = \\sigma^*(t)\\;\\text{a.e.}"
+      ],
+      "keywords": [
+        "無損失凸化",
+        "LCvx",
+        "境界一致",
+        "横断性条件",
+        "Acikmese"
+      ],
+      "intuition_oneliner": "緩和で“穴の空いたドーナツ”を“中身の詰まった円盤”に変えても、最適解は必ず円盤の外周（||T||=Γ）に張り付くため、元の非凸問題の厳密解と完全に一致します。",
+      "variables": [
+        {
+          "symbol": "\\mathbf{p}_v(t)",
+          "meaning": "速度随伴ベクトル（プライマーベクトル）",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\mathbf{T}^*(t)",
+          "meaning": "凸緩和問題の最適推力ベクトル",
+          "unit_hint": "N"
+        },
+        {
+          "symbol": "\\Gamma^*(t)",
+          "meaning": "凸緩和問題の最適スラック推力大きさ",
+          "unit_hint": "N"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "convex_optimization",
+        "optimal_control"
+      ]
+    },
+    {
+      "id": "aerosp.scvx.n03_6dof_powered_descent_eom",
+      "short_code": "SCVX03",
+      "kind": "definition",
+      "title": "6自由度（6DoF）ロケット着陸の非線形状態空間方程式",
+      "summary": "並進運動・質量減少に加え、クォータニオン姿勢運動学、ジンバル推力偏向による制御トルク、および空力抗力・空力モーメントを統合した6自由度着陸ダイナミクス。",
+      "canonical_latex": "\\dot{\\mathbf{q}} = \\frac{1}{2}\\Omega(\\boldsymbol{\\omega})\\mathbf{q},\\quad J\\dot{\\boldsymbol{\\omega}} = \\mathbf{r}_{\\mathrm{T}}\\times \\mathbf{T}_B + \\mathbf{r}_{\\mathrm{cp}}\\times \\mathbf{F}_{\\mathrm{aero},B} - \\boldsymbol{\\omega}\\times (J\\boldsymbol{\\omega})",
+      "aliases_latex": [
+        "\\dot{\\mathbf{x}} = f(\\mathbf{x}, \\mathbf{u}) = [\\dot{m},\\dot{\\mathbf{r}},\\dot{\\mathbf{v}},\\dot{\\mathbf{q}},\\dot{\\boldsymbol{\\omega}}]^\\top"
+      ],
+      "keywords": [
+        "6DoF",
+        "クォータニオン",
+        "姿勢運動学",
+        "垂直着陸",
+        "空力モーメント"
+      ],
+      "intuition_oneliner": "3DoFの質点モデルに「機体の傾き（クォータニオン）」と「回転の勢い（角速度）」を足し、エンジン首振り（TVC）と風の抵抗がどう機体を回すかまで含めた実機モデルです。",
+      "variables": [
+        {
+          "symbol": "\\mathbf{q}",
+          "meaning": "慣性系から機体座標系への単位クォータニオン",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\boldsymbol{\\omega}",
+          "meaning": "機体座標系での角速度ベクトル",
+          "unit_hint": "rad/s"
+        },
+        {
+          "symbol": "J",
+          "meaning": "機体慣性テンソル",
+          "unit_hint": "kg·m^2"
+        },
+        {
+          "symbol": "\\mathbf{r}_{\\mathrm{T}}, \\mathbf{r}_{\\mathrm{cp}}",
+          "meaning": "重心から推力作用点・空力中心へのモーメントアーム",
+          "unit_hint": "m"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "attitude_dynamics",
+        "guidance"
+      ]
+    },
+    {
+      "id": "aerosp.scvx.n04_foh_discretization_linearization",
+      "short_code": "SCVX04",
+      "kind": "theorem_formula",
+      "title": "一次ホールド（FOH）による非線形ダイナミクスの離散時間線形化",
+      "summary": "前回反復の参照軌道 $(\\bar{\\mathbf{x}}, \\bar{\\mathbf{u}})$ 周りで非線形運動方程式を1次テイラー展開し、区間内で入力を線形補間（FOH）して正確な離散線形遷移行列 $(A_k, B_k^-, B_k^+, \\mathbf{c}_k)$ を得る公式。",
+      "canonical_latex": "\\mathbf{x}_{k+1} = A_k \\mathbf{x}_k + B_k^- \\mathbf{u}_k + B_k^+ \\mathbf{u}_{k+1} + \\mathbf{c}_k,\\quad A_k = \\Phi(t_{k+1}, t_k),\\quad B_k^\\pm = A_k\\int_{t_k}^{t_{k+1}}\\Phi(\\tau,t_k)^{-1}B(\\tau)\\lambda_\\pm(\\tau)\\,d\\tau",
+      "aliases_latex": [
+        "\\mathbf{x}_{k+1} = A_k\\mathbf{x}_k + B_k^-\\mathbf{u}_k + B_k^+\\mathbf{u}_{k+1} + S_k s + \\mathbf{z}_k"
+      ],
+      "keywords": [
+        "一次ホールド",
+        "FOH",
+        "離散化",
+        "線形化",
+        "状態遷移行列"
+      ],
+      "intuition_oneliner": "曲線の運動方程式を、各ステップで「前回の飛行経路の近くだけ直線（行列）」に近似し、推力を点と点で滑らかに繋ぐ（一次ホールド）ことで凸最適化に渡せる形にします。",
+      "variables": [
+        {
+          "symbol": "A_k",
+          "meaning": "区間 $[t_k, t_{k+1}]$ の離散状態遷移行列",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "B_k^-, B_k^+",
+          "meaning": "区間始点・終点の入力に対する一次ホールド感度行列",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\lambda_\\pm(\\tau)",
+          "meaning": "区間内の線形補間重み（$\\lambda_- + \\lambda_+ = 1$）",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\mathbf{c}_k",
+          "meaning": "参照軌道からの線形化残差オフセットベクトル",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "optimal_control",
+        "discretization"
+      ]
+    },
+    {
+      "id": "aerosp.scvx.n05_virtual_control_feasibility",
+      "short_code": "SCVX05",
+      "kind": "definition",
+      "title": "仮想制御（Virtual Control）と非負スラックによる人工非実行可能性の回避",
+      "summary": "非線形方程式の線形化近似によって生じる「人工的な解なし（Artificial Infeasibility）」を防ぐため、ダイナミクスに仮想制御 $\\boldsymbol{\\nu}_k$ を導入し、厳密 $L_1$ ペナルティでゼロへ追い込む仕組み。",
+      "canonical_latex": "\\mathbf{x}_{k+1} = A_k\\mathbf{x}_k + B_k^-\\mathbf{u}_k + B_k^+\\mathbf{u}_{k+1} + \\mathbf{c}_k + \\boldsymbol{\\nu}_k,\\qquad J_{\\mathrm{pen}} = J_0 + w_\\nu \\sum_{k=0}^{N-1}\\|\\boldsymbol{\\nu}_k\\|_1",
+      "aliases_latex": [
+        "\\mathbf{x}_{k+1} - (A_k\\mathbf{x}_k + B_k\\mathbf{u}_k + \\mathbf{c}_k) = \\boldsymbol{\\nu}_k"
+      ],
+      "keywords": [
+        "仮想制御",
+        "Virtual Control",
+        "人工非実行可能性",
+        "L1ペナルティ",
+        "SCvx"
+      ],
+      "intuition_oneliner": "線形化直後の“つじつまが合わないズレ”を仮の魔法の推力 ν で一時的に吸収し、重い罰金（L1ペナルティ）を課すことで反復の終わりには ν=0 の本物の物理軌道へ収束させます。",
+      "variables": [
+        {
+          "symbol": "\\boldsymbol{\\nu}_k",
+          "meaning": "第 $k$ 区間の仮想制御（ダイナミクス緩和ベクトル）",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "w_\\nu",
+          "meaning": "仮想制御に対する十分大きい厳密ペナルティ重み",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "J_0",
+          "meaning": "本来の目的関数（燃料消費など）",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "convex_optimization",
+        "scvx"
+      ]
+    },
+    {
+      "id": "aerosp.scvx.n06_scvx_trust_region_subproblem",
+      "short_code": "SCVX06",
+      "kind": "definition",
+      "title": "逐次凸化（SCvx）の信頼領域付き凸部分問題定式化",
+      "summary": "線形化近似が破綻しない範囲にステップ幅を制限する信頼領域制約 $\\|\\delta\\mathbf{x}_k\\| + \\|\\delta\\mathbf{u}_k\\| \\le r_{\\mathrm{tr}}$ を加え、各反復を1回の SOCP として解く SCvx の中核定式化。",
+      "canonical_latex": "\\min_{\\mathbf{x},\\mathbf{u},\\boldsymbol{\\nu}} J_0(\\mathbf{x},\\mathbf{u}) + w_\\nu\\sum_k\\|\\boldsymbol{\\nu}_k\\|_1 \\quad\\text{s.t.}\\quad \\mathbf{x}_{k+1}=A_k\\mathbf{x}_k+B_k^-\\mathbf{u}_k+B_k^+\\mathbf{u}_{k+1}+\\mathbf{c}_k+\\boldsymbol{\\nu}_k,\\; \\|\\mathbf{x}_k-\\bar{\\mathbf{x}}_k\\|_2 + \\|\\mathbf{u}_k-\\bar{\\mathbf{u}}_k\\|_2 \\le r_{\\mathrm{tr}}",
+      "aliases_latex": [
+        "\\|\\Delta \\mathbf{x}_k\\|_q + \\|\\Delta \\mathbf{u}_k\\|_q \\le r_{\\mathrm{tr}}^{(i)}"
+      ],
+      "keywords": [
+        "SCvx",
+        "逐次凸化",
+        "信頼領域",
+        "Trust Region",
+        "SOCP部分問題"
+      ],
+      "intuition_oneliner": "「前回の軌道から半径 r_tr 以内だけで一番良い次の軌道を SOCP で解く」のを繰り返すことで、非線形な6DoF着陸問題を安定して解けます。",
+      "variables": [
+        {
+          "symbol": "\\bar{\\mathbf{x}}_k, \\bar{\\mathbf{u}}_k",
+          "meaning": "前回反復の参照状態・参照入力",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "r_{\\mathrm{tr}}",
+          "meaning": "信頼領域半径（1回の更新で許す最大変化量）",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "convex_optimization",
+        "scvx"
+      ]
+    },
+    {
+      "id": "aerosp.scvx.n07_scvx_acceptance_convergence",
+      "short_code": "SCVX07",
+      "kind": "theorem_formula",
+      "title": "SCvxの実改善比 ρ による信頼領域更新則と収束判定",
+      "summary": "線形化モデルが予測した改善量 $\\Delta L$ に対する真の非線形コスト改善量 $\\Delta J$ の比 $\\rho = \\Delta J / \\Delta L$ を評価し、ステップ採択・棄却と信頼領域の伸縮を制御する大域収束メカニズム。",
+      "canonical_latex": "\\rho^{(i)} := \\frac{J_{\\mathrm{nl}}(\\bar{\\mathbf{x}}) - J_{\\mathrm{nl}}(\\mathbf{x}^*)}{J_{\\mathrm{nl}}(\\bar{\\mathbf{x}}) - L_{\\mathrm{lin}}(\\mathbf{x}^*)},\\qquad r_{\\mathrm{tr}}^{(i+1)} = \\begin{cases} \\alpha_1 r_{\\mathrm{tr}}^{(i)} & (\\rho^{(i)} < \\rho_1) \\\\ r_{\\mathrm{tr}}^{(i)} & (\\rho_1 \\le \\rho^{(i)} < \\rho_2) \\\\ \\alpha_2 r_{\\mathrm{tr}}^{(i)} & (\\rho^{(i)} \\ge \\rho_2)\\end{cases}",
+      "aliases_latex": [
+        "\\rho = \\Delta J_{\\mathrm{actual}} / \\Delta J_{\\mathrm{predicted}}"
+      ],
+      "keywords": [
+        "実改善比",
+        "信頼領域更新",
+        "大域収束",
+        "SCvx",
+        "Mao-Szmuk-Acikmese"
+      ],
+      "intuition_oneliner": "「線形近似の予想通りに本当に良くなったか（ρ）」を毎回テストし、予想通りなら歩幅を広げ、外れたら歩幅を縮めてやり直すことで暴走を防ぎます。",
+      "variables": [
+        {
+          "symbol": "\\rho^{(i)}",
+          "meaning": "第 $i$ 反復の実改善量対予測改善量の比",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "J_{\\mathrm{nl}}, L_{\\mathrm{lin}}",
+          "meaning": "真の非線形ペナルティ評価関数と線形化モデル評価関数",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\alpha_1 < 1 < \\alpha_2",
+          "meaning": "信頼領域の縮小係数および拡大係数",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "convex_optimization",
+        "scvx"
+      ]
+    },
+    {
+      "id": "aerosp.scvx.n08_free_final_time_dilation",
+      "short_code": "SCVX08",
+      "kind": "theorem_formula",
+      "title": "自由終端時刻SCvxにおける時間スケーリング変数 s = t_f の同時最適化",
+      "summary": "無次元正規化時刻 $\\tau \\in [0, 1]$ を導入し、未知の着陸時刻 $t_f$ を決定変数 $s = dt/d\\tau$ として運動方程式へ吸収することで、着陸時刻と軌道・推力を同時に最適化する手法。",
+      "canonical_latex": "\\tau := \\frac{t}{t_f}\\in[0,1],\\quad s := t_f > 0 \\implies \\frac{d\\mathbf{x}}{d\\tau} = s\\,f(\\mathbf{x}(\\tau), \\mathbf{u}(\\tau)),\\quad \\mathbf{x}_{k+1} = A_k\\mathbf{x}_k + B_k^-\\mathbf{u}_k + B_k^+\\mathbf{u}_{k+1} + S_k s + \\mathbf{z}_k",
+      "aliases_latex": [
+        "\\mathbf{x}'(\\tau) = \\sigma\\,f(\\mathbf{x},\\mathbf{u})"
+      ],
+      "keywords": [
+        "自由終端時刻",
+        "時間スケーリング",
+        "Free-Final-Time",
+        "SCvx",
+        "着陸時刻最適化"
+      ],
+      "intuition_oneliner": "時刻を 0〜1 に正規化して「全体の飛行時間 s」を普通の変数にしてしまうことで、何秒で着陸するのが最も省燃費かも軌道と同時に一発で求められます。",
+      "variables": [
+        {
+          "symbol": "\\tau",
+          "meaning": "無次元正規化時刻 $\\tau \\in [0, 1]$",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "s",
+          "meaning": "時間スケーリング係数（総飛行時間 $t_f$）",
+          "unit_hint": "s"
+        },
+        {
+          "symbol": "S_k",
+          "meaning": "時間スケーリング変数 $s$ に対する離散感度ベクトル",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "optimal_control",
+        "scvx"
+      ]
+    }
+  ],
+  "derivations": [
+    {
+      "id": "aerosp.scvx.d01_socp_cone_constraints",
+      "target_node_id": "aerosp.scvx.n01_socp_cone_constraints",
+      "route_kind": "deductive",
+      "title": "着陸の物理・幾何制約を二次錐（ローレンツ錐）へ書き換える導出",
+      "premise_node_ids": [
+        "math.opt.opt01_convex_set_def",
+        "aerosp.gfold.n05_nonconvex_landing_ocp"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "着陸点を原点とし、鉛直上向きを z 軸とする局所座標系"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\tan\\gamma_{\\mathrm{gs}} \\le \\frac{r_z}{\\sqrt{r_x^2 + r_y^2}},\\quad \\|\\mathbf{T}\\|_2 \\le \\Gamma",
+          "to_latex": "\\mathcal{Q}^{n+1} := \\left\\{(\\mathbf{y}, t) \\mid \\|\\mathbf{y}\\|_2 \\le t\\right\\},\\quad (\\mathbf{T},\\Gamma)\\in\\mathcal{Q}^4,\\quad \\left(\\mathbf{r}_{xy}, \\frac{r_z}{\\tan\\gamma_{\\mathrm{gs}}}\\right)\\in\\mathcal{Q}^3",
+          "operation_label": "ユークリッドノルム不等式を二次錐所属条件へ統一",
+          "explanation": "グライドスロープ角と推力上界の不等式をそれぞれ L2 ノルム ≤ 線形関数 の形に整理し、凸集合である二次錐への所属条件として定式化します。",
+          "used_node_ids": [
+            "math.opt.opt01_convex_set_def",
+            "aerosp.gfold.n05_nonconvex_landing_ocp"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "\\frac{r_z}{\\|\\mathbf{r}_{xy}\\|_2} \\ge \\tan\\gamma_{\\mathrm{gs}}\\quad (r_z \\ge 0,\\; 0<\\gamma_{\\mathrm{gs}}<\\pi/2)",
+          "to_latex": "\\|\\mathbf{r}_{xy}\\|_2 \\le \\frac{r_z}{\\tan\\gamma_{\\mathrm{gs}}} \\iff \\left(\\mathbf{r}_{xy}, \\frac{r_z}{\\tan\\gamma_{\\mathrm{gs}}}\\right)\\in\\mathcal{Q}^3",
+          "operation_label": "両辺の正値乗算によるグライドスロープ二次錐化",
+          "explanation": "三角不等式により二次錐は凸集合であるため、これらの幾何制約の共通部分も凸集合になります。",
+          "used_node_ids": [
+            "math.opt.opt01_convex_set_def"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.scvx.d02_lcvx_transversality_proof",
+      "target_node_id": "aerosp.scvx.n02_lcvx_transversality_proof",
+      "route_kind": "deductive",
+      "title": "ポントリャーギン最大原理と可観測性による無損失凸化の境界一致証明",
+      "premise_node_ids": [
+        "aerosp.gfold.n02_pontryagin_maximum_principle",
+        "aerosp.gfold.n06_lossless_convexification",
+        "aerosp.scvx.n01_socp_cone_constraints"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "凸緩和問題が実行可能であり、終端高度・速度制約が非自明（随伴系が零でない）"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "H = \\mathbf{p}_r^\\top \\mathbf{v} + \\mathbf{p}_v^\\top\\left(\\mathbf{g} + \\frac{\\mathbf{T}}{m}\\right) - p_m\\frac{\\Gamma}{v_e}",
+          "to_latex": "\\mathbf{T}^*(t) = \\arg\\max_{\\|\\mathbf{T}\\|\\le \\Gamma^*(t)} \\mathbf{p}_v(t)^\\top \\mathbf{T} \\implies \\big(\\mathbf{p}_v(t)\\neq \\mathbf{0}\\;\\text{a.e.}\\implies \\|\\mathbf{T}^*(t)\\|_2 = \\Gamma^*(t)\\;\\text{a.e.}\\big)",
+          "operation_label": "ハミルトニアン最大化と随伴ベクトル非零性からの境界一致証明",
+          "explanation": "凸緩和問題のハミルトニアンで T は p_v^T T にのみ線形に現れるため、p_v(t)≠0 の時刻では必ず球面境界 ||T|| = Γ で最大値を取ります。",
+          "used_node_ids": [
+            "aerosp.gfold.n02_pontryagin_maximum_principle",
+            "aerosp.gfold.n06_lossless_convexification"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "\\max_{\\|\\mathbf{T}\\|_2 \\le \\Gamma^*(t)} \\mathbf{p}_v(t)^\\top \\mathbf{T}",
+          "to_latex": "\\mathbf{T}^*(t) = \\Gamma^*(t)\\frac{\\mathbf{p}_v(t)}{\\|\\mathbf{p}_v(t)\\|_2} \\implies \\|\\mathbf{T}^*(t)\\|_2 = \\Gamma^*(t)\\quad (\\mathbf{p}_v(t)\\neq\\mathbf{0})",
+          "operation_label": "コーシー＝シュワルツ不等式による最大点決定",
+          "explanation": "さらに一様重力では p_v(t) は高々1次式であり恒等的にゼロでない限り孤立点以外で非零となるため、ほとんど至る所で ||T*|| = Γ* が厳密に成立します。",
+          "used_node_ids": [
+            "aerosp.gfold.n06_lossless_convexification",
+            "aerosp.scvx.n01_socp_cone_constraints"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.scvx.d03_6dof_powered_descent_eom",
+      "target_node_id": "aerosp.scvx.n03_6dof_powered_descent_eom",
+      "route_kind": "deductive",
+      "title": "剛体オイラー方程式とクォータニオン運動学の6DoF着陸統合",
+      "premise_node_ids": [
+        "aerosp.gfold.n01_powered_descent_eom",
+        "aerosp.gnc_tvc.n01_pitch_plane_tvc_eom"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "機体を剛体とみなし、燃料消費に伴う慣性テンソル J の時間変化は準静的とする"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\frac{d\\mathbf{L}_I}{dt} = \\boldsymbol{\\tau}_I,\\quad \\mathbf{L}_B = J\\boldsymbol{\\omega}",
+          "to_latex": "\\dot{\\mathbf{q}} = \\frac{1}{2}\\Omega(\\boldsymbol{\\omega})\\mathbf{q},\\quad J\\dot{\\boldsymbol{\\omega}} = \\mathbf{r}_{\\mathrm{T}}\\times \\mathbf{T}_B + \\mathbf{r}_{\\mathrm{cp}}\\times \\mathbf{F}_{\\mathrm{aero},B} - \\boldsymbol{\\omega}\\times (J\\boldsymbol{\\omega})",
+          "operation_label": "回転座標系微分とジンバル・空力トルクの代入",
+          "explanation": "機体固定座標系での角運動量微分にコリオリ項 ω×(Jω) を加え、推力偏向と空力によるモーメントおよびクォータニオン運動学を連立させます。",
+          "used_node_ids": [
+            "aerosp.gfold.n01_powered_descent_eom",
+            "aerosp.gnc_tvc.n01_pitch_plane_tvc_eom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.scvx.d04_foh_discretization_linearization",
+      "target_node_id": "aerosp.scvx.n04_foh_discretization_linearization",
+      "route_kind": "deductive",
+      "title": "定数変化法と一次補間重みによるFOH離散化行列の導出",
+      "premise_node_ids": [
+        "aerosp.scvx.n03_6dof_powered_descent_eom",
+        "eng.ctrl3.n02_state_transition_matrix"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "区間 [t_k, t_{k+1}] 内で制御入力 u(t) が u_k と u_{k+1} の線形補間（FOH）で与えられる"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\dot{\\mathbf{x}} \\approx A(t)\\mathbf{x} + B(t)\\mathbf{u} + \\mathbf{z}(t),\\quad \\mathbf{u}(t) = \\lambda_-(t)\\mathbf{u}_k + \\lambda_+(t)\\mathbf{u}_{k+1}",
+          "to_latex": "\\mathbf{x}_{k+1} = A_k \\mathbf{x}_k + B_k^- \\mathbf{u}_k + B_k^+ \\mathbf{u}_{k+1} + \\mathbf{c}_k",
+          "operation_label": "線形時変系の定数変化法積分とFOH入力分離",
+          "explanation": "参照軌道周りのヤコビアン A(t), B(t) に対して状態遷移行列 Φ を求め、FOH 補間式を定数変化法の積分に代入して u_k と u_{k+1} の係数行列を分離します。",
+          "used_node_ids": [
+            "aerosp.scvx.n03_6dof_powered_descent_eom",
+            "eng.ctrl3.n02_state_transition_matrix"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "\\mathbf{x}(t_{k+1}) = \\Phi(t_{k+1},t_k)\\mathbf{x}_k + \\Phi(t_{k+1},t_k)\\int_{t_k}^{t_{k+1}}\\Phi(\\tau,t_k)^{-1}\\big(B(\\tau)(\\lambda_-\\mathbf{u}_k + \\lambda_+\\mathbf{u}_{k+1}) + \\mathbf{z}(\\tau)\\big)d\\tau",
+          "to_latex": "A_k = \\Phi(t_{k+1},t_k),\\quad B_k^\\pm = A_k\\int_{t_k}^{t_{k+1}}\\Phi(\\tau,t_k)^{-1}B(\\tau)\\lambda_\\pm(\\tau)\\,d\\tau,\\quad \\mathbf{c}_k = A_k\\int_{t_k}^{t_{k+1}}\\Phi(\\tau,t_k)^{-1}\\mathbf{z}(\\tau)\\,d\\tau",
+          "operation_label": "積分内の定数ベクトル u_k, u_{k+1} のくくり出し",
+          "explanation": "実機実装では Φ と 3つの積分を1回の RK4 数値積分で同時に計算し、厳密な離散線形制約を生成します。",
+          "used_node_ids": [
+            "eng.ctrl3.n02_state_transition_matrix"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.scvx.d05_virtual_control_feasibility",
+      "target_node_id": "aerosp.scvx.n05_virtual_control_feasibility",
+      "route_kind": "reformulation",
+      "title": "厳密L1ペナルティ関数による仮想制御の導入",
+      "premise_node_ids": [
+        "aerosp.scvx.n04_foh_discretization_linearization",
+        "math.opt.opt06_lagrange_dual_def"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "ペナルティ重み w_ν は元問題の双対変数ノルム上限より大きく設定する（厳密ペナルティ条件）"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\mathbf{x}_{k+1} = A_k\\mathbf{x}_k + B_k^-\\mathbf{u}_k + B_k^+\\mathbf{u}_{k+1} + \\mathbf{c}_k",
+          "to_latex": "\\mathbf{x}_{k+1} = A_k\\mathbf{x}_k + B_k^-\\mathbf{u}_k + B_k^+\\mathbf{u}_{k+1} + \\mathbf{c}_k + \\boldsymbol{\\nu}_k,\\qquad J_{\\mathrm{pen}} = J_0 + w_\\nu \\sum_{k=0}^{N-1}\\|\\boldsymbol{\\nu}_k\\|_1",
+          "operation_label": "ダイナミクス残差スラック ν_k と厳密 L1 罰金項の付加",
+          "explanation": "各区間に自由変数 ν_k を足すことで任意の初期推定軌道から常に実行可能解が存在することを保証し、十分大きい重み w_ν の L1 ノルム罰金によって真の実行可能解で ν_k = 0 を回復します。",
+          "used_node_ids": [
+            "aerosp.scvx.n04_foh_discretization_linearization",
+            "math.opt.opt06_lagrange_dual_def"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.scvx.d06_scvx_trust_region_subproblem",
+      "target_node_id": "aerosp.scvx.n06_scvx_trust_region_subproblem",
+      "route_kind": "reformulation",
+      "title": "信頼領域制約の付加によるSCvx凸部分問題（SOCP）の構成",
+      "premise_node_ids": [
+        "aerosp.scvx.n01_socp_cone_constraints",
+        "aerosp.scvx.n05_virtual_control_feasibility",
+        "aerosp.gfold.n08_gfold_socp_discretization"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "すべての非凸状態・入力制約も参照軌道周りで1次線形化または凸包近似されている"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\min J_0 + w_\\nu\\sum_k\\|\\boldsymbol{\\nu}_k\\|_1\\quad\\text{s.t. Linearized Dynamics & Cones}",
+          "to_latex": "\\min_{\\mathbf{x},\\mathbf{u},\\boldsymbol{\\nu}} J_0(\\mathbf{x},\\mathbf{u}) + w_\\nu\\sum_k\\|\\boldsymbol{\\nu}_k\\|_1 \\quad\\text{s.t.}\\quad \\mathbf{x}_{k+1}=A_k\\mathbf{x}_k+B_k^-\\mathbf{u}_k+B_k^+\\mathbf{u}_{k+1}+\\mathbf{c}_k+\\boldsymbol{\\nu}_k,\\; \\|\\mathbf{x}_k-\\bar{\\mathbf{x}}_k\\|_2 + \\|\\mathbf{u}_k-\\bar{\\mathbf{u}}_k\\|_2 \\le r_{\\mathrm{tr}}",
+          "operation_label": "二次錐信頼領域制約の追加とSOCP標準化",
+          "explanation": "L1ノルム罰金とL2信頼領域はいずれも線形不等式および二次錐制約に展開できるため、各反復の部分問題は多項式時間で大域最適解が求まる SOCP になります。",
+          "used_node_ids": [
+            "aerosp.scvx.n01_socp_cone_constraints",
+            "aerosp.scvx.n05_virtual_control_feasibility",
+            "aerosp.gfold.n08_gfold_socp_discretization"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.scvx.d07_scvx_acceptance_convergence",
+      "target_node_id": "aerosp.scvx.n07_scvx_acceptance_convergence",
+      "route_kind": "deductive",
+      "title": "非線形実改善比 ρ の評価と信頼領域伸縮による収束保証",
+      "premise_node_ids": [
+        "aerosp.scvx.n06_scvx_trust_region_subproblem",
+        "math.opt.opt09_kkt_optimality_conditions"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "しきい値 0 < ρ_0 < ρ_1 < ρ_2 < 1 を適切に設定する",
+        "非線形ダイナミクス f は連続微分可能（リプシッツ連続勾配）"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\Delta J := J_{\\mathrm{nl}}(\\bar{\\mathbf{x}}) - J_{\\mathrm{nl}}(\\mathbf{x}^*),\\quad \\Delta L := J_{\\mathrm{nl}}(\\bar{\\mathbf{x}}) - L_{\\mathrm{lin}}(\\mathbf{x}^*) \\ge 0",
+          "to_latex": "\\rho^{(i)} := \\frac{\\Delta J}{\\Delta L},\\qquad r_{\\mathrm{tr}}^{(i+1)} = \\begin{cases} \\alpha_1 r_{\\mathrm{tr}}^{(i)} & (\\rho^{(i)} < \\rho_1) \\\\ r_{\\mathrm{tr}}^{(i)} & (\\rho_1 \\le \\rho^{(i)} < \\rho_2) \\\\ \\alpha_2 r_{\\mathrm{tr}}^{(i)} & (\\rho^{(i)} \\ge \\rho_2)\\end{cases}",
+          "operation_label": "実改善比 ρ による採択・伸縮ルールの構成",
+          "explanation": "線形化誤差が小さいほど ρ→1 に近づきます。ρ < ρ_0 なら解を棄却して r_tr を縮小、採択時は ρ の大小に応じて r_tr を伸縮させることで、反復列の集積点が元非線形問題の KKT 点へ収束します。",
+          "used_node_ids": [
+            "aerosp.scvx.n06_scvx_trust_region_subproblem",
+            "math.opt.opt09_kkt_optimality_conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.scvx.d08_free_final_time_dilation",
+      "target_node_id": "aerosp.scvx.n08_free_final_time_dilation",
+      "route_kind": "deductive",
+      "title": "時刻正規化変数 τ = t/t_f による自由終端時刻SCvxの導出",
+      "premise_node_ids": [
+        "aerosp.scvx.n04_foh_discretization_linearization",
+        "aerosp.scvx.n06_scvx_trust_region_subproblem"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "総飛行時間 s = t_f は正の有界区間 [t_min, t_max] に属する"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\frac{d\\mathbf{x}}{dt} = f(\\mathbf{x}, \\mathbf{u}),\\quad t = s\\tau\\;(\\tau\\in[0,1])",
+          "to_latex": "\\frac{d\\mathbf{x}}{d\\tau} = s\\,f(\\mathbf{x}(\\tau), \\mathbf{u}(\\tau)),\\quad \\mathbf{x}_{k+1} = A_k\\mathbf{x}_k + B_k^-\\mathbf{u}_k + B_k^+\\mathbf{u}_{k+1} + S_k s + \\mathbf{z}_k",
+          "operation_label": "連鎖律による無次元時間微分と s に関する線形化",
+          "explanation": "dx/dτ = (dt/dτ)(dx/dt) = s f(x, u) と書き換え、参照飛行時間 s̄ 周りで ∂(s f)/∂s = f を線形化に含めることで、S_k s の線形項として SOCP に組み込めます。",
+          "used_node_ids": [
+            "aerosp.scvx.n04_foh_discretization_linearization",
+            "aerosp.scvx.n06_scvx_trust_region_subproblem"
+          ]
+        }
+      ]
+    }
+  ]
+}

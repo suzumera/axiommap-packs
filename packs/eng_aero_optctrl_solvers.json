@@ -1,0 +1,608 @@
+{
+  "pack_meta": {
+    "pack_id": "eng_aero_optctrl_solvers",
+    "schema_version": "1.0.0",
+    "pack_version": "1.0.0",
+    "domain": "aerospace_engineering",
+    "title": "ロケット誘導実践3：最適制御の直接法・擬スペクトル法とオンボード凸ソルバ",
+    "language": "ja",
+    "description": "HJB方程式・ゴダード問題の特異アークから、エルミート＝シンプソン直接選点法、LGR擬スペクトル法、主双対内点法（中心パス・自己双対埋め込み）、ADMM一次法、および実機誘導の帯域分離とウォームスタートまでを体系化する実践パック。"
+  },
+  "nodes": [
+    {
+      "id": "aerosp.ocslv.n01_hjb_equation",
+      "short_code": "OCSLV01",
+      "kind": "theorem_formula",
+      "title": "ハミルトン＝ヤコビ＝ベルマン（HJB）方程式と閉ループ最適制御",
+      "summary": "動的計画法の最適性の原理を連続時間へ極限移行して得られる、最適価値関数 $V(\\mathbf{x}, t)$ の非線形偏微分方程式であり、最適フィードバック制御則の十分条件を与える。",
+      "canonical_latex": "-\\frac{\\partial V}{\\partial t} = \\min_{\\mathbf{u}\\in\\mathcal{U}}\\left\\{L(\\mathbf{x},\\mathbf{u},t) + \\nabla_{\\mathbf{x}} V(\\mathbf{x},t)^\\top f(\\mathbf{x},\\mathbf{u},t)\\right\\},\\qquad V(\\mathbf{x}, t_f) = \\Phi(\\mathbf{x})",
+      "aliases_latex": [
+        "\\partial_t V + H(\\mathbf{x}, \\nabla_x V, t) = 0"
+      ],
+      "keywords": [
+        "HJB方程式",
+        "ベルマン",
+        "最適価値関数",
+        "動的計画法",
+        "フィードバック制御"
+      ],
+      "intuition_oneliner": "「今の状態からゴールまでの最小コスト V」が満たすべき偏微分方程式。解析力学のハミルトン＝ヤコビ方程式に“毎瞬の最適操作 u の選択”を足したものです。",
+      "variables": [
+        {
+          "symbol": "V(\\mathbf{x}, t)",
+          "meaning": "状態 $\\mathbf{x}$・時刻 $t$ からの最小残余コスト（価値関数）",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "L(\\mathbf{x},\\mathbf{u},t)",
+          "meaning": "走行コスト（ステージコスト）",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\Phi(\\mathbf{x})",
+          "meaning": "終端コスト関数",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "optimal_control"
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.n02_goddard_singular_arc",
+      "short_code": "OCSLV02",
+      "kind": "theorem_formula",
+      "title": "ゴダード問題における特異アーク（Singular Arc）とケリー条件",
+      "summary": "大気抵抗のある鉛直ロケット上昇で最大到達高度を狙うゴダード問題において、スイッチング関数 $S(t)\\equiv 0$ が有限時間続く中間推力区間（特異アーク）の最適推力則と2次必要条件。",
+      "canonical_latex": "S(t) = \\dot{S}(t) = \\ddot{S}(t) = 0 \\implies T_{\\mathrm{sing}} = D + m g + \\frac{m g}{1 + v/v_e}\\left(\\cdots\\right),\\qquad (-1)^q\\frac{\\partial}{\\partial T}\\left(\\frac{d^{2q} S}{dt^{2q}}\\right) \\ge 0",
+      "aliases_latex": [
+        "S(t)=0,\\; \\dot{S}(t)=0,\\; \\ddot{S}(t)=0"
+      ],
+      "keywords": [
+        "ゴダード問題",
+        "特異アーク",
+        "Singular Arc",
+        "ケリー条件",
+        "最適推力"
+      ],
+      "intuition_oneliner": "空気抵抗がある大気中では「最初から全開」だと抵抗損が大きすぎるため、最大推力→中間推力（特異アーク）→慣性飛行の3段階が最適になります。",
+      "variables": [
+        {
+          "symbol": "S(t)",
+          "meaning": "推力に関するスイッチング関数 $\\partial H / \\partial T$",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "T_{\\mathrm{sing}}",
+          "meaning": "特異アーク上で維持すべき中間最適推力",
+          "unit_hint": "N"
+        },
+        {
+          "symbol": "D",
+          "meaning": "空気抗力",
+          "unit_hint": "N"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "optimal_control"
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.n03_hermite_simpson_collocation",
+      "short_code": "OCSLV03",
+      "kind": "theorem_formula",
+      "title": "エルミート＝シンプソン直接選点法（Direct Collocation）",
+      "summary": "各区間の状態軌道を3次エルミート多項式で補間し、中点での微分方程式一致条件（シンプソン欠陥制約）を課すことで連続最適制御を4次精度の疎な非線形計画（NLP）へ変換する手法。",
+      "canonical_latex": "\\mathbf{x}_{k+1/2} = \\frac{1}{2}(\\mathbf{x}_k + \\mathbf{x}_{k+1}) + \\frac{h_k}{8}(\\mathbf{f}_k - \\mathbf{f}_{k+1}),\\qquad \\mathbf{x}_{k+1} - \\mathbf{x}_k - \\frac{h_k}{6}\\big(\\mathbf{f}_k + 4\\mathbf{f}_{k+1/2} + \\mathbf{f}_{k+1}\\big) = \\mathbf{0}",
+      "aliases_latex": [
+        "\\boldsymbol{\\zeta}_k = \\mathbf{x}_{k+1} - \\mathbf{x}_k - \\frac{h_k}{6}(\\mathbf{f}_k + 4\\mathbf{f}_{k+1/2} + \\mathbf{f}_{k+1}) = \\mathbf{0}"
+      ],
+      "keywords": [
+        "直接選点法",
+        "エルミートシンプソン",
+        "Direct Collocation",
+        "欠陥制約",
+        "NLP"
+      ],
+      "intuition_oneliner": "微分方程式を端から数値積分する代わりに、「各区間の両端と真ん中で傾きが合う3次曲線」を連立制約にして、軌道全体を一度に最適化します。",
+      "variables": [
+        {
+          "symbol": "h_k",
+          "meaning": "第 $k$ 離散区間の時間幅 $t_{k+1} - t_k$",
+          "unit_hint": "s"
+        },
+        {
+          "symbol": "\\mathbf{f}_k",
+          "meaning": "節点 $k$ での状態微分 $f(\\mathbf{x}_k, \\mathbf{u}_k)$",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\mathbf{x}_{k+1/2}",
+          "meaning": "3次エルミート補間による区間中点の状態",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "optimal_control",
+        "numerical_methods"
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.n04_lgr_pseudospectral",
+      "short_code": "OCSLV04",
+      "kind": "theorem_formula",
+      "title": "ルジャンドル＝ガウス＝ロバット（LGR/LGL）擬スペクトル法と微分行列",
+      "summary": "直交多項式の根（ガウス系選点）にラグランジュ補間を配置し、微分操作を微分行列 $D$ の積、積分をガウス求積重み $w_k$ の和へ置き換えて、滑らかな軌道で指数収束を達成する手法。",
+      "canonical_latex": "\\sum_{j=0}^{N} D_{kj}\\mathbf{x}_j = \\frac{t_f - t_0}{2} f(\\mathbf{x}_k, \\mathbf{u}_k, \\tau_k),\\qquad J \\approx \\Phi(\\mathbf{x}_N) + \\frac{t_f - t_0}{2}\\sum_{k=0}^{N} w_k L(\\mathbf{x}_k, \\mathbf{u}_k, \\tau_k)",
+      "aliases_latex": [
+        "D\\mathbf{X} = \\frac{t_f-t_0}{2}\\mathbf{F}"
+      ],
+      "keywords": [
+        "擬スペクトル法",
+        "LGR",
+        "LGL",
+        "微分行列",
+        "Pseudospectral",
+        "GPOPS"
+      ],
+      "intuition_oneliner": "等間隔ではなく直交多項式の特別な点（端ほど密な点）に格子を置くと、少ない点数でも超高精度（指数収束）で宇宙機軌道を最適化でき、随伴変数まで自動復元できます。",
+      "variables": [
+        {
+          "symbol": "D_{kj}",
+          "meaning": "ラグランジュ基底多項式の導関数から成る擬スペクトル微分行列",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "w_k",
+          "meaning": "ガウス求積の重み係数",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\tau_k",
+          "meaning": "区間 $[-1, 1]$ 上の直交多項式選点ノード",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "optimal_control",
+        "numerical_methods"
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.n05_interior_point_central_path",
+      "short_code": "OCSLV05",
+      "kind": "theorem_formula",
+      "title": "錐計画の主双対内点法（対数障壁関数と中心パス）",
+      "summary": "二次錐の境界で無限大に発散する自己調和対数障壁関数 $\\phi(\\mathbf{s}) = -\\ln(s_0^2 - \\|\\mathbf{s}_1\\|_2^2)$ を導入し、摂動相補性条件 $\\mathbf{s}\\circ \\mathbf{z} = \\mu \\mathbf{e}$ に沿って $\\mu\\to 0$ へ追従する多項式時間解法。",
+      "canonical_latex": "\\phi(\\mathbf{s}) = -\\ln\\big(s_0^2 - \\|\\mathbf{s}_1\\|_2^2\\big),\\qquad A\\mathbf{x}=\\mathbf{b},\\; A^\\top\\mathbf{y}+\\mathbf{z}=\\mathbf{c},\\; \\mathbf{s}\\circ\\mathbf{z} = \\mu\\mathbf{e}\\quad (\\mu \\to 0^+)",
+      "aliases_latex": [
+        "\\mathbf{s}\\circ \\mathbf{z} = \\mu\\mathbf{e},\\; \\mu = \\mathbf{s}^\\top \\mathbf{z}/m"
+      ],
+      "keywords": [
+        "内点法",
+        "主双対内点法",
+        "中心パス",
+        "対数障壁関数",
+        "SOCPソルバ"
+      ],
+      "intuition_oneliner": "実行可能領域の“壁”に近づくと押し戻す見えないバリアを張り、領域の真ん中（中心パス）をニュートン法で一気に突っ切って最適解へ到達します。",
+      "diagram_svg": "<svg viewBox=\"0 0 360 150\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"arrI\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n  </defs>\n  <polygon points=\"65,122 105,28 275,38 295,112\" fill=\"rgba(37,99,235,0.08)\" stroke=\"currentColor\" stroke-width=\"1.4\"/>\n  <path d=\"M 165 78 C 195 72, 232 58, 275 38\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.2\" marker-end=\"url(#arrI)\"/>\n  <circle cx=\"165\" cy=\"78\" r=\"3.5\" fill=\"#059669\"/>\n  <circle cx=\"215\" cy=\"64\" r=\"3.5\" fill=\"#059669\"/>\n  <circle cx=\"250\" cy=\"50\" r=\"3.5\" fill=\"#059669\"/>\n  <circle cx=\"275\" cy=\"38\" r=\"4.5\" fill=\"#dc2626\"/>\n  <text x=\"132\" y=\"96\" font-size=\"9.5\" fill=\"#059669\">中心パス (μ → 0)</text>\n  <text x=\"225\" y=\"26\" font-size=\"9.5\" fill=\"#dc2626\">大域最適解 x*</text>\n  <text x=\"82\" y=\"136\" font-size=\"9.5\" fill=\"currentColor\">実行可能凸集合（二次錐の共通部分）</text>\n</svg>",
+      "variables": [
+        {
+          "symbol": "\\phi(\\mathbf{s})",
+          "meaning": "二次錐の自己調和対数障壁関数",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\mu",
+          "meaning": "障壁パラメータ（双対ギャップ $\\mathbf{s}^\\top\\mathbf{z}/m$）",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\mathbf{s}\\circ\\mathbf{z}",
+          "meaning": "二次錐上のジョルダン積",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "convex_optimization",
+        "solvers"
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.n06_hsde_kkt_newton_step",
+      "short_code": "OCSLV06",
+      "kind": "theorem_formula",
+      "title": "自己双対埋め込み（HSDE）とKKTニュートンステップ（ECOS型ソルバ）",
+      "summary": "主・双対問題と実行不能判定を単一の同次自己双対系へ埋め込み、Nesterov-Todd スケーリング行列 $W$ による対称準定値 KKT 線形系を1回解くことで予測子・修正子ステップを得る実機ソルバの核心。",
+      "canonical_latex": "\\begin{bmatrix} O & A^\\top & G^\\top \\\\ A & O & O \\\\ G & O & -W^\\top W \\end{bmatrix}\\begin{bmatrix}\\Delta\\mathbf{x} \\\\ \\Delta\\mathbf{y} \\\\ \\Delta\\mathbf{z}\\end{bmatrix} = \\begin{bmatrix}\\mathbf{r}_x \\\\ \\mathbf{r}_y \\\\ \\mathbf{r}_z\\end{bmatrix},\\qquad \\text{iteration count} = O\\big(\\sqrt{\\nu}\\ln(1/\\varepsilon)\\big)",
+      "aliases_latex": [
+        "K\\Delta\\mathbf{v} = \\mathbf{r},\\quad W^\\top W \\Delta\\mathbf{z} = \\Delta\\mathbf{s}"
+      ],
+      "keywords": [
+        "HSDE",
+        "自己双対埋め込み",
+        "ECOS",
+        "Nesterov-Todd",
+        "KKT行列",
+        "オンボードソルバ"
+      ],
+      "intuition_oneliner": "ロケットのフライトコンピュータに積まれる ECOS などのソルバは、各反復で上の疎な対称行列を LDL^T 分解するだけなので、数十ミリ秒・一定回数内で確実に収束します。",
+      "variables": [
+        {
+          "symbol": "W",
+          "meaning": "Nesterov-Todd 対称スケーリング行列",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\nu",
+          "meaning": "錐障壁の総次元パラメータ（反復回数上限を決定）",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\varepsilon",
+          "meaning": "要求収束精度（双対ギャップ許容値）",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "convex_optimization",
+        "solvers"
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.n07_admm_soc_projection",
+      "short_code": "OCSLV07",
+      "kind": "theorem_formula",
+      "title": "ADMM演算子分割と二次錐への解析射影（一次法リアルタイム解法）",
+      "summary": "等式制約と二次錐制約を拡張ラグランジアンで分離し、線形方程式（キャッシュ済み因子分解）と閉形式の二次錐射影 $\\Pi_{\\mathcal{Q}}$ を交互に反復する、メモリ極小・超高速な一次法ソルバ。",
+      "canonical_latex": "\\mathbf{x}^{k+1} = \\arg\\min_{\\mathbf{x}} \\mathcal{L}_\\rho(\\mathbf{x}, \\mathbf{z}^k, \\mathbf{u}^k),\\quad \\mathbf{z}^{k+1} = \\Pi_{\\mathcal{Q}}(\\mathbf{x}^{k+1} + \\mathbf{u}^k),\\quad \\mathbf{u}^{k+1} = \\mathbf{u}^k + \\mathbf{x}^{k+1} - \\mathbf{z}^{k+1}",
+      "aliases_latex": [
+        "\\Pi_{\\mathcal{Q}}(\\mathbf{y}, t) = \\frac{\\|\\mathbf{y}\\|+t}{2}\\left(\\frac{\\mathbf{y}}{\\|\\mathbf{y}\\|}, 1\\right)"
+      ],
+      "keywords": [
+        "ADMM",
+        "一次法",
+        "二次錐射影",
+        "SCS",
+        "OSQP",
+        "リアルタイム最適化"
+      ],
+      "intuition_oneliner": "難しい制約を「線形方程式を解く」と「二次錐の中へ押し戻す」の超単純な2ステップに分割し、高速に何百回も回すことで組込みCPUでもリアルタイムに解けます。",
+      "variables": [
+        {
+          "symbol": "\\mathcal{L}_\\rho",
+          "meaning": "ペナルティ係数 $\\rho > 0$ を持つ拡張ラグランジアン",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\Pi_{\\mathcal{Q}}",
+          "meaning": "二次錐 $\\mathcal{Q}$ へのユークリッド直交射影作用素",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\mathbf{u}^k",
+          "meaning": "スケーリングされた双対変数（残差の累積和）",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "convex_optimization",
+        "solvers"
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.n08_guidance_control_bandwidth_warmstart",
+      "short_code": "OCSLV08",
+      "kind": "definition",
+      "title": "オンボード誘導（SCvx/MPC）と姿勢制御の帯域分離とウォームスタート",
+      "summary": "低周期（1〜10 Hz）で着陸軌道全体を再最適化する誘導ループと、高周期（50〜200 Hz）で推力角を追従させる姿勢制御ループを帯域分離し、前回解を時間シフトして初期値に使うウォームスタート設計。",
+      "canonical_latex": "\\omega_{\\mathrm{guid}} \\ll \\omega_{\\mathrm{att}} \\ll \\omega_{\\mathrm{struct}},\\qquad \\bar{\\mathbf{x}}_k^{(t+\\Delta t)} = \\mathbf{x}_{k+1}^{*(t)}\\;(\\text{Warm Start})",
+      "aliases_latex": [
+        "f_{\\mathrm{guid}} \\approx 1\\text{--}10\\,\\mathrm{Hz} \\ll f_{\\mathrm{TVC}} \\approx 50\\text{--}200\\,\\mathrm{Hz}"
+      ],
+      "keywords": [
+        "帯域分離",
+        "ウォームスタート",
+        "MPC",
+        "モデル予測制御",
+        "オンボード誘導"
+      ],
+      "intuition_oneliner": "「どこへ飛ぶか（誘導：1〜10Hz）」と「姿勢を保つ（制御：100Hz）」で速度を10倍以上分け、前回の最適軌道を1ステップずらして次回の初期値にすることで、実機で1〜2回の反復だけで即収束します。",
+      "variables": [
+        {
+          "symbol": "\\omega_{\\mathrm{guid}}",
+          "meaning": "軌道誘導ループ（SCvx/PEG/MPC）の制御帯域",
+          "unit_hint": "rad/s"
+        },
+        {
+          "symbol": "\\omega_{\\mathrm{att}}",
+          "meaning": "TVC 姿勢制御ループの制御帯域",
+          "unit_hint": "rad/s"
+        },
+        {
+          "symbol": "\\omega_{\\mathrm{struct}}",
+          "meaning": "機体弾性振動・スロッシングの最低固有振動数",
+          "unit_hint": "rad/s"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "control_engineering",
+        "guidance"
+      ]
+    }
+  ],
+  "derivations": [
+    {
+      "id": "aerosp.ocslv.d01_hjb_equation",
+      "target_node_id": "aerosp.ocslv.n01_hjb_equation",
+      "route_kind": "deductive",
+      "title": "ベルマンの最適性の原理と1次テイラー展開からのHJB方程式導出",
+      "premise_node_ids": [
+        "aerosp.gfold.n02_pontryagin_maximum_principle",
+        "phys.mech.nhj07_hamilton_jacobi_equation"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "最適価値関数 V(x, t) は (x, t) に関して連続微分可能（C^1 級）"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "V(\\mathbf{x}, t) = \\min_{\\mathbf{u}}\\left\\{\\int_t^{t+\\Delta t} L\\,d\\tau + V(\\mathbf{x} + f\\Delta t, t + \\Delta t)\\right\\}",
+          "to_latex": "-\\frac{\\partial V}{\\partial t} = \\min_{\\mathbf{u}\\in\\mathcal{U}}\\left\\{L(\\mathbf{x},\\mathbf{u},t) + \\nabla_{\\mathbf{x}} V(\\mathbf{x},t)^\\top f(\\mathbf{x},\\mathbf{u},t)\\right\\}",
+          "operation_label": "最適性の原理の1次展開と Δt→0 極限",
+          "explanation": "微小時間 Δt 後の価値関数をテイラー展開して両辺の V(x,t) を相殺し、Δt で割って極限を取ると HJB 方程式が得られます。",
+          "used_node_ids": [
+            "aerosp.gfold.n02_pontryagin_maximum_principle",
+            "phys.mech.nhj07_hamilton_jacobi_equation"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "V(\\mathbf{x}+f\\Delta t, t+\\Delta t) = V(\\mathbf{x},t) + \\frac{\\partial V}{\\partial t}\\Delta t + \\nabla_{\\mathbf{x}}V^\\top f\\Delta t + o(\\Delta t)",
+          "to_latex": "0 = \\min_{\\mathbf{u}}\\left\\{L + \\frac{\\partial V}{\\partial t} + \\nabla_{\\mathbf{x}}V^\\top f\\right\\} \\implies -\\frac{\\partial V}{\\partial t} = \\min_{\\mathbf{u}}\\{L + \\nabla_{\\mathbf{x}}V^\\top f\\}",
+          "operation_label": "V(x,t)の相殺と∂V/∂tの移項",
+          "explanation": "ここで ∇_x V は PMP の随伴変数 λ に一致し、HJB の特性曲線方程式がそのまま PMP の正準方程式を与えます。",
+          "used_node_ids": [
+            "phys.mech.nhj07_hamilton_jacobi_equation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.d02_goddard_singular_arc",
+      "target_node_id": "aerosp.ocslv.n02_goddard_singular_arc",
+      "route_kind": "deductive",
+      "title": "スイッチング関数の高階時間微分によるゴダード問題特異アークの導出",
+      "premise_node_ids": [
+        "aerosp.gfold.n02_pontryagin_maximum_principle",
+        "aerosp.launch.n01_variable_mass_rocket_eom"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "1次元鉛直上昇、空気抗力 D(h, v) は速度と高度の滑らかな関数",
+        "推力は 0 ≤ T ≤ T_max で線形にハミルトニアンへ入る"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "H = \\lambda_h v + \\lambda_v\\left(\\frac{T - D(h,v)}{m} - g\\right) - \\lambda_m\\frac{T}{v_e},\\quad S(t) := \\frac{\\lambda_v}{m} - \\frac{\\lambda_m}{v_e}",
+          "to_latex": "S(t) = \\dot{S}(t) = \\ddot{S}(t) = 0 \\implies T_{\\mathrm{sing}},\\qquad (-1)^q\\frac{\\partial}{\\partial T}\\left(\\frac{d^{2q} S}{dt^{2q}}\\right) \\ge 0",
+          "operation_label": "S=0の逐次時間微分による特異推力 T_sing の陽的抽出",
+          "explanation": "S(t)=0 だけでは T が消えて決まらないため、T が陽に現れる2階微分 S̈(t)=0 まで微分して中間推力則を解き、さらにケリー条件（一般化ルジャンドル＝クレブシュ条件）で最適性を確認します。",
+          "used_node_ids": [
+            "aerosp.gfold.n02_pontryagin_maximum_principle",
+            "aerosp.launch.n01_variable_mass_rocket_eom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.d03_hermite_simpson_collocation",
+      "target_node_id": "aerosp.ocslv.n03_hermite_simpson_collocation",
+      "route_kind": "deductive",
+      "title": "3次エルミート補間とシンプソン求積による直接選点欠陥制約の導出",
+      "premise_node_ids": [
+        "aerosp.gfold.n02_pontryagin_maximum_principle",
+        "math.opt.opt09_kkt_optimality_conditions"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "状態 x(t) が各区間 [t_k, t_{k+1}] 上で3次多項式により十分に近似できる"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\mathbf{x}(t) = \\mathbf{a}_0 + \\mathbf{a}_1 s + \\mathbf{a}_2 s^2 + \\mathbf{a}_3 s^3\\quad (s = t - t_k \\in [0, h_k])",
+          "to_latex": "\\mathbf{x}_{k+1/2} = \\frac{1}{2}(\\mathbf{x}_k + \\mathbf{x}_{k+1}) + \\frac{h_k}{8}(\\mathbf{f}_k - \\mathbf{f}_{k+1}),\\qquad \\mathbf{x}_{k+1} - \\mathbf{x}_k - \\frac{h_k}{6}\\big(\\mathbf{f}_k + 4\\mathbf{f}_{k+1/2} + \\mathbf{f}_{k+1}\\big) = \\mathbf{0}",
+          "operation_label": "両端状態・傾きからの3次多項式決定と中点傾き一致条件",
+          "explanation": "両端の値と傾き (x_k, f_k, x_{k+1}, f_{k+1}) で一意に決まる3次多項式を中点 s = h_k/2 で評価し、その微分値が中点ダイナミクス f_{k+1/2} に一致する条件を整理するとシンプソン則の欠陥制約になります。",
+          "used_node_ids": [
+            "aerosp.gfold.n02_pontryagin_maximum_principle",
+            "math.opt.opt09_kkt_optimality_conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.d04_lgr_pseudospectral",
+      "target_node_id": "aerosp.ocslv.n04_lgr_pseudospectral",
+      "route_kind": "deductive",
+      "title": "ラグランジュ補間多項式とガウス求積による擬スペクトル離散化",
+      "premise_node_ids": [
+        "aerosp.ocslv.n03_hermite_simpson_collocation"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "軌道が区分的に滑らかで、区間 [-1, 1] へのアフィン変換 t = ((t_f-t_0)τ + t_f+t_0)/2 を適用する"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\mathbf{x}(\\tau) \\approx \\sum_{j=0}^{N} \\mathbf{x}_j \\ell_j(\\tau),\\qquad D_{kj} := \\dot{\\ell}_j(\\tau_k)",
+          "to_latex": "\\sum_{j=0}^{N} D_{kj}\\mathbf{x}_j = \\frac{t_f - t_0}{2} f(\\mathbf{x}_k, \\mathbf{u}_k, \\tau_k),\\qquad J \\approx \\Phi(\\mathbf{x}_N) + \\frac{t_f - t_0}{2}\\sum_{k=0}^{N} w_k L(\\mathbf{x}_k, \\mathbf{u}_k, \\tau_k)",
+          "operation_label": "ラグランジュ基底の選点微分とガウス求積置換",
+          "explanation": "直交多項式の選点 τ_k で補間多項式を微分して微分行列 D を構成し、目的関数積分も同一選点のガウス求積で置換します（さらに KKT 乗数から PMP の随伴変数を直接変換できます）。",
+          "used_node_ids": [
+            "aerosp.ocslv.n03_hermite_simpson_collocation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.d05_interior_point_central_path",
+      "target_node_id": "aerosp.ocslv.n05_interior_point_central_path",
+      "route_kind": "deductive",
+      "title": "対数障壁法とKKT相補性条件の平滑化による中心パスの導出",
+      "premise_node_ids": [
+        "math.opt.opt04_convex_global_optimality",
+        "math.opt.opt08_slater_strong_duality",
+        "math.opt.opt09_kkt_optimality_conditions",
+        "aerosp.gfold.n08_gfold_socp_discretization"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "主・双対ともに厳密実行可能内点が存在する（スレーター条件成立）"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\min_{\\mathbf{x},\\mathbf{s}} \\mathbf{c}^\\top\\mathbf{x} + \\mu\\,\\phi(\\mathbf{s})\\quad\\text{s.t.}\\quad A\\mathbf{x}=\\mathbf{b},\\; G\\mathbf{x}+\\mathbf{s}=\\mathbf{h}",
+          "to_latex": "A\\mathbf{x}=\\mathbf{b},\\; A^\\top\\mathbf{y}+\\mathbf{z}=\\mathbf{c},\\; \\mathbf{s}\\circ\\mathbf{z} = \\mu\\mathbf{e}\\quad (\\mu \\to 0^+)",
+          "operation_label": "障壁問題の1階最適性条件とジョルダン積相補性への書き換え",
+          "explanation": "対数障壁関数の勾配 z = -μ ∇φ(s) を双対変数と置くと、s∘z = μe という滑らかな摂動相補性条件が得られ、μ→0 に沿って元 SOCP の KKT 点へ単調収束します。",
+          "used_node_ids": [
+            "math.opt.opt08_slater_strong_duality",
+            "math.opt.opt09_kkt_optimality_conditions",
+            "aerosp.gfold.n08_gfold_socp_discretization"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.d06_hsde_kkt_newton_step",
+      "target_node_id": "aerosp.ocslv.n06_hsde_kkt_newton_step",
+      "route_kind": "deductive",
+      "title": "中心パス方程式のニュートン線形化とNesterov-Todd対称化",
+      "premise_node_ids": [
+        "aerosp.ocslv.n05_interior_point_central_path"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "各反復でメーロトラ予測子・修正子法を用いて中心パス近傍を維持する"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\mathbf{s}\\circ\\mathbf{z} = \\mu\\mathbf{e},\\quad W^\\top W \\mathbf{z} = \\mathbf{s}",
+          "to_latex": "\\begin{bmatrix} O & A^\\top & G^\\top \\\\ A & O & O \\\\ G & O & -W^\\top W \\end{bmatrix}\\begin{bmatrix}\\Delta\\mathbf{x} \\\\ \\Delta\\mathbf{y} \\\\ \\Delta\\mathbf{z}\\end{bmatrix} = \\begin{bmatrix}\\mathbf{r}_x \\\\ \\mathbf{r}_y \\\\ \\mathbf{r}_z\\end{bmatrix},\\qquad \\text{iteration count} = O\\big(\\sqrt{\\nu}\\ln(1/\\varepsilon)\\big)",
+          "operation_label": "NTスケーリングによる対称KKT線形系の構成",
+          "explanation": "Nesterov-Todd スケーリング行列 W を用いて双対・主変数を対称に揃え、Δs を消去することで疎な対称不定値行列の1回の線形解法へ帰着します。",
+          "used_node_ids": [
+            "aerosp.ocslv.n05_interior_point_central_path"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.d07_admm_soc_projection",
+      "target_node_id": "aerosp.ocslv.n07_admm_soc_projection",
+      "route_kind": "deductive",
+      "title": "拡張ラグランジアンの交互最小化によるADMMと二次錐射影の導出",
+      "premise_node_ids": [
+        "math.opt.opt06_lagrange_dual_def",
+        "aerosp.gfold.n08_gfold_socp_discretization"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "目的関数と指示関数が閉凸関数であり、ペナルティ係数 ρ > 0 を固定する"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\mathcal{L}_\\rho(\\mathbf{x},\\mathbf{z},\\mathbf{u}) = f(\\mathbf{x}) + I_{\\mathcal{Q}}(\\mathbf{z}) + \\frac{\\rho}{2}\\|\\mathbf{x} - \\mathbf{z} + \\mathbf{u}\\|_2^2",
+          "to_latex": "\\mathbf{x}^{k+1} = \\arg\\min_{\\mathbf{x}} \\mathcal{L}_\\rho(\\mathbf{x}, \\mathbf{z}^k, \\mathbf{u}^k),\\quad \\mathbf{z}^{k+1} = \\Pi_{\\mathcal{Q}}(\\mathbf{x}^{k+1} + \\mathbf{u}^k),\\quad \\mathbf{u}^{k+1} = \\mathbf{u}^k + \\mathbf{x}^{k+1} - \\mathbf{z}^{k+1}",
+          "operation_label": "変数複製 x=z に対する交互最小化と双対上昇",
+          "explanation": "x ステップは固定行列の線形方程式（事前分解を使いまわし可能）、z ステップは二次錐への閉形式射影 Π_Q となるため、1反復あたりの計算量が極めて小さくなります。",
+          "used_node_ids": [
+            "math.opt.opt06_lagrange_dual_def",
+            "aerosp.gfold.n08_gfold_socp_discretization"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.ocslv.d08_guidance_control_bandwidth_warmstart",
+      "target_node_id": "aerosp.ocslv.n08_guidance_control_bandwidth_warmstart",
+      "route_kind": "deductive",
+      "title": "時間スケール分離と前回最適解シフトによるオンボード実装設計",
+      "premise_node_ids": [
+        "aerosp.ocslv.n06_hsde_kkt_newton_step",
+        "aerosp.ocslv.n07_admm_soc_projection",
+        "aerosp.gnc_tvc.n04_tvc_pd_attitude_stabilization"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "誘導更新周期 Δt の間に生じる外乱（突風等）が十分小さく、前回軌道近傍に最適解が残る"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\omega_{\\mathrm{guid}} \\ll \\omega_{\\mathrm{att}} \\ll \\omega_{\\mathrm{struct}},\\quad \\mathbf{x}^*(t)",
+          "to_latex": "\\omega_{\\mathrm{guid}} \\ll \\omega_{\\mathrm{att}} \\ll \\omega_{\\mathrm{struct}},\\qquad \\bar{\\mathbf{x}}_k^{(t+\\Delta t)} = \\mathbf{x}_{k+1}^{*(t)}\\;(\\text{Warm Start})",
+          "operation_label": "内外ループの帯域分離とウォームスタート初期化",
+          "explanation": "高速な TVC 姿勢制御ループを内側、低速な凸最適化誘導ループを外側に分離することで連成不安定を防ぎ、さらに前回解を1ステップシフトして初期値に与えることでリアルタイム計算時間を劇的に短縮します。",
+          "used_node_ids": [
+            "aerosp.ocslv.n06_hsde_kkt_newton_step",
+            "aerosp.ocslv.n07_admm_soc_projection",
+            "aerosp.gnc_tvc.n04_tvc_pd_attitude_stabilization"
+          ]
+        }
+      ]
+    }
+  ]
+}
