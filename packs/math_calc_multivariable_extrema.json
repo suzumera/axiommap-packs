@@ -219,8 +219,22 @@
         "math.vec.m33_gradient_definition"
       ],
       "required_math_node_ids": [
-        "math.calc.m01_chain_rule",
-        "math.vec.m28_dot_product_component_def"
+        "math.alg.nonzero_scalar_division",
+        "math.alg.real_abs_triangle_inequality",
+        "math.alg.real_additive_identity",
+        "math.alg.real_additive_inverse_axiom",
+        "math.alg.real_additive_inverse_identity",
+        "math.alg.real_distributive_law",
+        "math.alg.real_inequality_order_props",
+        "math.alg.real_transposition",
+        "math.calc.chain_rule_1d",
+        "math.calc.continuity_at_point_def",
+        "math.calc.landau_little_o_def",
+        "math.calc.m02d_c1_function_class_def",
+        "math.calc.m13_vector_component_derivative",
+        "math.calc.m15_product_rule",
+        "math.calc.m25_integral_monotonicity_squeeze",
+        "math.calc.m47_lagrange_mean_value_theorem"
       ],
       "assumptions": [
         "fは点aの凸近傍U上でC2級（2階連続微分可能）である",
@@ -233,65 +247,373 @@
           "granularity_level": 1,
           "parent_step_id": null,
           "from_latex": "\\varphi(t) := f(\\mathbf{a}+t\\mathbf{h})\\quad (t\\in[0,1])",
-          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a}+\\theta\\mathbf{h})\\mathbf{h} = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2)",
-          "operation_label": "線分上の1変数化と2次テイラー展開",
-          "explanation": "直線a+thに沿って1変数関数φ(t)を定義し、1変数テイラーの定理と多変数連鎖律を用いて勾配とヘッセ行列による2次展開式を導く。",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a}+\\theta\\mathbf{h})\\mathbf{h} = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2)\\quad (0<\\theta<1)`",
+          "operation_label": "線分上の1変数化による多変数2次テイラー展開の導出",
+          "explanation": "凸近傍U上のC2級関数fに対して直線経路a+th上の1変数関数φ(t)を定義し、ラグランジュの平均値の定理による1変数2次展開、多変数連鎖律による1階・2階導関数の表現、およびヘッセ行列の連続性を用いたペアノ剰余項の評価を組み合わせて2次テイラー展開を導出する。",
           "used_node_ids": [
             "math.calc.e01_hessian_matrix_def",
+            "math.calc.landau_little_o_def",
             "math.calc.m35_multivariable_chain_rule",
-            "math.calc.t04_taylor_lagrange_remainder",
-            "math.calc.t10_taylor_asymptotic_approx"
+            "math.calc.m36_derivative_linearity",
+            "math.calc.m47_lagrange_mean_value_theorem"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_1_line_restriction",
+          "step_id": "s2_1",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "\\varphi(t) := f(\\mathbf{a}+t\\mathbf{h}),\\quad \\varphi \\in C^2([0,1])",
-          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) = \\varphi(1) = \\varphi(0) + \\varphi'(0) + \\frac{1}{2}\\varphi''(\\theta)\\quad (\\exists\\theta\\in(0,1))",
-          "operation_label": "1変数テイラーの定理（n=1）の適用",
-          "explanation": "線分上の1変数関数φ(t)はC2級であり、区間[0,1]で1変数テイラーの定理（ラグランジュ剰余項）をt=0のまわりでt=1に適用する。",
+          "from_latex": "\\varphi(t) := f(\\mathbf{a}+t\\mathbf{h}),\\quad M := 2\\big(\\varphi(1) - \\varphi(0) - \\varphi'(0)\\big)`",
+          "to_latex": "g(t) := \\varphi(1) - \\varphi(t) - (1-t)\\varphi'(t) - \\frac{1}{2}M(1-t)^2,\\quad g'(t) = (1-t)\\big(M - \\varphi''(t)\\big),\\quad g(0)=g(1)=0",
+          "operation_label": "補助関数g(t)の構成と導関数g'(t)の導出",
+          "explanation": "線分上の1変数関数φ(t)に対する2次展開残差を表す定数Mを用いて補助関数g(t)を定義し、両端での零値性と導関数g'(t)を求める。",
           "used_node_ids": [
-            "math.calc.t04_taylor_lagrange_remainder"
+            "math.alg.real_distributive_law",
+            "math.alg.real_transposition",
+            "math.calc.m15_product_rule",
+            "math.calc.m36_derivative_linearity"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_2_first_derivative",
+          "step_id": "s3_1_1",
           "order": 3,
-          "granularity_level": 2,
-          "parent_step_id": "s1_overview",
-          "from_latex": "\\varphi'(t) = \\frac{d}{dt}f(\\mathbf{a}+t\\mathbf{h})",
-          "to_latex": "\\varphi'(t) = \\sum_{i=1}^{n}\\frac{\\partial f}{\\partial x_i}(\\mathbf{a}+t\\mathbf{h})h_i = \\nabla f(\\mathbf{a}+t\\mathbf{h})\\cdot\\mathbf{h}",
-          "operation_label": "多変数連鎖律による1階微分の計算",
-          "explanation": "直線経路r(t)=a+thの速度が定ベクトルhであることから、多変数関数の合成微分法則によりφ'(t)を勾配との内積で表す。",
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\varphi(t) := f(\\mathbf{a}+t\\mathbf{h}),\\quad M := 2\\big(\\varphi(1) - \\varphi(0) - \\varphi'(0)\\big)`",
+          "to_latex": "g(t) := \\varphi(1) - \\varphi(t) - (1-t)\\varphi'(t) - \\frac{1}{2}M(1-t)^2,\\quad g(0)=g(1)=0",
+          "operation_label": "境界値零の補助関数g(t)の定義と導入",
+          "explanation": "定数Mを用いて補助関数g(t)を定義する。t=0を代入するとg(0)=φ(1)-φ(0)-φ'(0)-M/2=0となり、t=1を代入すると1-t=0の項が消えてg(1)=φ(1)-φ(1)=0となる。",
           "used_node_ids": [
-            "math.calc.m35_multivariable_chain_rule",
-            "math.vec.m28_dot_product_component_def",
-            "math.vec.m33_gradient_definition"
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_transposition"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_3_second_derivative",
+          "step_id": "s3_1_2",
           "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "g(t) := \\varphi(1) - \\varphi(t) - (1-t)\\varphi'(t) - \\frac{1}{2}M(1-t)^2,\\quad g(0)=g(1)=0",
+          "to_latex": "g'(t) = -\\varphi'(t) - \\big(-\\varphi'(t) + (1-t)\\varphi''(t)\\big) + M(1-t),\\quad g(0)=g(1)=0",
+          "operation_label": "微分の線形性と積の微分法則によるg'(t)の計算",
+          "explanation": "定数項φ(1)の微分は0であり、-(1-t)φ'(t)に積の微分法則を、-M(1-t)^2/2に1変数合成関数の微分法則と線形性をそれぞれ適用してg'(t)を計算する。",
+          "used_node_ids": [
+            "math.calc.chain_rule_1d",
+            "math.calc.m15_product_rule",
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": "diff(p1 - p(t) - (1-t)*diff(p(t), t) - M*(1-t)**2/2, t) == -diff(p(t), t) - (-diff(p(t), t) + (1-t)*diff(p(t), t, 2)) + M*(1-t)"
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "g'(t) = -\\varphi'(t) - \\big(-\\varphi'(t) + (1-t)\\varphi''(t)\\big) + M(1-t),\\quad g(0)=g(1)=0",
+          "to_latex": "g'(t) = (1-t)\\big(M - \\varphi''(t)\\big),\\quad g(0)=g(1)=0",
+          "operation_label": "加法逆元の相殺と共通因数(1-t)のくくり出し",
+          "explanation": "括弧を展開して-φ'(t)+φ'(t)=0を相殺し、残った2項から共通因数(1-t)を分配法則によりくくり出す。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": "-diff(p(t), t) - (-diff(p(t), t) + (1-t)*diff(p(t), t, 2)) + M*(1-t) == (1-t)*(M - diff(p(t), t, 2))"
+        },
+        {
+          "step_id": "s2_2",
+          "order": 6,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "\\varphi''(t) = \\frac{d}{dt}\\left(\\sum_{i=1}^{n}\\frac{\\partial f}{\\partial x_i}(\\mathbf{a}+t\\mathbf{h})h_i\\right)",
-          "to_latex": "\\varphi''(t) = \\sum_{i=1}^{n}\\sum_{j=1}^{n}\\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(\\mathbf{a}+t\\mathbf{h})h_i h_j = \\mathbf{h}^\\top H_f(\\mathbf{a}+t\\mathbf{h})\\mathbf{h},\\quad \\frac{1}{2}\\mathbf{h}^\\top\\big(H_f(\\mathbf{a}+\\theta\\mathbf{h})-H_f(\\mathbf{a})\\big)\\mathbf{h} = o(\\|\\mathbf{h}\\|^2)",
-          "operation_label": "2階微分の評価とペアノ剰余項への帰着",
-          "explanation": "微分作用素の線形性と多変数連鎖律を再適用してφ''(t)をヘッセ行列の2次形式で表示し、H_fの連続性よりh→0でo(||h||^2)の評価を得る。",
+          "from_latex": "g'(t) = (1-t)\\big(M - \\varphi''(t)\\big),\\quad g(0)=g(1)=0",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) = \\varphi(0) + \\varphi'(0) + \\frac{1}{2}\\varphi''(\\theta)\\quad (\\exists \\theta \\in (0,1))",
+          "operation_label": "平均値の定理による1変数2次展開（ラグランジュ剰余項）の導出",
+          "explanation": "gにラグランジュの平均値の定理を適用してg'(θ)=0となる内点θを得て、非零因子(1-θ)で割ることでM=φ''(θ)を導き、Mの定義式に代入してf(a+h)の2次展開を得る。",
+          "used_node_ids": [
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_transposition",
+            "math.calc.m47_lagrange_mean_value_theorem"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 7,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "g'(t) = (1-t)\\big(M - \\varphi''(t)\\big),\\quad g(0)=g(1)=0",
+          "to_latex": "\\exists \\theta \\in (0,1)\\text{ s.t. } (1-\\theta)\\big(M - \\varphi''(\\theta)\\big) = \\frac{g(1)-g(0)}{1-0} = 0",
+          "operation_label": "閉区間[0,1]へのラグランジュの平均値の定理の適用",
+          "explanation": "fがU上でC2級であるためφはC2級であり、gは[0,1]上で連続かつ(0,1)上で微分可能である。ラグランジュの平均値の定理とg(0)=g(1)=0より、g'(θ)=0となるθ∈(0,1)が存在する。",
+          "used_node_ids": [
+            "math.calc.m02d_c1_function_class_def",
+            "math.calc.m47_lagrange_mean_value_theorem"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\exists \\theta \\in (0,1)\\text{ s.t. } (1-\\theta)\\big(M - \\varphi''(\\theta)\\big) = \\frac{g(1)-g(0)}{1-0} = 0",
+          "to_latex": "M - \\varphi''(\\theta) = 0\\quad (\\theta \\in (0,1))",
+          "operation_label": "非零実数(1-θ)による両辺除算",
+          "explanation": "θ∈(0,1)より1-θ≠0であるから、等式の両辺を非零実数(1-θ)で割り、M-φ''(θ)=0を得る。",
+          "used_node_ids": [
+            "math.alg.nonzero_scalar_division"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "M - \\varphi''(\\theta) = 0\\quad (\\theta \\in (0,1))",
+          "to_latex": "M = \\varphi''(\\theta)\\quad (\\theta \\in (0,1))",
+          "operation_label": "実数等式における-φ''(θ)の移項",
+          "explanation": "等式の移項法則により-φ''(θ)を右辺へ移項し、定数Mをφ''(θ)で表す。",
+          "used_node_ids": [
+            "math.alg.real_transposition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "M = \\varphi''(\\theta),\\quad \\varphi(1) = \\varphi(0) + \\varphi'(0) + \\frac{1}{2}M",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) = \\varphi(0) + \\varphi'(0) + \\frac{1}{2}\\varphi''(\\theta)\\quad (\\exists \\theta \\in (0,1))",
+          "operation_label": "M=φ''(θ)とφ(1)=f(a+h)の代入・導入",
+          "explanation": "Mの定義をφ(1)について解いた関係式φ(1)=φ(0)+φ'(0)+M/2に、M=φ''(θ)およびφ(1)=f(a+h)を代入する。",
+          "used_node_ids": [
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_transposition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_3",
+          "order": 11,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\mathbf{r}(t) := \\mathbf{a}+t\\mathbf{h} = \\sum_{i=1}^{n}(a_i + t h_i)\\mathbf{e}_i",
+          "to_latex": "\\varphi'(t) = \\sum_{i=1}^{n}\\frac{\\partial f}{\\partial x_i}(\\mathbf{a}+t\\mathbf{h})h_i,\\quad \\varphi'(0) = \\nabla f(\\mathbf{a})\\cdot\\mathbf{h},\\quad \\varphi(0) = f(\\mathbf{a})",
+          "operation_label": "多変数連鎖律による1階導関数φ'(t)とφ'(0)の計算",
+          "explanation": "直線経路r(t)=a+thの速度ベクトルが定ベクトルhであることから、多変数関数の合成微分法則を適用してφ'(t)の成分和表示とt=0での勾配内積表示を求める。",
+          "used_node_ids": [
+            "math.calc.m13_vector_component_derivative",
+            "math.calc.m35_multivariable_chain_rule",
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\mathbf{r}(t) := \\mathbf{a}+t\\mathbf{h} = \\sum_{i=1}^{n}(a_i + t h_i)\\mathbf{e}_i",
+          "to_latex": "\\dot{x}_i(t) = \\frac{d}{dt}(a_i + t h_i) = h_i,\\quad \\dot{\\mathbf{r}}(t) = \\mathbf{h}`",
+          "operation_label": "直線経路r(t)の各成分のt微分",
+          "explanation": "a_iとh_iはパラメータtに依存しない定数であるため、微分の線形性により第i成分x_i(t)=a_i+th_iの時間微分はh_iとなる。",
+          "used_node_ids": [
+            "math.calc.m13_vector_component_derivative",
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": "diff(a_i + t*h_i, t) == h_i"
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\dot{x}_i(t) = h_i,\\quad \\varphi(t) = f\\big(\\mathbf{r}(t)\\big)`",
+          "to_latex": "\\varphi'(t) = \\sum_{i=1}^{n}\\frac{\\partial f}{\\partial x_i}(\\mathbf{a}+t\\mathbf{h})\\,h_i = \\nabla f(\\mathbf{a}+t\\mathbf{h})\\cdot\\mathbf{h}`",
+          "operation_label": "多変数連鎖律の適用・導入によるφ'(t)の表示",
+          "explanation": "合成関数φ(t)=f(r(t))に曲線に沿う多変数連鎖律を適用し、速度成分ẋ_i(t)=h_iを代入してφ'(t)を偏導関数の和および勾配との内積で表す。",
+          "used_node_ids": [
+            "math.calc.m35_multivariable_chain_rule"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\varphi'(t) = \\sum_{i=1}^{n}\\frac{\\partial f}{\\partial x_i}(\\mathbf{a}+t\\mathbf{h})\\,h_i = \\nabla f(\\mathbf{a}+t\\mathbf{h})\\cdot\\mathbf{h}`",
+          "to_latex": "\\varphi'(0) = \\nabla f(\\mathbf{a})\\cdot\\mathbf{h},\\quad \\varphi(0) = f(\\mathbf{a})",
+          "operation_label": "t=0の代入による初期値φ(0)とφ'(0)の評価",
+          "explanation": "φ(t)およびφ'(t)の表式にt=0を代入し、a+0·h=aよりφ(0)=f(a)およびφ'(0)=∇f(a)·hを得る。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4",
+          "order": 15,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\varphi'(t) = \\sum_{i=1}^{n}\\frac{\\partial f}{\\partial x_i}(\\mathbf{a}+t\\mathbf{h})\\,h_i",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a}+\\theta\\mathbf{h})\\mathbf{h}\\quad (0<\\theta<1)`",
+          "operation_label": "2階導関数φ''(t)のヘッセ行列表示とラグランジュ剰余項版の導出",
+          "explanation": "φ'(t)に微分作用素の線形性と多変数連鎖律を再適用してφ''(t)を2階偏導関数の2重和で表し、ヘッセ行列の定義を用いて2次形式表示に書き換え、1変数2次展開式へ代入する。",
           "used_node_ids": [
             "math.calc.e01_hessian_matrix_def",
             "math.calc.m35_multivariable_chain_rule",
-            "math.calc.m36_derivative_linearity",
-            "math.calc.t10_taylor_asymptotic_approx"
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 16,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\varphi'(t) = \\sum_{i=1}^{n}\\frac{\\partial f}{\\partial x_i}(\\mathbf{a}+t\\mathbf{h})\\,h_i",
+          "to_latex": "\\varphi''(t) = \\sum_{i=1}^{n}h_i\\,\\frac{d}{dt}\\left(\\frac{\\partial f}{\\partial x_i}(\\mathbf{a}+t\\mathbf{h})\\right)`",
+          "operation_label": "微分作用素の線形性による有限和・定数係数h_iの括り出し",
+          "explanation": "各成分h_iはtに依存しない定数であるため、微分の線形性を有限和に適用してd/dtを各偏導関数∂f/∂x_i(a+th)へ作用させる。",
+          "used_node_ids": [
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\varphi''(t) = \\sum_{i=1}^{n}h_i\\,\\frac{d}{dt}\\left(\\frac{\\partial f}{\\partial x_i}(\\mathbf{a}+t\\mathbf{h})\\right)`",
+          "to_latex": "\\varphi''(t) = \\sum_{i=1}^{n}\\sum_{j=1}^{n}\\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(\\mathbf{a}+t\\mathbf{h})\\,h_i h_j",
+          "operation_label": "各偏導関数への多変数連鎖律の再適用",
+          "explanation": "fがC2級であるため各1階偏導関数∂f/∂x_iもC1級であり、経路r(t)=a+thに沿う多変数連鎖律とẋ_j(t)=h_jを適用し、分配法則でh_iを和の内部へ入れて2階偏導関数の2重和を得る。",
+          "used_node_ids": [
+            "math.alg.real_distributive_law",
+            "math.calc.m35_multivariable_chain_rule"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\varphi''(t) = \\sum_{i=1}^{n}\\sum_{j=1}^{n}\\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(\\mathbf{a}+t\\mathbf{h})\\,h_i h_j",
+          "to_latex": "\\varphi''(t) = \\mathbf{h}^\\top H_f(\\mathbf{a}+t\\mathbf{h})\\mathbf{h}`",
+          "operation_label": "ヘッセ行列の定義と2次形式表示の適用",
+          "explanation": "ヘッセ行列H_f(x)の(i,j)成分が∂^2 f/∂x_i∂x_j(x)であること、および2次形式Q(h)=h^⊤ H_f(x)hの定義を適用して行列表記へ書き換える。",
+          "used_node_ids": [
+            "math.calc.e01_hessian_matrix_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_4",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\varphi''(t) = \\mathbf{h}^\\top H_f(\\mathbf{a}+t\\mathbf{h})\\mathbf{h},\\quad f(\\mathbf{a}+\\mathbf{h}) = \\varphi(0) + \\varphi'(0) + \\frac{1}{2}\\varphi''(\\theta)`",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a}+\\theta\\mathbf{h})\\mathbf{h}\\quad (0<\\theta<1)`",
+          "operation_label": "φ(0), φ'(0), φ''(θ)の代入・導入",
+          "explanation": "t=θを代入したφ''(θ)=h^⊤ H_f(a+θh)hと、先に求めたφ(0)=f(a)およびφ'(0)=∇f(a)·hを1変数2次展開式へ代入し、ラグランジュ剰余項付きの多変数2次テイラー展開を得る。",
+          "used_node_ids": [
+            "math.calc.e01_hessian_matrix_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_5",
+          "order": 20,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a}+\\theta\\mathbf{h})\\mathbf{h}\\quad (0<\\theta<1)`",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2)`",
+          "operation_label": "ヘッセ行列の連続性によるペアノ剰余項o(||h||^2)への書き換え",
+          "explanation": "剰余項にH_f(a)の2次形式を足し引きして分解し、三角不等式と2階偏導関数の連続性から差の項がh→0でo(||h||^2)となることを示してペアノ剰余項表示を導く。",
+          "used_node_ids": [
+            "math.alg.real_abs_triangle_inequality",
+            "math.alg.real_additive_inverse_identity",
+            "math.calc.continuity_at_point_def",
+            "math.calc.landau_little_o_def",
+            "math.calc.m25_integral_monotonicity_squeeze"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_1",
+          "order": 21,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a}+\\theta\\mathbf{h})\\mathbf{h}\\quad (0<\\theta<1)`",
+          "to_latex": "R_2(\\mathbf{h}) := f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) - \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} - \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} = \\frac{1}{2}\\mathbf{h}^\\top\\big(H_f(\\mathbf{a}+\\theta\\mathbf{h}) - H_f(\\mathbf{a})\\big)\\mathbf{h}`",
+          "operation_label": "加法逆元恒等式による点aのヘッセ2次形式と誤差項R_2(h)への分離",
+          "explanation": "恒等変形b=a+(b-a)と分配法則を適用して点aにおける2次形式項を分離し、残差項R_2(h)を定義してヘッセ行列の差の2次形式で表す。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_identity",
+            "math.alg.real_distributive_law",
+            "math.alg.real_transposition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_2",
+          "order": 22,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "R_2(\\mathbf{h}) := f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) - \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} - \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} = \\frac{1}{2}\\mathbf{h}^\\top\\big(H_f(\\mathbf{a}+\\theta\\mathbf{h}) - H_f(\\mathbf{a})\\big)\\mathbf{h}`",
+          "to_latex": "R_2(\\mathbf{h}) = \\frac{1}{2}\\sum_{i=1}^{n}\\sum_{j=1}^{n}\\left(\\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(\\mathbf{a}+\\theta\\mathbf{h}) - \\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(\\mathbf{a})\\right)h_i h_j",
+          "operation_label": "ヘッセ行列の定義によるR_2(h)の成分和表示",
+          "explanation": "ヘッセ行列の2次形式の定義をH_f(a+θh)-H_f(a)に適用し、誤差項R_2(h)を各2階偏導関数の差と成分積h_i h_jの2重和で表す。",
+          "used_node_ids": [
+            "math.alg.real_distributive_law",
+            "math.calc.e01_hessian_matrix_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_3",
+          "order": 23,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "R_2(\\mathbf{h}) = \\frac{1}{2}\\sum_{i=1}^{n}\\sum_{j=1}^{n}\\left(\\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(\\mathbf{a}+\\theta\\mathbf{h}) - \\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(\\mathbf{a})\\right)h_i h_j",
+          "to_latex": "\\frac{|R_2(\\mathbf{h})|}{\\|\\mathbf{h}\\|^2} \\le \\frac{1}{2}\\sum_{i=1}^{n}\\sum_{j=1}^{n}\\left|\\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(\\mathbf{a}+\\theta\\mathbf{h}) - \\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(\\mathbf{a})\\right|\\quad (\\mathbf{h}\\neq\\mathbf{0})",
+          "operation_label": "三角不等式と成分評価|h_i|<=||h||および||h||^2による除算",
+          "explanation": "有限和の三角不等式と積の絶対値法則を適用し、|h_i|<=||h||および|h_j|<=||h||から得られる|h_i h_j|<=||h||^2を用いて上界を評価したうえで、非零の||h||^2で両辺を割る。",
+          "used_node_ids": [
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_abs_triangle_inequality",
+            "math.alg.real_inequality_order_props"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_4",
+          "order": 24,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "\\frac{|R_2(\\mathbf{h})|}{\\|\\mathbf{h}\\|^2} \\le \\frac{1}{2}\\sum_{i=1}^{n}\\sum_{j=1}^{n}\\left|\\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(\\mathbf{a}+\\theta\\mathbf{h}) - \\frac{\\partial^2 f}{\\partial x_i\\partial x_j}(\\mathbf{a})\\right|\\quad (\\mathbf{h}\\neq\\mathbf{0})",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2)`",
+          "operation_label": "2階偏導関数の連続性による極限消滅とペアノ剰余項の導出",
+          "explanation": "fがC2級であるため各2階偏導関数は点aで連続であり、0<θ<1よりh→0のときa+θh→aとなって右辺は0に収束する。はさみうちの原理よりlim_{h→0}|R_2(h)|/||h||^2=0、すなわちR_2(h)=o(||h||^2)が従い、R_2(h)の定義式へ戻してペアノ剰余項表示を得る。",
+          "used_node_ids": [
+            "math.alg.real_transposition",
+            "math.calc.continuity_at_point_def",
+            "math.calc.landau_little_o_def",
+            "math.calc.m25_integral_monotonicity_squeeze"
           ],
           "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-02T08:47:01.833647+00:00"
     },
     {
       "id": "deriv_e03_stationary_point_condition",
