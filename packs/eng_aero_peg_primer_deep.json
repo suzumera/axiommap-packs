@@ -1,0 +1,783 @@
+{
+  "pack_meta": {
+    "pack_id": "eng_aero_peg_primer_deep",
+    "schema_version": "1.0.0",
+    "pack_version": "1.0.0",
+    "domain": "aerospace_engineering",
+    "title": "ロケット誘導実践1：プライマーベクトル理論と明示的誘導（PEG）の完全導出",
+    "language": "ja",
+    "description": "ポントリャーギンの最大原理からローデンのプライマーベクトル4必要条件・途中噴射追加判定・双線形接線則・PEG推力積分(L,J,S,Q)および誘導係数(A,B)と閉ループ収束則までを一貫導出する実践パック。"
+  },
+  "nodes": [
+    {
+      "id": "aerosp.peg.n01_lawden_four_necessary_conditions",
+      "short_code": "PEG01",
+      "kind": "theorem_formula",
+      "title": "ローデンのプライマーベクトル4必要条件（最適インパルス遷移）",
+      "summary": "重力場中の最適インパルス軌道遷移において、速度随伴ベクトル（プライマーベクトル）が満たすべき4つの必要条件。",
+      "canonical_latex": "\\|\\mathbf{p}(t)\\| \\le 1,\\quad \\mathbf{p}(t_k) = \\frac{\\Delta \\mathbf{v}_k}{\\|\\Delta \\mathbf{v}_k\\|},\\quad \\dot{\\mathbf{p}}(t_k)\\cdot \\mathbf{p}(t_k) = 0,\\quad \\ddot{\\mathbf{p}} = \\mathbf{G}(\\mathbf{r})\\mathbf{p}",
+      "aliases_latex": [
+        "|\\mathbf{p}(t)| \\le 1,\\; \\mathbf{p}\\cdot\\dot{\\mathbf{p}} = 0",
+        "\\ddot{\\mathbf{p}} = \\frac{\\partial \\mathbf{g}}{\\partial \\mathbf{r}}\\mathbf{p}"
+      ],
+      "keywords": [
+        "ローデン",
+        "プライマーベクトル",
+        "4必要条件",
+        "最適インパルス",
+        "Lawden"
+      ],
+      "intuition_oneliner": "プライマーベクトルの大きさは「そこで噴射するとどれだけ得をするか」の温度計。最適軌道では常に1以下で、噴射の瞬間だけちょうど1の頂点に接します。",
+      "diagram_svg": "<svg viewBox=\"0 0 360 150\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"arrP\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <marker id=\"arrR\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/>\n    </marker>\n  </defs>\n  <line x1=\"36\" y1=\"120\" x2=\"335\" y2=\"120\" stroke=\"currentColor\" stroke-width=\"1.3\"/>\n  <line x1=\"36\" y1=\"120\" x2=\"36\" y2=\"18\" stroke=\"currentColor\" stroke-width=\"1.3\"/>\n  <line x1=\"36\" y1=\"54\" x2=\"330\" y2=\"54\" stroke=\"#dc2626\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/>\n  <text x=\"12\" y=\"58\" font-size=\"10\" fill=\"#dc2626\">1</text>\n  <text x=\"320\" y=\"136\" font-size=\"10\" fill=\"currentColor\">t</text>\n  <text x=\"42\" y=\"22\" font-size=\"10\" fill=\"currentColor\">||p(t)||</text>\n  <path d=\"M 48 54 C 100 98, 250 98, 305 54\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.2\"/>\n  <path d=\"M 48 54 C 110 24, 240 24, 305 54\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/>\n  <circle cx=\"48\" cy=\"54\" r=\"4\" fill=\"#2563eb\"/>\n  <circle cx=\"305\" cy=\"54\" r=\"4\" fill=\"#2563eb\"/>\n  <text x=\"58\" y=\"106\" font-size=\"9.5\" fill=\"#2563eb\">最適（||p|| ≤ 1：追加噴射不要）</text>\n  <text x=\"108\" y=\"30\" font-size=\"9.5\" fill=\"#dc2626\">非最適（||p|| &gt; 1：途中噴射でΔv改善）</text>\n</svg>",
+      "variables": [
+        {
+          "symbol": "\\mathbf{p}(t)",
+          "meaning": "プライマーベクトル（速度随伴ベクトル $-\\boldsymbol{\\lambda}_v$）",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\Delta \\mathbf{v}_k",
+          "meaning": "時刻 $t_k$ のインパルス速度増分",
+          "unit_hint": "m/s"
+        },
+        {
+          "symbol": "\\mathbf{G}(\\mathbf{r})",
+          "meaning": "重力勾配テンソル $\\partial \\mathbf{g}/\\partial \\mathbf{r}$",
+          "unit_hint": "s^-2"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "optimal_control",
+        "guidance"
+      ]
+    },
+    {
+      "id": "aerosp.peg.n02_primer_stm_boundary_solution",
+      "short_code": "PEG02",
+      "kind": "theorem_formula",
+      "title": "状態遷移行列（STM）によるプライマーベクトルの境界値解",
+      "summary": "2インパルス遷移の始点・終点でのプライマーベクトル境界条件から、自由飛行区間全域のプライマーベクトル履歴を状態遷移行列で閉形式に求める公式。",
+      "canonical_latex": "\\begin{bmatrix}\\mathbf{p}(t) \\\\ \\dot{\\mathbf{p}}(t)\\end{bmatrix} = \\Phi(t, t_0)\\begin{bmatrix}\\mathbf{p}_0 \\\\ \\dot{\\mathbf{p}}_0\\end{bmatrix},\\quad \\dot{\\mathbf{p}}_0 = \\Phi_{12}^{-1}(t_f, t_0)\\big(\\mathbf{p}_f - \\Phi_{11}(t_f, t_0)\\mathbf{p}_0\\big)",
+      "aliases_latex": [
+        "\\dot{\\mathbf{p}}_0 = \\Phi_{12}^{-1}(\\mathbf{p}_f - \\Phi_{11}\\mathbf{p}_0)"
+      ],
+      "keywords": [
+        "状態遷移行列",
+        "STM",
+        "二点境界値問題",
+        "プライマーベクトル",
+        "2インパルス"
+      ],
+      "intuition_oneliner": "両端の噴射方向 p0 と pf が決まっていれば、線形化軌道（STM）を使って「初期の傾き ṗ0」を逆算し、途中の時刻すべての p(t) を一発で描けます。",
+      "variables": [
+        {
+          "symbol": "\\Phi(t, t_0)",
+          "meaning": "相対軌道（変分方程式）の $6\\times 6$ 状態遷移行列",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\mathbf{p}_0, \\mathbf{p}_f",
+          "meaning": "始点・終点インパルス方向の単位プライマーベクトル",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "\\dot{\\mathbf{p}}_0",
+          "meaning": "始点でのプライマーベクトル時間微分",
+          "unit_hint": "s^-1"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "orbital_mechanics",
+        "guidance"
+      ]
+    },
+    {
+      "id": "aerosp.peg.n03_midcourse_impulse_criterion",
+      "short_code": "PEG03",
+      "kind": "theorem_formula",
+      "title": "途中噴射追加による燃料削減判定条件（||p(t)|| > 1 定理）",
+      "summary": "自由飛行区間の途中に $\\|\\mathbf{p}(t_m)\\| > 1$ となる時刻が存在するとき、その時刻に微小インパルスを追加すると総 Δv が1次で必ず減少することを示す定理。",
+      "canonical_latex": "\\delta J = \\|\\delta \\mathbf{v}_m\\|\\big(1 - \\mathbf{p}(t_m)\\cdot \\hat{\\mathbf{u}}_m\\big) < 0 \\iff \\|\\mathbf{p}(t_m)\\| > 1\\;\\Big(\\hat{\\mathbf{u}}_m = \\frac{\\mathbf{p}(t_m)}{\\|\\mathbf{p}(t_m)\\|}\\Big)",
+      "aliases_latex": [
+        "\\delta (\\Delta v_{\\text{tot}}) = c\\,(1 - \\|\\mathbf{p}(t_m)\\|) < 0"
+      ],
+      "keywords": [
+        "途中噴射",
+        "多インパルス最適化",
+        "燃料削減",
+        "プライマーベクトル",
+        "Lion-Handelsman"
+      ],
+      "intuition_oneliner": "自由飛行中に ||p(t)|| が1を突き抜けたら「そこで追加噴射すれば必ず燃料が減る」というサイン。最も突き抜けたピーク時刻に新インパルスを挿入します。",
+      "variables": [
+        {
+          "symbol": "\\delta J",
+          "meaning": "総消費速度増分 $\\Delta v_{\\text{tot}}$ の1次変分",
+          "unit_hint": "m/s"
+        },
+        {
+          "symbol": "\\delta \\mathbf{v}_m",
+          "meaning": "時刻 $t_m$ に追加する微小インパルス",
+          "unit_hint": "m/s"
+        },
+        {
+          "symbol": "\\hat{\\mathbf{u}}_m",
+          "meaning": "追加インパルスの単位方向ベクトル",
+          "unit_hint": "-"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "optimal_control",
+        "orbital_mechanics"
+      ]
+    },
+    {
+      "id": "aerosp.peg.n04_bilinear_tangent_law",
+      "short_code": "PEG04",
+      "kind": "theorem_formula",
+      "title": "一様重力場における双線形接線誘導則（Bilinear Tangent Law）",
+      "summary": "一定重力場で始点・終点の高度と速度を指定した最小時間・最小燃料上昇問題から、PMP によって導かれる最適推力ピッチ角の厳密な解析則。",
+      "canonical_latex": "\\tan\\theta(t) = \\frac{p_{v,r}(t)}{p_{v,\\theta}(t)} = \\frac{a - b t}{c - d t}",
+      "aliases_latex": [
+        "\\tan\\theta(t) = \\frac{\\lambda_{v_y}(0) - \\lambda_y t}{\\lambda_{v_x}(0) - \\lambda_x t}"
+      ],
+      "keywords": [
+        "双線形接線則",
+        "線形接線則",
+        "Bilinear Tangent",
+        "最適上昇",
+        "ピッチ角"
+      ],
+      "intuition_oneliner": "一定重力では水平・鉛直それぞれの随伴変数が時間の1次式になるため、最適推力角の tanθ は必ず「1次式÷1次式」（ダウンレンジ自由なら単純な1次式）になります。",
+      "variables": [
+        {
+          "symbol": "\\theta(t)",
+          "meaning": "局所水平面に対する最適推力ピッチ角",
+          "unit_hint": "rad"
+        },
+        {
+          "symbol": "a, b, c, d",
+          "meaning": "初期位置・速度随伴変数から定まる定数",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "t",
+          "meaning": "燃焼経過時間",
+          "unit_hint": "s"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "optimal_control",
+        "guidance"
+      ]
+    },
+    {
+      "id": "aerosp.peg.n05_peg_thrust_integrals",
+      "short_code": "PEG05",
+      "kind": "theorem_formula",
+      "title": "PEGの閉形式推力積分（L, J, S, Q 積分）",
+      "summary": "一定推力・一定質量流量のロケットに対して、推力加速度 $a_T(t)=v_e/(\\tau-t)$ の速度積分・1次モーメント・2重積分を対数関数で閉形式に表す PEG の基礎公式。",
+      "canonical_latex": "L = v_e \\ln\\frac{\\tau}{\\tau - T},\\quad J = L\\tau - v_e T,\\quad S = -L(\\tau - T) + v_e T,\\quad Q = S\\tau - \\frac{1}{2}v_e T^2",
+      "aliases_latex": [
+        "L = \\int_0^T a_T(t)\\,dt,\\; J = \\int_0^T t\\,a_T(t)\\,dt,\\; S = \\int_0^T \\int_0^t a_T(s)\\,ds\\,dt"
+      ],
+      "keywords": [
+        "PEG",
+        "推力積分",
+        "b0",
+        "b1",
+        "c0",
+        "c1",
+        "Powered Explicit Guidance"
+      ],
+      "intuition_oneliner": "燃料が減って加速がどんどん急になるロケットの速度増分（L）や移動距離（S）を、数値積分なしで一発計算できるようにまとめた4つの解析積分です。",
+      "diagram_svg": "<svg viewBox=\"0 0 360 155\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <marker id=\"arrB\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#2563eb\"/>\n    </marker>\n    <marker id=\"arrG\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#059669\"/>\n    </marker>\n  </defs>\n  <path d=\"M 20 132 Q 180 112 340 132\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" opacity=\"0.5\"/>\n  <path d=\"M 55 112 C 115 62, 210 42, 310 38\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.2\" marker-end=\"url(#arrB)\"/>\n  <line x1=\"75\" y1=\"95\" x2=\"105\" y2=\"55\" stroke=\"#059669\" stroke-width=\"2\" marker-end=\"url(#arrG)\"/>\n  <line x1=\"165\" y1=\"58\" x2=\"212\" y2=\"45\" stroke=\"#059669\" stroke-width=\"2\" marker-end=\"url(#arrG)\"/>\n  <line x1=\"255\" y1=\"41\" x2=\"305\" y2=\"41\" stroke=\"#059669\" stroke-width=\"2\" marker-end=\"url(#arrG)\"/>\n  <text x=\"58\" y=\"138\" font-size=\"9.5\" fill=\"currentColor\">現在状態 (r, v)</text>\n  <text x=\"242\" y=\"26\" font-size=\"9.5\" fill=\"#2563eb\">目標軌道 (r_T, ṙ_T=0, h_T)</text>\n  <text x=\"112\" y=\"88\" font-size=\"9.5\" fill=\"#059669\">u_r(t) = A + B t + 補正</text>\n  <text x=\"112\" y=\"102\" font-size=\"9\" fill=\"currentColor\" opacity=\"0.8\">毎周期 t_go と (A,B) を閉ループ更新</text>\n</svg>",
+      "variables": [
+        {
+          "symbol": "\\tau",
+          "meaning": "現在の質量を全消費する仮想時間 $m_0/\\dot{m} = v_e/a_0$",
+          "unit_hint": "s"
+        },
+        {
+          "symbol": "T",
+          "meaning": "残余燃焼時間 $t_{\\mathrm{go}}$",
+          "unit_hint": "s"
+        },
+        {
+          "symbol": "v_e",
+          "meaning": "有効排気速度 $I_{\\mathrm{sp}} g_0$",
+          "unit_hint": "m/s"
+        },
+        {
+          "symbol": "L, J, S, Q",
+          "meaning": "推力加速度の0次/1次速度積分および0次/1次位置積分",
+          "unit_hint": "m/s, m"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "guidance",
+        "peg"
+      ]
+    },
+    {
+      "id": "aerosp.peg.n06_peg_ab_linear_system",
+      "short_code": "PEG06",
+      "kind": "theorem_formula",
+      "title": "PEG誘導係数 (A, B) の2×2線形連立方程式",
+      "summary": "動径方向推力単位成分を $u_r(t) = A + B t$ と線形近似し、目標半径 $r_T$ と目標動径速度 $\\dot{r}_T$ を同時に満たす誘導係数 $(A, B)$ を解析的に解く方程式。",
+      "canonical_latex": "\\begin{bmatrix}L & J \\\\ S & Q\\end{bmatrix}\\begin{bmatrix}A \\\\ B\\end{bmatrix} = \\begin{bmatrix}\\dot{r}_T - \\dot{r}_0 - \\bar{g}_{\\mathrm{eff}} T \\\\ r_T - r_0 - \\dot{r}_0 T - \\frac{1}{2}\\bar{g}_{\\mathrm{eff}} T^2\\end{bmatrix}",
+      "aliases_latex": [
+        "A L + B J = \\Delta \\dot{r},\\quad A S + B Q = \\Delta r"
+      ],
+      "keywords": [
+        "PEG",
+        "誘導係数",
+        "AとB",
+        "線形連立方程式",
+        "Powered Explicit Guidance"
+      ],
+      "intuition_oneliner": "「目標高度」と「目標上昇速度」の2つの条件を、たった2×2の連立一次方程式で解くだけで、今のピッチ角 A と倒す速さ B が即座に決まります。",
+      "variables": [
+        {
+          "symbol": "A, B",
+          "meaning": "動径方向推力成分の切片係数と時間勾配係数",
+          "unit_hint": "-, s^-1"
+        },
+        {
+          "symbol": "r_T, \\dot{r}_T",
+          "meaning": "目標投入半径および目標動径速度（円軌道なら0）",
+          "unit_hint": "m, m/s"
+        },
+        {
+          "symbol": "\\bar{g}_{\\mathrm{eff}}",
+          "meaning": "燃焼区間平均の有効重力（重力＋遠心力項）",
+          "unit_hint": "m/s^2"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "guidance",
+        "peg"
+      ]
+    },
+    {
+      "id": "aerosp.peg.n07_peg_gravity_centrifugal_tgo_loop",
+      "short_code": "PEG07",
+      "kind": "theorem_formula",
+      "title": "PEGの有効重力補正と残余燃焼時間 t_go の閉ループ更新則",
+      "summary": "球対称重力と遠心力の差を誘導指令へ直接補償し、目標角運動量 $h_T$ 達成に必要な周方向速度増分から残余燃焼時間 $T = t_{\\mathrm{go}}$ を毎周期反復更新する閉ループ則。",
+      "canonical_latex": "u_r(t) = A + B t + \\frac{\\mu/r^2 - v_\\theta^2/r}{a_T(t)},\\qquad \\Delta v_\\theta = \\frac{h_T - h_0}{\\bar{r}},\\qquad T^{(k+1)} = \\tau\\left(1 - e^{-\\Delta v_{\\mathrm{req}}^{(k)} / v_e}\\right)",
+      "aliases_latex": [
+        "f_r = A + Bt + (\\mu/r^2 - v_\\theta^2/r)/a_T",
+        "t_{\\mathrm{go}} = \\tau(1 - \\exp(-\\Delta v / v_e))"
+      ],
+      "keywords": [
+        "PEG",
+        "有効重力",
+        "遠心力補正",
+        "残余燃焼時間",
+        "閉ループ誘導"
+      ],
+      "intuition_oneliner": "スピードが上がって遠心力が重力を打ち消す分を毎秒リアルタイムで差し引きながら、「あと何秒燃やせば目標軌道に乗るか（t_go）」を更新し続けます。",
+      "variables": [
+        {
+          "symbol": "u_r(t)",
+          "meaning": "指令推力単位ベクトルの動径方向成分",
+          "unit_hint": "-"
+        },
+        {
+          "symbol": "h_T, h_0",
+          "meaning": "目標および現在の比角運動量 $r v_\\theta$",
+          "unit_hint": "m^2/s"
+        },
+        {
+          "symbol": "\\bar{r}",
+          "meaning": "現在半径と目標半径の平均値 $(r_0 + r_T)/2$",
+          "unit_hint": "m"
+        },
+        {
+          "symbol": "T^{(k)}",
+          "meaning": "第 $k$ 反復での残余燃焼時間推定値",
+          "unit_hint": "s"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "guidance",
+        "peg"
+      ]
+    },
+    {
+      "id": "aerosp.peg.n08_finite_burn_steering_loss_multistage",
+      "short_code": "PEG08",
+      "kind": "theorem_formula",
+      "title": "有限燃焼における操舵損失の2次評価と多段切替PEG条件",
+      "summary": "推力方向が速度方向から傾くことで生じる操舵損失を誘導係数 $(A,B)$ の2次形式で評価し、多段ロケットの段分離をまたぐ際に総推力積分を区間和で接続する公式。",
+      "canonical_latex": "\\Delta v_{\\mathrm{steer}} \\approx \\frac{1}{2}\\int_0^T a_T(t)\\,u_r(t)^2\\,dt,\\qquad L_{\\mathrm{tot}} = \\sum_{s=1}^{N} L_s,\\quad S_{\\mathrm{tot}} = \\sum_{s=1}^{N}\\left(S_s + L_s\\sum_{j>s} T_j\\right)",
+      "aliases_latex": [
+        "\\Delta v_{\\mathrm{steer}} = \\int_0^T a_T(1 - \\cos\\alpha)\\,dt \\approx \\frac{1}{2}\\int_0^T a_T u_r^2\\,dt"
+      ],
+      "keywords": [
+        "操舵損失",
+        "有限燃焼",
+        "多段PEG",
+        "Gravity Loss",
+        "Steering Loss"
+      ],
+      "intuition_oneliner": "ロケットが進行方向から傾く角度の2乗に比例して燃料がロスします。多段切替時は各段の速度積分・位置積分を足し合わせて1つのPEGとして滑らかに繋ぎます。",
+      "variables": [
+        {
+          "symbol": "\\Delta v_{\\mathrm{steer}}",
+          "meaning": "推力方向傾きによる操舵損失",
+          "unit_hint": "m/s"
+        },
+        {
+          "symbol": "L_s, S_s",
+          "meaning": "第 $s$ 段の速度積分および位置積分",
+          "unit_hint": "m/s, m"
+        },
+        {
+          "symbol": "T_j",
+          "meaning": "第 $j$ 段の燃焼時間",
+          "unit_hint": "s"
+        }
+      ],
+      "domain_tags": [
+        "aerospace_engineering",
+        "guidance",
+        "peg"
+      ]
+    }
+  ],
+  "derivations": [
+    {
+      "id": "aerosp.peg.d01_lawden_four_necessary_conditions",
+      "target_node_id": "aerosp.peg.n01_lawden_four_necessary_conditions",
+      "route_kind": "deductive",
+      "title": "PMPとスイッチング関数からのローデン4必要条件の導出",
+      "premise_node_ids": [
+        "aerosp.gfold.n02_pontryagin_maximum_principle",
+        "aerosp.gfold.n03_lawden_primer_vector"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "推進薬消費最小化（総Δv最小化）かつ推力上限を無限大とするインパルス極限",
+        "重力場 g(r) は位置に関して連続微分可能"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "H = \\boldsymbol{\\lambda}_r\\cdot \\mathbf{v} + \\boldsymbol{\\lambda}_v\\cdot\\left(\\mathbf{g}(\\mathbf{r}) + \\frac{T}{m}\\hat{\\mathbf{u}}\\right) - \\lambda_m \\frac{T}{v_e}",
+          "to_latex": "\\|\\mathbf{p}(t)\\| \\le 1,\\quad \\mathbf{p}(t_k)=\\hat{\\mathbf{u}}_k,\\quad \\dot{\\mathbf{p}}(t_k)\\cdot\\mathbf{p}(t_k)=0,\\quad \\ddot{\\mathbf{p}}=\\mathbf{G}(\\mathbf{r})\\mathbf{p}",
+          "operation_label": "ハミルトニアン最大化と随伴方程式から4必要条件を導く",
+          "explanation": "速度随伴ベクトルからプライマーベクトル p = -λ_v を定義し、スイッチング関数の非正条件と正準方程式を組み合わせます。",
+          "used_node_ids": [
+            "aerosp.gfold.n02_pontryagin_maximum_principle",
+            "aerosp.gfold.n03_lawden_primer_vector"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "\\mathbf{p} := -\\boldsymbol{\\lambda}_v,\\quad \\dot{\\boldsymbol{\\lambda}}_r = -\\frac{\\partial H}{\\partial \\mathbf{r}} = -\\mathbf{G}(\\mathbf{r})^\\top \\boldsymbol{\\lambda}_v,\\quad \\dot{\\boldsymbol{\\lambda}}_v = -\\frac{\\partial H}{\\partial \\mathbf{v}} = -\\boldsymbol{\\lambda}_r",
+          "to_latex": "\\ddot{\\mathbf{p}} = -\\ddot{\\boldsymbol{\\lambda}}_v = \\dot{\\boldsymbol{\\lambda}}_r = \\mathbf{G}(\\mathbf{r})\\mathbf{p}",
+          "operation_label": "随伴方程式の連立消去",
+          "explanation": "重力勾配テンソル G(r) の対称性を用いて位置随伴ベクトル λ_r を消去すると、p(t) は変分方程式と同じ2階線形微分方程式を満たします。",
+          "used_node_ids": [
+            "aerosp.gfold.n02_pontryagin_maximum_principle"
+          ]
+        },
+        {
+          "step_id": "s2_2",
+          "order": 3,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "S(t) = \\|\\mathbf{p}(t)\\| - 1 \\le 0\\;(\\forall t),\\quad S(t_k)=0",
+          "to_latex": "\\frac{d}{dt}\\|\\mathbf{p}(t)\\|\\Big|_{t_k} = \\frac{\\dot{\\mathbf{p}}(t_k)\\cdot \\mathbf{p}(t_k)}{\\|\\mathbf{p}(t_k)\\|} = 0 \\implies \\dot{\\mathbf{p}}(t_k)\\cdot \\mathbf{p}(t_k) = 0",
+          "operation_label": "極大条件による直交性導出",
+          "explanation": "||p(t)|| は全区間で1以下かつ噴射時刻 t_k でちょうど1に達するため、滑らかな極大点条件より時間微分が0（p と ṗ が直交）となります。",
+          "used_node_ids": [
+            "aerosp.gfold.n03_lawden_primer_vector"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.peg.d02_primer_stm_boundary_solution",
+      "target_node_id": "aerosp.peg.n02_primer_stm_boundary_solution",
+      "route_kind": "deductive",
+      "title": "状態遷移行列のブロック分解によるプライマーベクトル境界値解",
+      "premise_node_ids": [
+        "aerosp.peg.n01_lawden_four_necessary_conditions",
+        "eng.ctrl3.n02_state_transition_matrix"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "遷移区間の状態遷移行列ブロック Φ12(t_f, t_0) が正則（180度遷移などの特異点を除く）"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\frac{d}{dt}\\begin{bmatrix}\\mathbf{p}\\\\\\dot{\\mathbf{p}}\\end{bmatrix} = \\begin{bmatrix}O & I \\\\ \\mathbf{G}(\\mathbf{r}) & O\\end{bmatrix}\\begin{bmatrix}\\mathbf{p}\\\\\\dot{\\mathbf{p}}\\end{bmatrix}",
+          "to_latex": "\\dot{\\mathbf{p}}_0 = \\Phi_{12}^{-1}(t_f, t_0)\\big(\\mathbf{p}_f - \\Phi_{11}(t_f, t_0)\\mathbf{p}_0\\big)",
+          "operation_label": "STMブロック分解による初期勾配 ṗ0 の逆算",
+          "explanation": "プライマーベクトルの1階連立系を状態遷移行列 Φ で時刻 t_f まで伝播させ、上段ブロックを ṗ0 について解きます。",
+          "used_node_ids": [
+            "aerosp.peg.n01_lawden_four_necessary_conditions",
+            "eng.ctrl3.n02_state_transition_matrix"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "\\begin{bmatrix}\\mathbf{p}_f \\\\ \\dot{\\mathbf{p}}_f\\end{bmatrix} = \\begin{bmatrix}\\Phi_{11} & \\Phi_{12} \\\\ \\Phi_{21} & \\Phi_{22}\\end{bmatrix}\\begin{bmatrix}\\mathbf{p}_0 \\\\ \\dot{\\mathbf{p}}_0\\end{bmatrix}",
+          "to_latex": "\\mathbf{p}_f = \\Phi_{11}\\mathbf{p}_0 + \\Phi_{12}\\dot{\\mathbf{p}}_0 \\implies \\dot{\\mathbf{p}}_0 = \\Phi_{12}^{-1}(\\mathbf{p}_f - \\Phi_{11}\\mathbf{p}_0)",
+          "operation_label": "上段ブロックの移項と逆行列乗算",
+          "explanation": "始点・終点の噴射方向から決まる単位ベクトル p0, pf を代入して ṗ0 を一意に決定し、任意時刻の p(t) を解析評価します。",
+          "used_node_ids": [
+            "eng.ctrl3.n02_state_transition_matrix"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.peg.d03_midcourse_impulse_criterion",
+      "target_node_id": "aerosp.peg.n03_midcourse_impulse_criterion",
+      "route_kind": "deductive",
+      "title": "随伴不変量を用いた途中インパルス追加の1次変分導出",
+      "premise_node_ids": [
+        "aerosp.peg.n01_lawden_four_necessary_conditions",
+        "aerosp.peg.n02_primer_stm_boundary_solution"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "追加インパルス ||δv_m|| は1次摂動として微小",
+        "終端位置・速度の制約を保つため両端インパルスを微小調整する"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\frac{d}{dt}\\big(\\mathbf{p}\\cdot \\delta\\mathbf{v} - \\dot{\\mathbf{p}}\\cdot \\delta\\mathbf{r}\\big) = 0",
+          "to_latex": "\\delta J = \\|\\delta \\mathbf{v}_m\\|\\big(1 - \\mathbf{p}(t_m)\\cdot \\hat{\\mathbf{u}}_m\\big) < 0 \\iff \\|\\mathbf{p}(t_m)\\| > 1",
+          "operation_label": "随伴不変量の保存から総Δvの1次変化を評価",
+          "explanation": "自由飛行区間で保存される随伴不変量を始点・途中点・終点で繋ぎ、総消費Δvの増減を p(t_m) だけで表します。",
+          "used_node_ids": [
+            "aerosp.peg.n01_lawden_four_necessary_conditions",
+            "aerosp.peg.n02_primer_stm_boundary_solution"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "\\mathbf{p}_0\\cdot\\delta\\mathbf{v}_0 + \\mathbf{p}_f\\cdot\\delta\\mathbf{v}_f = -\\mathbf{p}(t_m)\\cdot\\delta\\mathbf{v}_m",
+          "to_latex": "\\delta J = \\|\\delta\\mathbf{v}_m\\| + \\mathbf{p}_0\\cdot\\delta\\mathbf{v}_0 + \\mathbf{p}_f\\cdot\\delta\\mathbf{v}_f = \\|\\delta\\mathbf{v}_m\\|(1 - \\mathbf{p}(t_m)\\cdot\\hat{\\mathbf{u}}_m)",
+          "operation_label": "両端Δv変化の代入と内積最大化",
+          "explanation": "追加方向 û_m を p(t_m) に揃えると内積が ||p(t_m)|| となり、||p(t_m)|| > 1 のとき確実に δJ < 0（燃料減少）となります。",
+          "used_node_ids": [
+            "aerosp.peg.n01_lawden_four_necessary_conditions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.peg.d04_bilinear_tangent_law",
+      "target_node_id": "aerosp.peg.n04_bilinear_tangent_law",
+      "route_kind": "deductive",
+      "title": "一様重力場の随伴方程式積分による双線形接線則の導出",
+      "premise_node_ids": [
+        "aerosp.peg.n01_lawden_four_necessary_conditions",
+        "aerosp.gnc_tvc.n08_linear_tangent_guidance_law"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "真空中（空気抵抗無視）かつ重力加速度 g が定数ベクトル（G(r) = O）"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\ddot{\\mathbf{p}}(t) = \\mathbf{G}(\\mathbf{r})\\mathbf{p}(t) = \\mathbf{0}",
+          "to_latex": "\\tan\\theta(t) = \\frac{p_{v,r}(t)}{p_{v,\\theta}(t)} = \\frac{a - b t}{c - d t}",
+          "operation_label": "一定重力でのプライマー方程式の直接積分",
+          "explanation": "G=0 のためプライマーベクトルは時間の1次式となり、最適推力方向 p の鉛直/水平成分比から双線形接線則が得られます。",
+          "used_node_ids": [
+            "aerosp.peg.n01_lawden_four_necessary_conditions",
+            "aerosp.gnc_tvc.n08_linear_tangent_guidance_law"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "\\ddot{\\mathbf{p}}(t) = \\mathbf{0} \\implies \\mathbf{p}(t) = \\mathbf{p}_0 + \\dot{\\mathbf{p}}_0 t",
+          "to_latex": "p_{v,r}(t) = a - b t,\\quad p_{v,\\theta}(t) = c - d t \\implies \\tan\\theta(t) = \\frac{a - b t}{c - d t}",
+          "operation_label": "2回積分と成分比の取得",
+          "explanation": "ダウンレンジ位置が自由（横断性条件より d = 0）の特殊ケースでは分母が定数となり、標準の線形接線則 tanθ = tanθ0 - k t に帰着します。",
+          "used_node_ids": [
+            "aerosp.gnc_tvc.n08_linear_tangent_guidance_law"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.peg.d05_peg_thrust_integrals",
+      "target_node_id": "aerosp.peg.n05_peg_thrust_integrals",
+      "route_kind": "deductive",
+      "title": "可変質量推力加速度 a_T(t)=v_e/(τ-t) の解析積分による L, J, S, Q の導出",
+      "premise_node_ids": [
+        "aerosp.launch.n01_variable_mass_rocket_eom",
+        "aerosp.launch.n03_ideal_tsiolkovsky_delta_v"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "段内で推力および質量流量 ṁ が一定（a_T(t) = v_e / (τ - t), 0 ≤ t < τ）"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "a_T(t) = \\frac{F_T}{m_0 - \\dot{m} t} = \\frac{v_e}{\\tau - t}\\quad (\\tau := m_0/\\dot{m})",
+          "to_latex": "L = v_e\\ln\\frac{\\tau}{\\tau - T},\\quad J = L\\tau - v_e T,\\quad S = -L(\\tau - T) + v_e T,\\quad Q = S\\tau - \\frac{1}{2}v_e T^2",
+          "operation_label": "推力加速度の0次・1次速度積分と2重位置積分の閉形式計算",
+          "explanation": "分数関数 v_e/(τ-t) の基本積分と多項式割り算を繰り返し適用して、PEG に必要な4つの解析積分を導きます。",
+          "used_node_ids": [
+            "aerosp.launch.n01_variable_mass_rocket_eom",
+            "aerosp.launch.n03_ideal_tsiolkovsky_delta_v"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "L = \\int_0^T \\frac{v_e}{\\tau - t}\\,dt,\\quad J = \\int_0^T \\frac{v_e t}{\\tau - t}\\,dt = \\int_0^T v_e\\left(\\frac{\\tau}{\\tau - t} - 1\\right)dt",
+          "to_latex": "L = v_e\\ln\\frac{\\tau}{\\tau - T},\\quad J = L\\tau - v_e T",
+          "operation_label": "速度積分 L と1次モーメント J の算出",
+          "explanation": "t/(τ-t) = τ/(τ-t) - 1 の恒等変形により J が L を用いて即座に表せます。",
+          "used_node_ids": [
+            "aerosp.launch.n03_ideal_tsiolkovsky_delta_v"
+          ]
+        },
+        {
+          "step_id": "s2_2",
+          "order": 3,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "S = \\int_0^T (T - t)\\,a_T(t)\\,dt = T L - J,\\quad Q = \\int_0^T \\int_0^t s\\,a_T(s)\\,ds\\,dt",
+          "to_latex": "S = -L(\\tau - T) + v_e T,\\quad Q = S\\tau - \\frac{1}{2}v_e T^2",
+          "operation_label": "コーシー反復積分公式による位置積分 S, Q の算出",
+          "explanation": "2重積分を1重積分に帰着して L, J を代入することで、位置変位への寄与 S, Q も対数と多項式だけで閉形式化されます。",
+          "used_node_ids": [
+            "aerosp.launch.n01_variable_mass_rocket_eom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.peg.d06_peg_ab_linear_system",
+      "target_node_id": "aerosp.peg.n06_peg_ab_linear_system",
+      "route_kind": "deductive",
+      "title": "動径運動方程式の2回積分による PEG 係数 (A, B) 連立方程式の導出",
+      "premise_node_ids": [
+        "aerosp.peg.n04_bilinear_tangent_law",
+        "aerosp.peg.n05_peg_thrust_integrals"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "動径方向推力成分を線形接線近似 u_r(t) = A + B t とみなせる",
+        "燃焼区間内の有効重力 g_eff = -μ/r^2 + v_θ^2/r を区間平均値で近似する"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\ddot{r}(t) = a_T(t)(A + B t) + \\bar{g}_{\\mathrm{eff}}",
+          "to_latex": "\\begin{bmatrix}L & J \\\\ S & Q\\end{bmatrix}\\begin{bmatrix}A \\\\ B\\end{bmatrix} = \\begin{bmatrix}\\dot{r}_T - \\dot{r}_0 - \\bar{g}_{\\mathrm{eff}} T \\\\ r_T - r_0 - \\dot{r}_0 T - \\frac{1}{2}\\bar{g}_{\\mathrm{eff}} T^2\\end{bmatrix}",
+          "operation_label": "動径加速度の1回・2回積分と終端条件代入",
+          "explanation": "動径運動方程式を時刻 0 から T まで1回・2回積分し、定義した推力積分 L, J, S, Q で整理すると (A, B) の2×2線形系になります。",
+          "used_node_ids": [
+            "aerosp.peg.n04_bilinear_tangent_law",
+            "aerosp.peg.n05_peg_thrust_integrals"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "\\dot{r}_T - \\dot{r}_0 = A\\int_0^T a_T\\,dt + B\\int_0^T t a_T\\,dt + \\bar{g}_{\\mathrm{eff}} T",
+          "to_latex": "A L + B J = \\dot{r}_T - \\dot{r}_0 - \\bar{g}_{\\mathrm{eff}} T",
+          "operation_label": "速度終端条件への L, J 代入",
+          "explanation": "1回積分した動径速度変化に推力積分 L, J を代入して第1式を得ます。",
+          "used_node_ids": [
+            "aerosp.peg.n05_peg_thrust_integrals"
+          ]
+        },
+        {
+          "step_id": "s2_2",
+          "order": 3,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "r_T - r_0 - \\dot{r}_0 T = A\\int_0^T\\!\\int_0^t a_T\\,ds\\,dt + B\\int_0^T\\!\\int_0^t s a_T\\,ds\\,dt + \\frac{1}{2}\\bar{g}_{\\mathrm{eff}} T^2",
+          "to_latex": "A S + B Q = r_T - r_0 - \\dot{r}_0 T - \\frac{1}{2}\\bar{g}_{\\mathrm{eff}} T^2",
+          "operation_label": "高度終端条件への S, Q 代入",
+          "explanation": "2回積分した半径変化に S, Q を代入して第2式を得、行列形式にまとめます。",
+          "used_node_ids": [
+            "aerosp.peg.n05_peg_thrust_integrals"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.peg.d07_peg_gravity_centrifugal_tgo_loop",
+      "target_node_id": "aerosp.peg.n07_peg_gravity_centrifugal_tgo_loop",
+      "route_kind": "deductive",
+      "title": "重力・遠心力補償と角運動量保存からの残余燃焼時間 t_go 更新則の導出",
+      "premise_node_ids": [
+        "aerosp.peg.n06_peg_ab_linear_system",
+        "aerosp.gnc_tvc.n09_explicit_peg_velocity_to_go"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "球対称重力場での面内軌道投入",
+        "誘導計算周期 Δt ごとに現在状態 (r, ṙ, v_θ) を航法系から取得して再計算する"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\ddot{r} = a_T u_r - \\frac{\\mu}{r^2} + \\frac{v_\\theta^2}{r},\\quad \\dot{h} = r a_T u_\\theta,\\quad \\Delta v = v_e\\ln\\frac{\\tau}{\\tau - T}",
+          "to_latex": "u_r(t) = A + B t + \\frac{\\mu/r^2 - v_\\theta^2/r}{a_T(t)},\\qquad \\Delta v_\\theta = \\frac{h_T - h_0}{\\bar{r}},\\qquad T^{(k+1)} = \\tau\\left(1 - e^{-\\Delta v_{\\mathrm{req}}^{(k)} / v_e}\\right)",
+          "operation_label": "有効重力補償の導入とツィオルコフスキー逆算による t_go 更新",
+          "explanation": "重力と遠心力の差を推力指令で打ち消しつつ、目標角運動量 h_T に必要な Δv から残余燃焼時間 T を反復収束させます。",
+          "used_node_ids": [
+            "aerosp.peg.n06_peg_ab_linear_system",
+            "aerosp.gnc_tvc.n09_explicit_peg_velocity_to_go"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "a_T(t) u_r(t) - \\frac{\\mu}{r^2} + \\frac{v_\\theta^2}{r} = a_T(t)(A + Bt)",
+          "to_latex": "u_r(t) = A + B t + \\frac{\\mu/r^2 - v_\\theta^2/r}{a_T(t)}",
+          "operation_label": "動径方向重力・遠心力補償項の分離",
+          "explanation": "非線形な重力・遠心力項を指令側で陽に補償することで、残りの動径ダイナミクスが厳密に線形接線構造を保ちます。",
+          "used_node_ids": [
+            "aerosp.peg.n06_peg_ab_linear_system"
+          ]
+        },
+        {
+          "step_id": "s2_2",
+          "order": 3,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "h_T - h_0 = \\int_0^T r(t) a_T(t) u_\\theta(t)\\,dt \\approx \\bar{r}\\,\\Delta v_\\theta,\\quad \\Delta v_{\\mathrm{req}} = v_e\\ln\\frac{\\tau}{\\tau - T}",
+          "to_latex": "\\Delta v_\\theta = \\frac{h_T - h_0}{\\bar{r}},\\qquad T^{(k+1)} = \\tau\\left(1 - e^{-\\Delta v_{\\mathrm{req}}^{(k)} / v_e}\\right)",
+          "operation_label": "角運動量変化からの必要 Δv と残余燃焼時間逆算",
+          "explanation": "周方向必要速度増分と操舵成分から総必要 Δv を求め、ツィオルコフスキーの式を T について解いて次反復の t_go を得ます。",
+          "used_node_ids": [
+            "aerosp.gnc_tvc.n09_explicit_peg_velocity_to_go"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aerosp.peg.d08_finite_burn_steering_loss_multistage",
+      "target_node_id": "aerosp.peg.n08_finite_burn_steering_loss_multistage",
+      "route_kind": "deductive",
+      "title": "小角展開による操舵損失評価と多段PEG積分の接続公式",
+      "premise_node_ids": [
+        "aerosp.peg.n05_peg_thrust_integrals",
+        "aerosp.peg.n07_peg_gravity_centrifugal_tgo_loop",
+        "aerosp.launch.n04_delta_v_loss_budget"
+      ],
+      "required_math_node_ids": [],
+      "assumptions": [
+        "真空上昇後半で動径推力成分 |u_r| が小さく cos(α) ≈ 1 - u_r^2 / 2 が成立",
+        "多段切替時の慣性飛行（コースト）時間を無視または独立区間として扱う"
+      ],
+      "rigor_version": 2,
+      "steps": [
+        {
+          "step_id": "s1_1",
+          "order": 1,
+          "granularity_level": 1,
+          "parent_step_id": null,
+          "from_latex": "\\Delta v_{\\mathrm{steer}} = \\int_0^T a_T(t)\\big(1 - \\sqrt{1 - u_r(t)^2}\\big)\\,dt",
+          "to_latex": "\\Delta v_{\\mathrm{steer}} \\approx \\frac{1}{2}\\int_0^T a_T(t)\\,u_r(t)^2\\,dt,\\qquad L_{\\mathrm{tot}} = \\sum_{s=1}^{N} L_s,\\quad S_{\\mathrm{tot}} = \\sum_{s=1}^{N}\\left(S_s + L_s\\sum_{j>s} T_j\\right)",
+          "operation_label": "操舵損失の2次展開と多段積分の区間連結",
+          "explanation": "周方向成分 u_θ = sqrt(1 - u_r^2) を2次展開して操舵損失を評価し、多段切替時には前段で得た速度 L_s が後段時間 T_j にわたり位置へ寄与する項を加算します。",
+          "used_node_ids": [
+            "aerosp.peg.n05_peg_thrust_integrals",
+            "aerosp.peg.n07_peg_gravity_centrifugal_tgo_loop",
+            "aerosp.launch.n04_delta_v_loss_budget"
+          ]
+        },
+        {
+          "step_id": "s2_1",
+          "order": 2,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "1 - \\sqrt{1 - u_r^2} = \\frac{1}{2}u_r^2 + O(u_r^4)",
+          "to_latex": "\\Delta v_{\\mathrm{steer}} \\approx \\frac{1}{2}\\int_0^T a_T(t)\\,u_r(t)^2\\,dt",
+          "operation_label": "二項展開による2次操舵損失",
+          "explanation": "推力傾き角による周方向加速の目減りを2次項で近似します。A, B を小さく保つことが燃料節約に直結します。",
+          "used_node_ids": [
+            "aerosp.launch.n04_delta_v_loss_budget"
+          ]
+        },
+        {
+          "step_id": "s2_2",
+          "order": 3,
+          "granularity_level": 2,
+          "parent_step_id": "s1_1",
+          "from_latex": "\\Delta r_{\\mathrm{thrust}} = \\sum_{s=1}^{N} \\left(S_s + L_s \\sum_{j=s+1}^{N} T_j\\right)",
+          "to_latex": "L_{\\mathrm{tot}} = \\sum_{s=1}^{N} L_s,\\quad S_{\\mathrm{tot}} = \\sum_{s=1}^{N}\\left(S_s + L_s\\sum_{j>s} T_j\\right)",
+          "operation_label": "多段燃焼での速度・位置積分の重ね合わせ",
+          "explanation": "第 s 段で獲得した速度増分 L_s は、後続の段（j > s）の燃焼時間 T_j のあいだずっと距離を稼ぎ続けるため、L_s Σ T_j を加算して全体の S_tot を構成します。",
+          "used_node_ids": [
+            "aerosp.peg.n05_peg_thrust_integrals"
+          ]
+        }
+      ]
+    }
+  ]
+}
