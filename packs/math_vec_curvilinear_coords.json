@@ -216,7 +216,10 @@
         "math.vec.m33_gradient_definition",
         "math.vec.m28_dot_product_component_def"
       ],
-      "required_math_node_ids": [],
+      "required_math_node_ids": [
+        "math.alg.finite_sum_linearity",
+        "math.alg.nonzero_scalar_division"
+      ],
       "assumptions": [
         "座標変換 r(q1, q2, q3) は正則な直交曲線座標であり、f は C1 級スカラー場である。"
       ],
@@ -228,8 +231,8 @@
           "parent_step_id": null,
           "from_latex": "df = \\nabla f \\cdot d\\mathbf{r} = \\sum_{i=1}^{3} \\frac{\\partial f}{\\partial q_i}\\,dq_i",
           "to_latex": "\\nabla f = \\sum_{i=1}^{3} \\frac{1}{h_i}\\frac{\\partial f}{\\partial q_i}\\mathbf{e}_i",
-          "operation_label": "全微分の座標不変性から勾配成分を同定",
-          "explanation": "スカラー場 f の全微分 df = grad(f)・dr を直交曲線座標の微小変位 dr = sum h_i dq_i e_i で表し、座標 q_i に関する全微分と係数を比較して勾配を得る。",
+          "operation_label": "全微分の座標不変性に基づく勾配ベクトルの直交曲線座標表示の導出",
+          "explanation": "スカラー場 f の全微分が座標系によらず df = ∇f・dr で与えられる座標不変性を基礎とし、直交曲線座標 (q_1, q_2, q_3) における微小変位ベクトル dr = Σ h_i dq_i e_i と座標による全微分表示 Σ (∂f/∂q_i) dq_i を等置することにより、正規直交基底 {e_i} に関する勾配の各成分を同定して直交曲線座標における勾配公式を導出する。",
           "used_node_ids": [
             "math.calc.m08_partial_total_diff",
             "math.vec.cc01_orthogonal_curvilinear_def",
@@ -246,8 +249,8 @@
           "parent_step_id": "s1_overview",
           "from_latex": "d\\mathbf{r} = \\sum_{i=1}^{3} \\frac{\\partial \\mathbf{r}}{\\partial q_i}\\,dq_i",
           "to_latex": "d\\mathbf{r} = \\sum_{i=1}^{3} h_i\\,dq_i\\,\\mathbf{e}_i",
-          "operation_label": "位置ベクトルの全微分を計量因子と基底で表す",
-          "explanation": "ベクトル値関数の全微分公式と直交曲線座標の局所基底の定義 (dr/dq_i = h_i e_i) を用いて微小変位ベクトル dr を展開する。",
+          "operation_label": "位置ベクトルの全微分の計量因子および正規直交基底による表現",
+          "explanation": "位置ベクトル r(q_1, q_2, q_3) の全微分に対して、直交曲線座標の局所正規直交基底の定義 ∂r/∂q_i = h_i e_i を適用し、微小変位ベクトル dr を計量因子 h_i と微小座標増分 dq_i の積で表す。",
           "used_node_ids": [
             "math.vec.cc01_orthogonal_curvilinear_def",
             "math.vec.m62_vector_valued_total_diff"
@@ -255,14 +258,42 @@
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_2_df_comparison",
+          "step_id": "s3_1_1",
           "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_dr_expansion",
+          "from_latex": "d\\mathbf{r} = \\sum_{i=1}^{3} \\frac{\\partial \\mathbf{r}}{\\partial q_i}\\,dq_i",
+          "to_latex": "d\\mathbf{r} = \\sum_{i=1}^{3} (h_i\\mathbf{e}_i)\\,dq_i",
+          "operation_label": "正規直交基底と計量因子の定義による偏導関数ベクトルの置換",
+          "explanation": "直交曲線座標の正規直交基底の定義 e_i := (1/h_i)(∂r/∂q_i) より得られる関係式 ∂r/∂q_i = h_i e_i を、位置ベクトルの全微分の各項に代入する。",
+          "used_node_ids": [
+            "math.vec.cc01_orthogonal_curvilinear_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_dr_expansion",
+          "from_latex": "d\\mathbf{r} = \\sum_{i=1}^{3} (h_i\\mathbf{e}_i)\\,dq_i",
+          "to_latex": "d\\mathbf{r} = \\sum_{i=1}^{3} h_i\\,dq_i\\,\\mathbf{e}_i",
+          "operation_label": "スカラー因子と基底ベクトルの乗算順序の整理",
+          "explanation": "実数スカラー h_i と dq_i の積を基底ベクトル e_i の前にまとめ、各基底方向の微小線元 h_i dq_i を持つベクトルの和として表現する。",
+          "used_node_ids": [
+            "math.vec.cc01_orthogonal_curvilinear_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_2_df_comparison",
+          "order": 5,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "df = \\nabla f \\cdot d\\mathbf{r} = \\sum_{i=1}^{3} \\frac{\\partial f}{\\partial q_i}\\,dq_i",
+          "from_latex": "df = \\nabla f \\cdot d\\mathbf{r}",
           "to_latex": "\\sum_{i=1}^{3} (\\nabla f \\cdot \\mathbf{e}_i)\\,h_i\\,dq_i = \\sum_{i=1}^{3} \\frac{\\partial f}{\\partial q_i}\\,dq_i",
-          "operation_label": "内積の双線形性と全微分の比較",
-          "explanation": "勾配の定義より df = grad(f)・dr が成り立つため、前ステップの dr を代入し、q_i による全微分 df = sum (df/dq_i) dq_i と等置する。",
+          "operation_label": "内積の双線形性展開と座標微分による全微分の等置",
+          "explanation": "勾配の定義式 df = ∇f・dr に微小変位 dr の展開式を代入し、内積の線形性を用いて各基底成分との積の和に直した上で、スカラー場 f の座標 q_i に関する全微分と等置する。",
           "used_node_ids": [
             "math.calc.m08_partial_total_diff",
             "math.vec.m28_dot_product_component_def",
@@ -271,21 +302,126 @@
           "sympy_check_hint": null
         },
         {
+          "step_id": "s3_2_1",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_df_comparison",
+          "from_latex": "df = \\nabla f \\cdot d\\mathbf{r}",
+          "to_latex": "df = \\nabla f \\cdot \\left(\\sum_{i=1}^{3} h_i\\,dq_i\\,\\mathbf{e}_i\\right)",
+          "operation_label": "微小変位ベクトルの代入",
+          "explanation": "勾配の幾何学的定義に基づく全微分式 df = ∇f・dr に対し、前ステップで求めた直交曲線座標系での微小変位 dr = Σ h_i dq_i e_i を代入する。",
+          "used_node_ids": [
+            "math.vec.cc01_orthogonal_curvilinear_def",
+            "math.vec.m33_gradient_definition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 7,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_df_comparison",
+          "from_latex": "df = \\nabla f \\cdot \\left(\\sum_{i=1}^{3} h_i\\,dq_i\\,\\mathbf{e}_i\\right)",
+          "to_latex": "df = \\sum_{i=1}^{3} (\\nabla f \\cdot \\mathbf{e}_i)\\,h_i\\,dq_i",
+          "operation_label": "内積の線形性による和とスカラー因子の外出し",
+          "explanation": "ベクトルの内積の加法性およびスカラー倍に関する線形性を用いて、有限和の記号およびスカラー量 h_i dq_i を内積の外側にくくり出す。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.vec.m28_dot_product_component_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_df_comparison",
+          "from_latex": "df = \\sum_{i=1}^{3} (\\nabla f \\cdot \\mathbf{e}_i)\\,h_i\\,dq_i",
+          "to_latex": "\\sum_{i=1}^{3} (\\nabla f \\cdot \\mathbf{e}_i)\\,h_i\\,dq_i = \\sum_{i=1}^{3} \\frac{\\partial f}{\\partial q_i}\\,dq_i",
+          "operation_label": "多変数関数の全微分公式の導入と等置",
+          "explanation": "スカラー場 f(q_1, q_2, q_3) の微分積分学における全微分公式 df = Σ (∂f/∂q_i) dq_i を左辺の df に代入し、内積展開式と直接等置する。",
+          "used_node_ids": [
+            "math.calc.m08_partial_total_diff"
+          ],
+          "sympy_check_hint": null
+        },
+        {
           "step_id": "s2_3_grad_components",
-          "order": 4,
+          "order": 9,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "(\\nabla f \\cdot \\mathbf{e}_i)\\,h_i = \\frac{\\partial f}{\\partial q_i}\\quad (i=1,2,3)",
+          "from_latex": "\\sum_{i=1}^{3} (\\nabla f \\cdot \\mathbf{e}_i)\\,h_i\\,dq_i = \\sum_{i=1}^{3} \\frac{\\partial f}{\\partial q_i}\\,dq_i",
           "to_latex": "\\nabla f = \\sum_{i=1}^{3} \\frac{1}{h_i}\\frac{\\partial f}{\\partial q_i}\\mathbf{e}_i",
-          "operation_label": "正規直交基底への展開",
-          "explanation": "微小増分 dq_i は互いに独立であるから両辺の係数が一致し、正規直交基底 {e_1, e_2, e_3} に関する成分 (grad f)・e_i = (1/h_i)(df/dq_i) から公式を得る。",
+          "operation_label": "微小変位の任意性による各成分の決定と勾配ベクトルの合成",
+          "explanation": "独立な微小変位 dq_i の任意性から各成分に対する関係式を導き、計量因子で除算して得られた各基底成分を正規直交基底に合成して勾配の直交曲線座標表示を完成させる。",
+          "used_node_ids": [
+            "math.alg.nonzero_scalar_division",
+            "math.vec.cc01_orthogonal_curvilinear_def",
+            "math.vec.m28_dot_product_component_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_grad_components",
+          "from_latex": "\\sum_{i=1}^{3} (\\nabla f \\cdot \\mathbf{e}_i)\\,h_i\\,dq_i = \\sum_{i=1}^{3} \\frac{\\partial f}{\\partial q_i}\\,dq_i",
+          "to_latex": "\\sum_{i=1}^{3} \\left( (\\nabla f \\cdot \\mathbf{e}_i)\\,h_i - \\frac{\\partial f}{\\partial q_i} \\right) dq_i = 0",
+          "operation_label": "右辺の移項と線形和の結合",
+          "explanation": "右辺の総和を左辺に移項し、有限和の線形性を用いて各 dq_i の共通因子でくくり、差の総和が 0 に等しい同値な方程式に変形する。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_grad_components",
+          "from_latex": "\\sum_{i=1}^{3} \\left( (\\nabla f \\cdot \\mathbf{e}_i)\\,h_i - \\frac{\\partial f}{\\partial q_i} \\right) dq_i = 0",
+          "to_latex": "(\\nabla f \\cdot \\mathbf{e}_i)\\,h_i = \\frac{\\partial f}{\\partial q_i}\\quad (i=1,2,3)",
+          "operation_label": "座標微分の一次独立性による各成分の係数比較",
+          "explanation": "微小座標変位 dq_1, dq_2, dq_3 は互いに独立かつ任意に選べるため、任意の微小変位に対して等式が成立するためには各括弧内の係数がすべて 0 でなければならず、移項により各 i について等式が得られる。",
+          "used_node_ids": [
+            "math.calc.m08_partial_total_diff"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_grad_components",
+          "from_latex": "(\\nabla f \\cdot \\mathbf{e}_i)\\,h_i = \\frac{\\partial f}{\\partial q_i}\\quad (i=1,2,3)",
+          "to_latex": "\\nabla f \\cdot \\mathbf{e}_i = \\frac{1}{h_i}\\frac{\\partial f}{\\partial q_i}\\quad (i=1,2,3)",
+          "operation_label": "計量因子による両辺の除算",
+          "explanation": "正則な直交曲線座標系においては計量因子が正実数（h_i > 0）であるため、等式の両辺を h_i で除算して勾配ベクトルと各正規直交基底との内積（基底成分）を解く。",
+          "used_node_ids": [
+            "math.alg.nonzero_scalar_division",
+            "math.vec.cc01_orthogonal_curvilinear_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_4",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_grad_components",
+          "from_latex": "\\nabla f \\cdot \\mathbf{e}_i = \\frac{1}{h_i}\\frac{\\partial f}{\\partial q_i}\\quad (i=1,2,3)",
+          "to_latex": "\\nabla f = \\sum_{i=1}^{3} \\frac{1}{h_i}\\frac{\\partial f}{\\partial q_i}\\mathbf{e}_i",
+          "operation_label": "正規直交基底による勾配ベクトルの展開合成",
+          "explanation": "基底 {e_1, e_2, e_3} は局所正規直交基底であるため、任意のベクトル A は A = Σ (A・e_i) e_i と一意に展開できる。各成分 A・e_i = (1/h_i)(∂f/∂q_i) を代入して勾配ベクトル ∇f を合成する。",
           "used_node_ids": [
             "math.vec.cc01_orthogonal_curvilinear_def",
             "math.vec.m28_dot_product_component_def"
           ],
           "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-03T10:46:31.347425+00:00"
     },
     {
       "id": "deriv_cc03_curvilinear_div",
