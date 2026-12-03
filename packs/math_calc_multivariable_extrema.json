@@ -909,7 +909,17 @@
         "math.calc.e03_stationary_point_condition",
         "math.calc.e04_quadratic_form_definiteness"
       ],
-      "required_math_node_ids": [],
+      "required_math_node_ids": [
+        "math.alg.abs_value_def",
+        "math.alg.positive_min_property",
+        "math.alg.real_additive_identity",
+        "math.alg.real_distributive_law",
+        "math.alg.real_inequality_order_props",
+        "math.alg.real_strict_ineq_pos_product",
+        "math.alg.real_transposition",
+        "math.calc.e01_hessian_matrix_def",
+        "math.calc.epsilon_delta_limit_def"
+      ],
       "assumptions": [
         "fは停留点aの近傍でC2級である",
         "∇f(a) = 0が成り立つ"
@@ -920,11 +930,12 @@
           "order": 1,
           "granularity_level": 1,
           "parent_step_id": null,
-          "from_latex": "\\nabla f(\\mathbf{a}) = \\mathbf{0},\\quad f\\in C^2",
-          "to_latex": "\\operatorname{sgn}\\big(f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a})\\big) = \\operatorname{sgn}\\big(\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h}\\big)\\quad (0 < \\|\\mathbf{h}\\| < \\delta)",
-          "operation_label": "停留点での2次近似と固有値下界による剰余項の支配",
-          "explanation": "停留点では1次項が消え、2次形式の最小・最大固有値による評価がo(||h||^2)の誤差項を支配するため、ヘッセ行列の定値性により極値と鞍点が判定される。",
+          "from_latex": "\\nabla f(\\mathbf{a}) = \\mathbf{0},\\quad f \\in C^2",
+          "to_latex": "\\nabla f(\\mathbf{a}) = \\mathbf{0} \\implies \\begin{cases} H_f(\\mathbf{a}) \\succ 0 \\implies \\text{strict local minimum}, \\\\ H_f(\\mathbf{a}) \\prec 0 \\implies \\text{strict local maximum}, \\\\ H_f(\\mathbf{a}) \\text{ indefinite} \\implies \\text{saddle point} \\end{cases} ",
+          "operation_label": "停留点における2次テイラー展開とヘッセ行列の定値性による極値・鞍点の分類",
+          "explanation": "停留点では2次テイラー展開の1次項が消え、変分がヘッセ行列の2次形式と高次微小誤差項の和で表される。正定値・負定値の場合は固有値による2次形式の非零下界・上界が誤差項を支配して狭義極小・狭義極大を与え、不定値の場合は正負両符号の方向が存在するため鞍点となる。",
           "used_node_ids": [
+            "math.calc.e01_hessian_matrix_def",
             "math.calc.e02_multivariable_taylor_2nd",
             "math.calc.e03_stationary_point_condition",
             "math.calc.e04_quadratic_form_definiteness"
@@ -936,10 +947,27 @@
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2)",
+          "from_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2) ",
           "to_latex": "f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) = \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + \\varepsilon(\\mathbf{h})\\|\\mathbf{h}\\|^2,\\quad \\lim_{\\mathbf{h}\\to\\mathbf{0}}\\varepsilon(\\mathbf{h}) = 0",
-          "operation_label": "停留点条件の代入",
-          "explanation": "多変数2次テイラー展開に停留点条件∇f(a)=0を代入すると、変分はヘッセ行列の2次形式と高次微小誤差項の和に帰着する。",
+          "operation_label": "停留点条件の代入と変分の誤差関数表示",
+          "explanation": "多変数2次テイラー展開に停留点条件∇f(a)=0を代入して1次項を消去し、f(a)を左辺へ移項した後、高次無限小項o(||h||^2)を極限0の誤差関数ε(h)と||h||^2の積として明示する。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
+            "math.alg.real_transposition",
+            "math.calc.e02_multivariable_taylor_2nd",
+            "math.calc.e03_stationary_point_condition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_1",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_taylor_at_stationary",
+          "from_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\nabla f(\\mathbf{a})\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2) ",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\mathbf{0}\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2) ",
+          "operation_label": "停留点条件の代入・導入",
+          "explanation": "点aが停留点であることから1階必要条件∇f(a)=0が成り立つため、2次テイラー展開の1次項の勾配ベクトルに0を代入する。",
           "used_node_ids": [
             "math.calc.e02_multivariable_taylor_2nd",
             "math.calc.e03_stationary_point_condition"
@@ -947,35 +975,291 @@
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_2_definiteness_bound",
-          "order": 3,
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_taylor_at_stationary",
+          "from_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\mathbf{0}\\cdot\\mathbf{h} + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2) ",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2) ",
+          "operation_label": "加法単位元による零内積項の消去",
+          "explanation": "零ベクトルとの内積0・h=0を評価し、実数の加法単位元の公理により0を加える項を消去する。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_taylor_at_stationary",
+          "from_latex": "f(\\mathbf{a}+\\mathbf{h}) = f(\\mathbf{a}) + \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2) ",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) = \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2) ",
+          "operation_label": "基準点関数値の左辺への移項",
+          "explanation": "実数の等式における移項法則を用いて、右辺のf(a)を左辺へ移項し、停留点からの関数値増分を左辺にまとめる。",
+          "used_node_ids": [
+            "math.alg.real_transposition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_4",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_taylor_at_stationary",
+          "from_latex": "f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) = \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + o(\\|\\mathbf{h}\\|^2) ",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) = \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + \\varepsilon(\\mathbf{h})\\|\\mathbf{h}\\|^2,\\quad \\lim_{\\mathbf{h}\\to\\mathbf{0}}\\varepsilon(\\mathbf{h}) = 0",
+          "operation_label": "高次無限小項の誤差関数による定義展開",
+          "explanation": "高次微小項o(||h||^2)の定義に基づき、h→0で0に収束する関数ε(h)を用いてo(||h||^2)=ε(h)||h||^2と書き換える。",
+          "used_node_ids": [
+            "math.calc.e02_multivariable_taylor_2nd"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_2_positive_definite_min",
+          "order": 7,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "H_f(\\mathbf{a}) \\succ 0 \\implies \\lambda_{\\min} > 0,\\quad \\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} \\ge \\lambda_{\\min}\\|\\mathbf{h}\\|^2",
-          "to_latex": "\\|\\mathbf{h}\\| < \\delta \\implies |\\varepsilon(\\mathbf{h})| < \\frac{\\lambda_{\\min}}{4} \\implies f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) \\ge \\frac{\\lambda_{\\min}}{4}\\|\\mathbf{h}\\|^2 > 0\\;(\\mathbf{h}\\neq\\mathbf{0})",
-          "operation_label": "定値性による2次項の支配評価（極小・極大）",
-          "explanation": "正定値なら最小固有値λ_min>0で下から押さえられ、十分小さいhに対して誤差項を上回るため狭義極小となる。負定値も符号反転により同様に狭義極大が従う。",
+          "from_latex": "H_f(\\mathbf{a}) \\succ 0,\\quad f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) = \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + \\varepsilon(\\mathbf{h})\\|\\mathbf{h}\\|^2",
+          "to_latex": "0 < \\|\\mathbf{h}\\| < \\delta \\implies f(\\mathbf{a}+\\mathbf{h}) > f(\\mathbf{a})\\quad (\\text{strict local minimum})",
+          "operation_label": "正定値性による最小固有値下界と狭義極小の導出",
+          "explanation": "ヘッセ行列が正定値であれば最小固有値λ_min>0により2次形式が下から押さえられ、十分小さい非零変位に対して誤差項の絶対値を上回るため狭義極小が従う。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.alg.real_distributive_law",
+            "math.alg.real_inequality_order_props",
+            "math.alg.real_strict_ineq_pos_product",
+            "math.calc.e01_hessian_matrix_def",
+            "math.calc.e04_quadratic_form_definiteness",
+            "math.calc.epsilon_delta_limit_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_positive_definite_min",
+          "from_latex": "H_f(\\mathbf{a}) \\succ 0,\\quad H_f(\\mathbf{a})^\\top = H_f(\\mathbf{a})",
+          "to_latex": "\\lambda_{\\min} := \\min_i \\lambda_i\\big(H_f(\\mathbf{a})\\big) > 0 \\land \\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} \\ge \\lambda_{\\min}\\|\\mathbf{h}\\|^2",
+          "operation_label": "実対称行列の正定値性による最小固有値下界の導入",
+          "explanation": "fがC2級よりヘッセ行列は実対称であり、正定値性の同値条件から全固有値が正となるため、最小固有値λ_min>0を用いて2次形式を下からλ_min||h||^2で評価する。",
+          "used_node_ids": [
+            "math.calc.e01_hessian_matrix_def",
+            "math.calc.e04_quadratic_form_definiteness"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_positive_definite_min",
+          "from_latex": "\\lambda_{\\min} := \\min_i \\lambda_i\\big(H_f(\\mathbf{a})\\big) > 0 \\land \\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} \\ge \\lambda_{\\min}\\|\\mathbf{h}\\|^2",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) \\ge \\frac{\\lambda_{\\min}}{2}\\|\\mathbf{h}\\|^2 + \\varepsilon(\\mathbf{h})\\|\\mathbf{h}\\|^2",
+          "operation_label": "変分表示式の代入・導入と1/2倍による下界評価",
+          "explanation": "不等式h^T H_f(a)h >= λ_min||h||^2の両辺に非負数1/2を掛けて(1/2)h^T H_f(a)h >= (λ_min/2)||h||^2を得て、変分表示f(a+h)-f(a) = (1/2)h^T H_f(a)h + ε(h)||h||^2に代入する。",
+          "used_node_ids": [
+            "math.alg.real_inequality_order_props"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_positive_definite_min",
+          "from_latex": "f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) \\ge \\frac{\\lambda_{\\min}}{2}\\|\\mathbf{h}\\|^2 + \\varepsilon(\\mathbf{h})\\|\\mathbf{h}\\|^2",
+          "to_latex": "0 < \\|\\mathbf{h}\\| < \\delta \\implies f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) \\ge \\frac{\\lambda_{\\min}}{2}\\|\\mathbf{h}\\|^2 - \\frac{\\lambda_{\\min}}{4}\\|\\mathbf{h}\\|^2",
+          "operation_label": "誤差極限のイプシロン・デルタ評価の代入・導入",
+          "explanation": "lim_{h→0}ε(h)=0より正数λ_min/4に対してδ>0が存在し、0<||h||<δで|ε(h)|<λ_min/4すなわちε(h)>-λ_min/4が成り立つ。両辺に非負数||h||^2を掛けて不等式に代入する。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.alg.real_inequality_order_props",
+            "math.calc.epsilon_delta_limit_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_positive_definite_min",
+          "from_latex": "0 < \\|\\mathbf{h}\\| < \\delta \\implies f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) \\ge \\frac{\\lambda_{\\min}}{2}\\|\\mathbf{h}\\|^2 - \\frac{\\lambda_{\\min}}{4}\\|\\mathbf{h}\\|^2",
+          "to_latex": "0 < \\|\\mathbf{h}\\| < \\delta \\implies f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) \\ge \\frac{\\lambda_{\\min}}{4}\\|\\mathbf{h}\\|^2 > 0 \\implies f(\\mathbf{a}+\\mathbf{h}) > f(\\mathbf{a})",
+          "operation_label": "分配法則による同類項の結合と狭義極小の結論",
+          "explanation": "分配法則で||h||^2をくくり出し(λ_min/2 - λ_min/4) = λ_min/4を計算する。λ_min/4>0かつ||h||^2>0より正数積の保存則から右辺は厳密に正となり、移項保存則によりf(a+h)>f(a)（狭義極小）を得る。",
+          "used_node_ids": [
+            "math.alg.real_distributive_law",
+            "math.alg.real_strict_ineq_pos_product"
+          ],
+          "sympy_check_hint": "l_min/2*n**2 - l_min/4*n**2 == l_min/4*n**2"
+        },
+        {
+          "step_id": "s2_3_negative_definite_max",
+          "order": 12,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "H_f(\\mathbf{a}) \\prec 0,\\quad f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) = \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + \\varepsilon(\\mathbf{h})\\|\\mathbf{h}\\|^2",
+          "to_latex": "0 < \\|\\mathbf{h}\\| < \\delta' \\implies f(\\mathbf{a}+\\mathbf{h}) < f(\\mathbf{a})\\quad (\\text{strict local maximum})",
+          "operation_label": "負定値性による最大固有値上界と狭義極大の導出",
+          "explanation": "ヘッセ行列が負定値であれば最大固有値λ_max<0により2次形式が上から押さえられ、十分小さい非零変位に対して誤差項を加えても負のまま保たれるため狭義極大となる。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.alg.real_distributive_law",
+            "math.alg.real_inequality_order_props",
+            "math.alg.real_strict_ineq_pos_product",
+            "math.calc.e01_hessian_matrix_def",
+            "math.calc.e04_quadratic_form_definiteness",
+            "math.calc.epsilon_delta_limit_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_negative_definite_max",
+          "from_latex": "H_f(\\mathbf{a}) \\prec 0,\\quad H_f(\\mathbf{a})^\\top = H_f(\\mathbf{a})",
+          "to_latex": "\\lambda_{\\max} := \\max_i \\lambda_i\\big(H_f(\\mathbf{a})\\big) < 0 \\land \\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} \\le \\lambda_{\\max}\\|\\mathbf{h}\\|^2",
+          "operation_label": "負定値性による最大固有値上界の導入",
+          "explanation": "H_f(a)が負定値とは-H_f(a)が正定値であることを意味し、-H_f(a)の全固有値が正となるためH_f(a)の最大固有値λ_maxは負となり、2次形式は上からλ_max||h||^2で抑えられる。",
+          "used_node_ids": [
+            "math.calc.e01_hessian_matrix_def",
+            "math.calc.e04_quadratic_form_definiteness"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_negative_definite_max",
+          "from_latex": "\\lambda_{\\max} := \\max_i \\lambda_i\\big(H_f(\\mathbf{a})\\big) < 0 \\land \\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} \\le \\lambda_{\\max}\\|\\mathbf{h}\\|^2",
+          "to_latex": "f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) \\le \\frac{\\lambda_{\\max}}{2}\\|\\mathbf{h}\\|^2 + \\varepsilon(\\mathbf{h})\\|\\mathbf{h}\\|^2",
+          "operation_label": "変分表示式の代入・導入と1/2倍による上界評価",
+          "explanation": "不等式h^T H_f(a)h <= λ_max||h||^2の両辺に非負数1/2を掛けて(1/2)h^T H_f(a)h <= (λ_max/2)||h||^2を得て、変分表示f(a+h)-f(a) = (1/2)h^T H_f(a)h + ε(h)||h||^2に代入する。",
+          "used_node_ids": [
+            "math.alg.real_inequality_order_props"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_negative_definite_max",
+          "from_latex": "f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) \\le \\frac{\\lambda_{\\max}}{2}\\|\\mathbf{h}\\|^2 + \\varepsilon(\\mathbf{h})\\|\\mathbf{h}\\|^2",
+          "to_latex": "0 < \\|\\mathbf{h}\\| < \\delta' \\implies f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) \\le \\frac{\\lambda_{\\max}}{2}\\|\\mathbf{h}\\|^2 + \\frac{-\\lambda_{\\max}}{4}\\|\\mathbf{h}\\|^2",
+          "operation_label": "誤差極限のイプシロン・デルタ評価の代入・導入",
+          "explanation": "λ_max<0より-λ_max/4>0であるから、lim_{h→0}ε(h)=0の定義によりδ'>0が存在し、0<||h||<δ'で|ε(h)|<-λ_max/4すなわちε(h)<-λ_max/4となる。両辺に非負数||h||^2を掛けて不等式に代入する。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.alg.real_inequality_order_props",
+            "math.calc.epsilon_delta_limit_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_4",
+          "order": 16,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_negative_definite_max",
+          "from_latex": "0 < \\|\\mathbf{h}\\| < \\delta' \\implies f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) \\le \\frac{\\lambda_{\\max}}{2}\\|\\mathbf{h}\\|^2 + \\frac{-\\lambda_{\\max}}{4}\\|\\mathbf{h}\\|^2",
+          "to_latex": "0 < \\|\\mathbf{h}\\| < \\delta' \\implies f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) \\le \\frac{\\lambda_{\\max}}{4}\\|\\mathbf{h}\\|^2 < 0 \\implies f(\\mathbf{a}+\\mathbf{h}) < f(\\mathbf{a})",
+          "operation_label": "分配法則による同類項の結合と狭義極大の結論",
+          "explanation": "分配法則で||h||^2をくくり出し(λ_max/2 - λ_max/4) = λ_max/4を計算する。-λ_max/4>0かつ||h||^2>0より正数積の保存則から(-λ_max/4)||h||^2>0すなわち(λ_max/4)||h||^2<0となり、移項保存則によりf(a+h)<f(a)（狭義極大）を得る。",
+          "used_node_ids": [
+            "math.alg.real_distributive_law",
+            "math.alg.real_strict_ineq_pos_product"
+          ],
+          "sympy_check_hint": "l_max/2*n**2 + (-l_max)/4*n**2 == l_max/4*n**2"
+        },
+        {
+          "step_id": "s2_4_indefinite_saddle",
+          "order": 17,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "H_f(\\mathbf{a})\\text{ indefinite},\\quad f(\\mathbf{a}+\\mathbf{h}) - f(\\mathbf{a}) = \\frac{1}{2}\\mathbf{h}^\\top H_f(\\mathbf{a})\\mathbf{h} + \\varepsilon(\\mathbf{h})\\|\\mathbf{h}\\|^2",
+          "to_latex": "\\exists t_0 > 0,\\; \\forall t \\in (0, t_0):\\; f(\\mathbf{a}+t\\mathbf{u}_+) > f(\\mathbf{a}) > f(\\mathbf{a}+t\\mathbf{u}_-)\\quad (\\text{saddle point})",
+          "operation_label": "不定値性による正負方向の鞍点構成",
+          "explanation": "不定値の場合は2次形式が正となる方向u_+と負となる方向u_-が存在し、各方向に沿って十分小さい正のパラメータtをとると、誤差項を上回って関数値が互いに逆向きに変化するため極値ではなく鞍点となる。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.alg.positive_min_property",
+            "math.alg.real_distributive_law",
+            "math.alg.real_inequality_order_props",
+            "math.alg.real_strict_ineq_pos_product",
+            "math.alg.real_transposition",
+            "math.calc.e04_quadratic_form_definiteness",
+            "math.calc.epsilon_delta_limit_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_indefinite_saddle",
+          "from_latex": "H_f(\\mathbf{a})\\text{ indefinite} ",
+          "to_latex": "\\exists \\mathbf{u}_+, \\mathbf{u}_- \\neq \\mathbf{0},\\; q_+ := \\mathbf{u}_+^\\top H_f(\\mathbf{a})\\mathbf{u}_+ > 0 \\land q_- := \\mathbf{u}_-^\\top H_f(\\mathbf{a})\\mathbf{u}_- < 0",
+          "operation_label": "不定値性の定義による正負両符号方向の抽出",
+          "explanation": "ヘッセ行列が不定値であることから、2次形式が正となる非零方向ベクトルu_+と負となる非零方向ベクトルu_-が少なくとも1組存在する。",
           "used_node_ids": [
             "math.calc.e04_quadratic_form_definiteness"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_3_saddle_case",
-          "order": 4,
-          "granularity_level": 2,
-          "parent_step_id": "s1_overview",
-          "from_latex": "\\exists \\mathbf{u}_+, \\mathbf{u}_-:\\; \\mathbf{u}_+^\\top H_f(\\mathbf{a})\\mathbf{u}_+ > 0,\\quad \\mathbf{u}_-^\\top H_f(\\mathbf{a})\\mathbf{u}_- < 0",
-          "to_latex": "\\exists t_0>0,\\; \\forall t\\in(0,t_0):\\; f(\\mathbf{a}+t\\mathbf{u}_+) > f(\\mathbf{a}) > f(\\mathbf{a}+t\\mathbf{u}_-)",
-          "operation_label": "不定値の場合の鞍点構成",
-          "explanation": "不定値の場合は2次形式が正となる方向u_+と負となる方向u_-が存在し、それぞれの方向に沿って微小移動すると関数値が逆符号に変化するため極値ではなく鞍点となる。",
+          "step_id": "s3_4_2",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_indefinite_saddle",
+          "from_latex": "\\exists \\mathbf{u}_+, \\mathbf{u}_- \\neq \\mathbf{0},\\; q_+ := \\mathbf{u}_+^\\top H_f(\\mathbf{a})\\mathbf{u}_+ > 0 \\land q_- := \\mathbf{u}_-^\\top H_f(\\mathbf{a})\\mathbf{u}_- < 0",
+          "to_latex": "f(\\mathbf{a}+t\\mathbf{u}_\\pm) - f(\\mathbf{a}) = t^2\\left(\\frac{1}{2}q_\\pm + \\varepsilon(t\\mathbf{u}_\\pm)\\|\\mathbf{u}_\\pm\\|^2\\right)\\quad (t > 0) ",
+          "operation_label": "直線方向変位の代入・導入と因子t^2のくくり出し",
+          "explanation": "h=tu_+およびh=tu_-(t>0)を停留点での変分表示式に代入し、(tu_±)^T H_f(a)(tu_±)=t^2 q_±および||tu_±||^2=t^2||u_±||^2として分配法則により共通因数t^2をくくり出す。",
           "used_node_ids": [
-            "math.calc.e02_multivariable_taylor_2nd",
-            "math.calc.e04_quadratic_form_definiteness"
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": "t**2*q/2 + t**2*eps*u_sq == t**2*(q/2 + eps*u_sq)"
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 20,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_indefinite_saddle",
+          "from_latex": "f(\\mathbf{a}+t\\mathbf{u}_\\pm) - f(\\mathbf{a}) = t^2\\left(\\frac{1}{2}q_\\pm + \\varepsilon(t\\mathbf{u}_\\pm)\\|\\mathbf{u}_\\pm\\|^2\\right)\\quad (t > 0) ",
+          "to_latex": "\\exists t_+, t_- > 0:\\; \\big(t \\in (0, t_+) \\implies f(\\mathbf{a}+t\\mathbf{u}_+) - f(\\mathbf{a}) \\ge \\frac{t^2 q_+}{4} > 0\\big) \\land \\big(t \\in (0, t_-) \\implies f(\\mathbf{a}+t\\mathbf{u}_-) - f(\\mathbf{a}) \\le \\frac{t^2 q_-}{4} < 0\\big) ",
+          "operation_label": "各方向での誤差極限評価の適用",
+          "explanation": "t→0+でε(tu_±)→0となるため、正数q_+/(4||u_+||^2)に対してt_+>0、正数-q_-/(4||u_-||^2)に対してt_->0が存在し、それぞれの区間内で誤差項の絶対値が2次形式項の半分以下に抑えられ、正符号と負符号の増分を得る。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.alg.real_inequality_order_props",
+            "math.alg.real_strict_ineq_pos_product",
+            "math.calc.epsilon_delta_limit_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_4",
+          "order": 21,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_indefinite_saddle",
+          "from_latex": "\\exists t_+, t_- > 0:\\; \\big(t \\in (0, t_+) \\implies f(\\mathbf{a}+t\\mathbf{u}_+) - f(\\mathbf{a}) \\ge \\frac{t^2 q_+}{4} > 0\\big) \\land \\big(t \\in (0, t_-) \\implies f(\\mathbf{a}+t\\mathbf{u}_-) - f(\\mathbf{a}) \\le \\frac{t^2 q_-}{4} < 0\\big) ",
+          "to_latex": "t_0 := \\min(t_+, t_-) > 0,\\; \\forall t \\in (0, t_0):\\; f(\\mathbf{a}+t\\mathbf{u}_+) > f(\\mathbf{a}) > f(\\mathbf{a}+t\\mathbf{u}_-)\\quad (\\text{saddle point}) ",
+          "operation_label": "共通正値幅の取得と鞍点の結論",
+          "explanation": "2つの正の実数の最小値t_0=min(t_+,t_-)>0をとるとt_0<=t_+かつt_0<=t_-が成り立つため、すべてのt∈(0,t_0)でf(a+tu_+)>f(a)とf(a+tu_-)<f(a)が同時に成立し、aの任意の近傍にf(a)より大きい点と小さい点が存在して鞍点となる。",
+          "used_node_ids": [
+            "math.alg.positive_min_property",
+            "math.alg.real_transposition"
           ],
           "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-03T09:04:36.861788+00:00"
     },
     {
       "id": "deriv_e07_lagrange_multiplier_theorem",
