@@ -197,6 +197,9 @@
         "astro.radio.n01_planck_blackbody_boundary"
       ],
       "required_math_node_ids": [
+        "math.alg.real_multiplication_associativity",
+        "math.calc.m16_integral_linearity",
+        "math.calc.m31_trig_derivatives",
         "math.calc.m43_definite_integral_substitution"
       ],
       "assumptions": [
@@ -210,10 +213,10 @@
           "order": 1,
           "granularity_level": 1,
           "parent_step_id": null,
-          "from_latex": "B_\\nu(T) = \\frac{2h\\nu^3}{c^2}\\frac{1}{e^{h\\nu/(k_B T)} - 1}发布",
-          "to_latex": "F_{\\mathrm{BB}}(T) = \\sigma T^4,\\quad \\sigma = \\frac{2\\pi^5 k_B^4}{15 c^2 h^3}发布",
-          "operation_label": "半球立体角および全振動数の積分",
-          "explanation": "プランクの放射輝度公式を法線成分の重み cos(theta) を掛けて半球全体で積分し、無次元変数 x = h*nu/(k_B*T) に置換して全振動数積分を実行することで T^4 則とシュテファン＝ボルツマン定数を得る。",
+          "from_latex": "B_\\nu(T) = \\frac{2h\\nu^3}{c^2}\\frac{1}{e^{h\\nu/(k_B T)} - 1}",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\sigma T^4,\\quad \\sigma = \\frac{2\\pi^5 k_B^4}{15 c^2 h^3}",
+          "operation_label": "半球立体角積分および全振動数積分の実行",
+          "explanation": "プランクの黒体放射輝度公式に対し、ランベルトの余弦則に基づく半球立体角積分を行って単色射出フラックスを求め、無次元変数への置換積分により全振動数領域で積分してシュテファン＝ボルツマンの法則とその比例定数を導出する。",
           "used_node_ids": [
             "astro.radio.n01_planck_blackbody_boundary",
             "math.calc.m43_definite_integral_substitution"
@@ -225,10 +228,69 @@
           "order": 1,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "B_\\nu(T) = \\frac{2h\\nu^3}{c^2}\\frac{1}{e^{h\\nu/(k_B T)} - 1}发布",
-          "to_latex": "F_{\\mathrm{BB}}(T) = \\int_0^\\infty \\left(\\int_0^{2\\pi}\\int_0^{\\pi/2} B_\\nu(T)\\cos\\theta\\sin\\theta\\,d\\theta\\,d\\phi\\right) d\\nu = \\pi \\int_0^\\infty \\frac{2h\\nu^3}{c^2}\\frac{1}{e^{h\\nu/(k_B T)} - 1}\\,d\\nu发布",
-          "operation_label": "半球立体角積分による放射フラックス化",
-          "explanation": "放射輝度は等方的であるため角度積分は pi を与え、全振動数にわたる積分表示を得る。",
+          "from_latex": "B_\\nu(T) = \\frac{2h\\nu^3}{c^2}\\frac{1}{e^{h\\nu/(k_B T)} - 1}",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\pi \\int_0^\\infty \\frac{2h\\nu^3}{c^2}\\frac{1}{e^{h\\nu/(k_B T)} - 1}\\,d\\nu",
+          "operation_label": "半球立体角積分による放射射出フラックスの導出",
+          "explanation": "等方的な黒体放射場に対し、天頂角と方位角に関する積分を実行して幾何学的係数 pi を抽出し、振動数 nu に関する1重積分表示を得る。",
+          "used_node_ids": [
+            "astro.radio.n01_planck_blackbody_boundary",
+            "math.calc.m16_integral_linearity",
+            "math.calc.m31_trig_derivatives"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_1",
+          "order": 1,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "B_\\nu(T) = \\frac{2h\\nu^3}{c^2}\\frac{1}{e^{h\\nu/(k_B T)} - 1}",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\int_0^\\infty d\\nu \\int_0^{2\\pi} d\\phi \\int_0^{\\pi/2} B_\\nu(T)\\cos\\theta\\sin\\theta\\,d\\theta",
+          "operation_label": "ランベルトの余弦則に基づく半球射出フラックスの立式",
+          "explanation": "黒体放射輝度から単位面積あたりの半球射出フラックスを求めるため、法線方向への射影因子 cos(theta) を重みとして半球立体角要素 sin(theta) d(theta) d(phi) および全振動数にわたる重積分を立式する。",
+          "used_node_ids": [
+            "astro.radio.n01_planck_blackbody_boundary"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 2,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\int_0^\\infty d\\nu \\int_0^{2\\pi} d\\phi \\int_0^{\\pi/2} B_\\nu(T)\\cos\\theta\\sin\\theta\\,d\\theta",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\int_0^\\infty B_\\nu(T)\\,d\\nu \\left(\\int_0^{2\\pi} d\\phi\\right) \\left(\\int_0^{\\pi/2} \\cos\\theta\\sin\\theta\\,d\\theta\\right)",
+          "operation_label": "放射輝度の等方性による積分変数の分離",
+          "explanation": "黒体放射輝度 B_nu(T) は天頂角 theta および方位角 phi に依存せず等方的であるため、積分の線形性に基づき振動数積分、方位角積分、天頂角積分の積に分解する。",
+          "used_node_ids": [
+            "math.calc.m16_integral_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\int_0^\\infty B_\\nu(T)\\,d\\nu \\left(\\int_0^{2\\pi} d\\phi\\right) \\left(\\int_0^{\\pi/2} \\cos\\theta\\sin\\theta\\,d\\theta\\right)",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\pi \\int_0^\\infty B_\\nu(T)\\,d\\nu",
+          "operation_label": "方位角および天頂角の定積分計算",
+          "explanation": "方位角の定積分が 2*pi であり、天頂角の定積分が [sin^2(theta)/2]_0^{pi/2} = 1/2 であることから、両者の積 2*pi * (1/2) = pi を係数としてまとめる。",
+          "used_node_ids": [
+            "math.alg.real_multiplication_associativity",
+            "math.calc.m31_trig_derivatives"
+          ],
+          "sympy_check_hint": "2*pi * integrate(cos(theta)*sin(theta), (theta, 0, pi/2)) == pi"
+        },
+        {
+          "step_id": "s3_1_4",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\pi \\int_0^\\infty B_\\nu(T)\\,d\\nu",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\pi \\int_0^\\infty \\frac{2h\\nu^3}{c^2}\\frac{1}{e^{h\\nu/(k_B T)} - 1}\\,d\\nu",
+          "operation_label": "プランクの黒体放射輝度公式の代入",
+          "explanation": "被積分関数 B_nu(T) にプランクの公式 B_nu(T) = (2*h*nu^3 / c^2) / (exp(h*nu/(k_B*T)) - 1) を代入する。",
           "used_node_ids": [
             "astro.radio.n01_planck_blackbody_boundary"
           ],
@@ -239,28 +301,131 @@
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "F_{\\mathrm{BB}}(T) = \\pi \\int_0^\\infty \\frac{2h\\nu^3}{c^2}\\frac{1}{e^{h\\nu/(k_B T)} - 1}\\,d\\nu发布",
-          "to_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi k_B^4 T^4}{c^2 h^3}\\int_0^\\infty \\frac{x^3}{e^x - 1}\\,dx\\quad \\left(x := \\frac{h\\nu}{k_B T}\\right)发布",
-          "operation_label": "無次元変数 x = h*nu/(k_B*T) への置換積分",
-          "explanation": "置換積分法により温度依存性 T^4 を積分の外へ括り出す。",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\pi \\int_0^\\infty \\frac{2h\\nu^3}{c^2}\\frac{1}{e^{h\\nu/(k_B T)} - 1}\\,d\\nu",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi k_B^4 T^4}{c^2 h^3}\\int_0^\\infty \\frac{x^3}{e^x - 1}\\,dx\\quad \\left(x := \\frac{h\\nu}{k_B T}\\right)",
+          "operation_label": "無次元変数 x への置換積分と温度依存性の抽出",
+          "explanation": "無次元変数 x = h*nu/(k_B*T) を導入して置換積分を行い、温度 T の4乗依存性を積分の外へ抽出する。",
+          "used_node_ids": [
+            "math.alg.real_multiplication_associativity",
+            "math.calc.m16_integral_linearity",
+            "math.calc.m43_definite_integral_substitution"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 1,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\pi \\int_0^\\infty \\frac{2h\\nu^3}{c^2}\\frac{1}{e^{h\\nu/(k_B T)} - 1}\\,d\\nu",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi h}{c^2} \\int_0^\\infty \\frac{\\nu^3}{e^{h\\nu/(k_B T)} - 1}\\,d\\nu",
+          "operation_label": "定数因子の積分記号外へのくくり出し",
+          "explanation": "被積分関数に含まれる定数 2*h/c^2 を積分の線形性に基づき積分の外へ括り出し、係数 pi と結合して 2*pi*h/c^2 とする。",
+          "used_node_ids": [
+            "math.calc.m16_integral_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 2,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi h}{c^2} \\int_0^\\infty \\frac{\\nu^3}{e^{h\\nu/(k_B T)} - 1}\\,d\\nu",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi h}{c^2} \\int_0^\\infty \\frac{\\left(\\frac{k_B T}{h}x\\right)^3}{e^x - 1}\\left(\\frac{k_B T}{h}\\right)dx\\quad \\left(x := \\frac{h\\nu}{k_B T}\\right)",
+          "operation_label": "無次元変数 x = h*nu/(k_B*T) の代入による置換",
+          "explanation": "無次元変数 x := h*nu/(k_B*T) に基づき、nu = (k_B*T/h)*x および d(nu) = (k_B*T/h)*dx を代入する。積分区間は nu: 0 -> oo から x: 0 -> oo へ写像される。",
           "used_node_ids": [
             "math.calc.m43_definite_integral_substitution"
           ],
           "sympy_check_hint": null
         },
         {
+          "step_id": "s3_2_3",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi h}{c^2} \\int_0^\\infty \\frac{\\left(\\frac{k_B T}{h}x\\right)^3}{e^x - 1}\\left(\\frac{k_B T}{h}\\right)dx\\quad \\left(x := \\frac{h\\nu}{k_B T}\\right)",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi h}{c^2}\\left(\\frac{k_B T}{h}\\right)^4 \\int_0^\\infty \\frac{x^3}{e^x - 1}\\,dx\\quad \\left(x := \\frac{h\\nu}{k_B T}\\right)",
+          "operation_label": "温度因子の積分記号外へのくくり出し",
+          "explanation": "被積分関数の分子の (k_B*T/h)^3 と微小要素の k_B*T/h を掛け合わせて (k_B*T/h)^4 とし、x に依存しない定数として積分の外へ括り出す。",
+          "used_node_ids": [
+            "math.alg.real_multiplication_associativity",
+            "math.calc.m16_integral_linearity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi h}{c^2}\\left(\\frac{k_B T}{h}\\right)^4 \\int_0^\\infty \\frac{x^3}{e^x - 1}\\,dx\\quad \\left(x := \\frac{h\\nu}{k_B T}\\right)",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi k_B^4 T^4}{c^2 h^3}\\int_0^\\infty \\frac{x^3}{e^x - 1}\\,dx\\quad \\left(x := \\frac{h\\nu}{k_B T}\\right)",
+          "operation_label": "プランク定数 h の約分と定数因子の整理",
+          "explanation": "積分前の係数 (2*pi*h/c^2) * (k_B^4*T^4 / h^4) において、分子の h と分母の h^4 を約分して分母を c^2*h^3 と整理する。",
+          "used_node_ids": [
+            "math.alg.real_multiplication_associativity"
+          ],
+          "sympy_check_hint": "(2*pi*h/c**2) * (k_B*T/h)**4 == 2*pi*k_B**4*T**4 / (c**2*h**3)"
+        },
+        {
           "step_id": "s2_3",
           "order": 3,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi k_B^4 T^4}{c^2 h^3}\\int_0^\\infty \\frac{x^3}{e^x - 1}\\,dx\\quad \\left(x := \\frac{h\\nu}{k_B T}\\right)发布",
-          "to_latex": "F_{\\mathrm{BB}}(T) = \\sigma T^4,\\quad \\sigma = \\frac{2\\pi^5 k_B^4}{15 c^2 h^3}发布",
-          "operation_label": "ボース積分の値 pi^4/15 の代入",
-          "explanation": "定積分値が pi^4/15 であることを用いてシュテファン＝ボルツマン定数 sigma を定義する。",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi k_B^4 T^4}{c^2 h^3}\\int_0^\\infty \\frac{x^3}{e^x - 1}\\,dx\\quad \\left(x := \\frac{h\\nu}{k_B T}\\right)",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\sigma T^4,\\quad \\sigma = \\frac{2\\pi^5 k_B^4}{15 c^2 h^3}",
+          "operation_label": "定積分値の代入とシュテファン＝ボルツマン定数の定義",
+          "explanation": "無次元定積分（ボース積分）の値 pi^4/15 を代入し、T^4 の係数をシュテファン＝ボルツマン定数 sigma として定義する。",
+          "used_node_ids": [
+            "math.alg.real_multiplication_associativity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 1,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi k_B^4 T^4}{c^2 h^3}\\int_0^\\infty \\frac{x^3}{e^x - 1}\\,dx\\quad \\left(x := \\frac{h\\nu}{k_B T}\\right)",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi k_B^4 T^4}{c^2 h^3}\\left(\\frac{\\pi^4}{15}\\right)",
+          "operation_label": "無次元定積分（ボース積分）の値の代入",
+          "explanation": "ガンマ関数とリーマンゼータ関数で与えられる定積分の公式 int_0^oo (x^3 / (e^x - 1)) dx = Gamma(4)*zeta(4) = 6 * (pi^4/90) = pi^4/15 を代入する。",
           "used_node_ids": [],
+          "sympy_check_hint": "integrate(x**3/(exp(x) - 1), (x, 0, oo)) == pi**4/15"
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 2,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\frac{2\\pi k_B^4 T^4}{c^2 h^3}\\left(\\frac{\\pi^4}{15}\\right)",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\left(\\frac{2\\pi^5 k_B^4}{15 c^2 h^3}\\right) T^4",
+          "operation_label": "円周率因子の乗算と係数の集約",
+          "explanation": "分子の pi と pi^4 を掛けて pi^5 とし、分母に 15 を掛け合わせて温度 T^4 の係数を (2*pi^5*k_B^4) / (15*c^2*h^3) としてまとめる。",
+          "used_node_ids": [
+            "math.alg.real_multiplication_associativity"
+          ],
+          "sympy_check_hint": "(2*pi*k_B**4*T**4 / (c**2*h**3)) * (pi**4/15) == (2*pi**5*k_B**4 / (15*c**2*h**3)) * T**4"
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "F_{\\mathrm{BB}}(T) = \\left(\\frac{2\\pi^5 k_B^4}{15 c^2 h^3}\\right) T^4",
+          "to_latex": "F_{\\mathrm{BB}}(T) = \\sigma T^4,\\quad \\sigma = \\frac{2\\pi^5 k_B^4}{15 c^2 h^3}",
+          "operation_label": "シュテファン＝ボルツマン定数 sigma の定義と最終式の導出",
+          "explanation": "T^4 の係数をシュテファン＝ボルツマン定数 sigma := (2*pi^5*k_B^4) / (15*c^2*h^3) と定義し、シュテファン＝ボルツマンの法則の最終形を得る。",
+          "used_node_ids": [
+            "math.alg.real_multiplication_associativity"
+          ],
           "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-04T05:32:39.675538+00:00"
     },
     {
       "id": "deriv.earth.rad.n02_planetary_effective_temp",
