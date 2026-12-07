@@ -13612,9 +13612,22 @@
         "math.calc.m15_product_rule",
         "math.calc.m26_zero_derivative_constant_lemma"
       ],
-      "required_math_node_ids": [],
+      "required_math_node_ids": [
+        "math.alg.real_addition_associativity",
+        "math.alg.real_additive_identity",
+        "math.alg.real_additive_inverse_axiom",
+        "math.alg.real_commutative_law",
+        "math.alg.real_distributive_law",
+        "math.alg.real_multiplication_associativity",
+        "math.calc.chain_rule_1d",
+        "math.calc.leibniz_derivative_notation_def",
+        "math.calc.m31_trig_derivatives",
+        "math.calc.m36_derivative_linearity"
+      ],
       "assumptions": [
-        "\\cos\\theta と \\sin\\theta は実数全体で微分可能であり、\\cos 0 = 1、\\sin 0 = 0 を満たす"
+        "\\cos\\theta と \\sin\\theta は実数全体 \\mathbb{R} 上で微分可能であり、\\cos 0 = 1、\\sin 0 = 0 を満たす。",
+        "\\alpha, \\beta, \\theta は任意の実数であり、\\theta に関する微分では \\beta を定数として扱い \\frac{d}{d\\theta}(\\theta + \\beta) = 1 が成り立つ。",
+        "実数全体で導関数が恒等的に零である関数に対しては、0 と任意の \\theta を含む閉区間上で平均値の定理の系（定数性補題）が適用でき、全実数上で定数となる。"
       ],
       "steps": [
         {
@@ -13622,63 +13635,403 @@
           "order": 1,
           "granularity_level": 1,
           "parent_step_id": null,
-          "from_latex": "\\frac{d}{d\\theta}(\\cos\\theta)=-\\sin\\theta,\\; \\frac{d}{d\\theta}(\\sin\\theta)=\\cos\\theta,\\; \\cos 0=1,\\; \\sin 0=0",
+          "from_latex": "\\frac{d}{d\\theta}(\\cos\\theta) = -\\sin\\theta,\\; \\frac{d}{d\\theta}(\\sin\\theta) = \\cos\\theta,\\; \\cos 0 = 1,\\; \\sin 0 = 0",
           "to_latex": "\\cos^2\\theta + \\sin^2\\theta = 1,\\quad \\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta",
-          "operation_label": "微積分学による恒等式導出の全体像",
-          "explanation": "正弦・余弦関数の導関数公式、積の微分法、連鎖律を用いて補助関数の導関数が恒等的に零となることを示し、定数性補題と初期値評価によってピタゴラス恒等式および余弦の加法定理を導出する。",
+          "operation_label": "微分法則と定数性補題によるピタゴラス恒等式および加法定理の導出",
+          "explanation": "正弦・余弦関数の導関数、微分の線形性、積の微分法、連鎖律を用いて補助関数 f, u, v の導関数が零となることを示し、定数性補題と原点での初期値評価および連立消去によってピタゴラス恒等式と余弦の加法定理を導く。",
           "used_node_ids": [
-            "math.calc.m01_chain_rule",
+            "math.calc.chain_rule_1d",
             "math.calc.m15_product_rule",
-            "math.calc.m26_zero_derivative_constant_lemma"
+            "math.calc.m26_zero_derivative_constant_lemma",
+            "math.calc.m31_trig_derivatives",
+            "math.calc.m36_derivative_linearity"
           ],
-          "sympy_check_hint": "simplify(cos(theta)**2 + sin(theta)**2 - 1) == 0 and simplify(cos(alpha + beta) - (cos(alpha)*cos(beta) - sin(alpha)*sin(beta))) == 0"
+          "sympy_check_hint": null
         },
         {
           "step_id": "s2_pythagorean",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "f(\\theta) := \\cos^2\\theta + \\sin^2\\theta",
-          "to_latex": "f'(\\theta) = 2\\cos\\theta(-\\sin\\theta) + 2\\sin\\theta\\cos\\theta = 0 \\implies \\cos^2\\theta + \\sin^2\\theta = f(0) = 1",
-          "operation_label": "連鎖律と定数性補題によるピタゴラス恒等式の導出",
-          "explanation": "関数 f(\\theta)=\\cos^2\\theta+\\sin^2\\theta を定義し、連鎖律と三角関数の導関数を用いて微分すると f'(\\theta)=0 となる。導関数が恒等的に零の関数は定数であるため、\\theta=0 での値 f(0)=1^2+0^2=1 と一致する。",
+          "from_latex": "\\frac{d}{d\\theta}(\\cos\\theta) = -\\sin\\theta,\\; \\frac{d}{d\\theta}(\\sin\\theta) = \\cos\\theta,\\; f(\\theta) := \\cos^2\\theta + \\sin^2\\theta",
+          "to_latex": "\\cos^2\\theta + \\sin^2\\theta = 1",
+          "operation_label": "補助関数 f(\\theta) の微分と初期値評価によるピタゴラス恒等式の導出",
+          "explanation": "f(\\theta) := \\cos^2\\theta + \\sin^2\\theta に微分の線形性・連鎖律・三角関数の導関数を適用して f'(\\theta) = 0 を導き、定数性補題と \\theta = 0 での初期値から恒等式を確定する。",
           "used_node_ids": [
-            "math.calc.m01_chain_rule",
-            "math.calc.m26_zero_derivative_constant_lemma"
+            "math.alg.real_additive_identity",
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law",
+            "math.calc.chain_rule_1d",
+            "math.calc.m26_zero_derivative_constant_lemma",
+            "math.calc.m31_trig_derivatives",
+            "math.calc.m36_derivative_linearity"
           ],
-          "sympy_check_hint": "diff(cos(theta)**2 + sin(theta)**2, theta) == 0"
+          "sympy_check_hint": "cos(theta)**2 + sin(theta)**2 == 1"
         },
         {
-          "step_id": "s2_rotation_invariants",
+          "step_id": "s3_1_1",
           "order": 3,
-          "granularity_level": 2,
-          "parent_step_id": "s1_overview",
-          "from_latex": "u(\\theta) := \\cos(\\theta+\\beta)\\cos\\theta + \\sin(\\theta+\\beta)\\sin\\theta,\\quad v(\\theta) := \\sin(\\theta+\\beta)\\cos\\theta - \\cos(\\theta+\\beta)\\sin\\theta",
-          "to_latex": "u'(\\theta) = 0,\\; v'(\\theta) = 0 \\implies u(\\theta) = u(0) = \\cos\\beta,\\; v(\\theta) = v(0) = \\sin\\beta",
-          "operation_label": "補助関数の微分による回転不変量の評価",
-          "explanation": "任意の定数 \\beta に対して補助関数 u(\\theta), v(\\theta) を定義し、積の微分法、連鎖律、三角関数の導関数を適用すると u'(\\theta)=0 かつ v'(\\theta)=0 が得られる。定数性補題により \\theta=0 での値 \\cos\\beta, \\sin\\beta に等しい。",
+          "granularity_level": 3,
+          "parent_step_id": "s2_pythagorean",
+          "from_latex": "\\frac{d}{d\\theta}(\\cos\\theta) = -\\sin\\theta,\\; \\frac{d}{d\\theta}(\\sin\\theta) = \\cos\\theta,\\; f(\\theta) := \\cos^2\\theta + \\sin^2\\theta",
+          "to_latex": "f'(\\theta) = \\frac{d}{d\\theta}(\\cos^2\\theta) + \\frac{d}{d\\theta}(\\sin^2\\theta)",
+          "operation_label": "微分の線形性の適用",
+          "explanation": "導関数のライプニッツ記法のもとで、f(\\theta) := \\cos^2\\theta + \\sin^2\\theta の和の微分に対して微分の線形性を適用し、各項の微分の和へ分解する。",
           "used_node_ids": [
-            "math.calc.m01_chain_rule",
-            "math.calc.m15_product_rule",
+            "math.calc.leibniz_derivative_notation_def",
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": "diff(cos(theta)**2 + sin(theta)**2, theta) == diff(cos(theta)**2, theta) + diff(sin(theta)**2, theta)"
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_pythagorean",
+          "from_latex": "f'(\\theta) = \\frac{d}{d\\theta}(\\cos^2\\theta) + \\frac{d}{d\\theta}(\\sin^2\\theta)",
+          "to_latex": "f'(\\theta) = 2\\cos\\theta(-\\sin\\theta) + 2\\sin\\theta\\cos\\theta",
+          "operation_label": "連鎖律と正弦・余弦の導関数公式の適用",
+          "explanation": "外側の2乗関数の微分に連鎖律を適用して 2\\cos\\theta\\frac{d}{d\\theta}(\\cos\\theta) + 2\\sin\\theta\\frac{d}{d\\theta}(\\sin\\theta) とし、\\frac{d}{d\\theta}(\\cos\\theta) = -\\sin\\theta と \\frac{d}{d\\theta}(\\sin\\theta) = \\cos\\theta を代入する。",
+          "used_node_ids": [
+            "math.calc.chain_rule_1d",
+            "math.calc.m31_trig_derivatives"
+          ],
+          "sympy_check_hint": "diff(cos(theta)**2, theta) + diff(sin(theta)**2, theta) == 2*cos(theta)*(-sin(theta)) + 2*sin(theta)*cos(theta)"
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_pythagorean",
+          "from_latex": "f'(\\theta) = 2\\cos\\theta(-\\sin\\theta) + 2\\sin\\theta\\cos\\theta",
+          "to_latex": "f'(\\theta) = -2\\sin\\theta\\cos\\theta + 2\\sin\\theta\\cos\\theta = 0",
+          "operation_label": "乗法交換則と加法逆元による零への簡約",
+          "explanation": "第1項に乗法の交換法則を適用して -2\\sin\\theta\\cos\\theta と書き換え、第2項 2\\sin\\theta\\cos\\theta との和が加法逆元の公理により 0 になることを示す。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law"
+          ],
+          "sympy_check_hint": "2*cos(theta)*(-sin(theta)) + 2*sin(theta)*cos(theta) == 0"
+        },
+        {
+          "step_id": "s3_1_4",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_pythagorean",
+          "from_latex": "f'(\\theta) = 0",
+          "to_latex": "\\cos^2\\theta + \\sin^2\\theta = 1",
+          "operation_label": "定数性補題と初期値 \\cos 0 = 1, \\sin 0 = 0 の代入",
+          "explanation": "f'(\\theta) = 0 より定数性補題から任意の実数 \\theta に対して f(\\theta) = f(0) となり、\\cos 0 = 1、\\sin 0 = 0 を代入して 1^2 + 0^2 = 1 を得る。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
             "math.calc.m26_zero_derivative_constant_lemma"
           ],
-          "sympy_check_hint": "simplify(diff(cos(theta+beta)*cos(theta) + sin(theta+beta)*sin(theta), theta)) == 0 and simplify(diff(sin(theta+beta)*cos(theta) - cos(theta+beta)*sin(theta), theta)) == 0"
+          "sympy_check_hint": "cos(theta)**2 + sin(theta)**2 == cos(0)**2 + sin(0)**2"
+        },
+        {
+          "step_id": "s2_u_diff",
+          "order": 7,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "u(\\theta) := \\cos(\\theta+\\beta)\\cos\\theta + \\sin(\\theta+\\beta)\\sin\\theta",
+          "to_latex": "u'(\\theta) = 0",
+          "operation_label": "補助関数 u(\\theta) の導関数の零恒等性の導出",
+          "explanation": "補助関数 u(\\theta) に対して微分の線形性、積の微分法、連鎖律、三角関数の導関数を順に適用し、全項が相殺して u'(\\theta) = 0 となることを示す。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law",
+            "math.calc.chain_rule_1d",
+            "math.calc.m15_product_rule",
+            "math.calc.m31_trig_derivatives",
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": "diff(cos(theta + beta)*cos(theta) + sin(theta + beta)*sin(theta), theta) == 0"
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_u_diff",
+          "from_latex": "u(\\theta) := \\cos(\\theta+\\beta)\\cos\\theta + \\sin(\\theta+\\beta)\\sin\\theta",
+          "to_latex": "u'(\\theta) = \\frac{d}{d\\theta}\\big(\\cos(\\theta+\\beta)\\cos\\theta\\big) + \\frac{d}{d\\theta}\\big(\\sin(\\theta+\\beta)\\sin\\theta\\big)",
+          "operation_label": "微分の線形性の適用",
+          "explanation": "u(\\theta) の定義式に微分の線形性を適用し、2つの積の項それぞれの微分の和へ分解する。",
+          "used_node_ids": [
+            "math.calc.leibniz_derivative_notation_def",
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": "diff(cos(theta + beta)*cos(theta) + sin(theta + beta)*sin(theta), theta) == diff(cos(theta + beta)*cos(theta), theta) + diff(sin(theta + beta)*sin(theta), theta)"
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_u_diff",
+          "from_latex": "u'(\\theta) = \\frac{d}{d\\theta}\\big(\\cos(\\theta+\\beta)\\cos\\theta\\big) + \\frac{d}{d\\theta}\\big(\\sin(\\theta+\\beta)\\sin\\theta\\big)",
+          "to_latex": "u'(\\theta) = \\left(\\frac{d}{d\\theta}\\cos(\\theta+\\beta)\\right)\\cos\\theta + \\cos(\\theta+\\beta)\\frac{d}{d\\theta}(\\cos\\theta) + \\left(\\frac{d}{d\\theta}\\sin(\\theta+\\beta)\\right)\\sin\\theta + \\sin(\\theta+\\beta)\\frac{d}{d\\theta}(\\sin\\theta)",
+          "operation_label": "積の微分法（ライプニッツ則）の適用",
+          "explanation": "第1項 \\cos(\\theta+\\beta)\\cos\\theta と第2項 \\sin(\\theta+\\beta)\\sin\\theta のそれぞれに積の微分法を適用して4つの項へ展開する。",
+          "used_node_ids": [
+            "math.calc.m15_product_rule"
+          ],
+          "sympy_check_hint": "diff(cos(theta + beta)*cos(theta), theta) + diff(sin(theta + beta)*sin(theta), theta) == diff(cos(theta + beta), theta)*cos(theta) + cos(theta + beta)*diff(cos(theta), theta) + diff(sin(theta + beta), theta)*sin(theta) + sin(theta + beta)*diff(sin(theta), theta)"
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_u_diff",
+          "from_latex": "u'(\\theta) = \\left(\\frac{d}{d\\theta}\\cos(\\theta+\\beta)\\right)\\cos\\theta + \\cos(\\theta+\\beta)\\frac{d}{d\\theta}(\\cos\\theta) + \\left(\\frac{d}{d\\theta}\\sin(\\theta+\\beta)\\right)\\sin\\theta + \\sin(\\theta+\\beta)\\frac{d}{d\\theta}(\\sin\\theta)",
+          "to_latex": "u'(\\theta) = -\\sin(\\theta+\\beta)\\cos\\theta - \\cos(\\theta+\\beta)\\sin\\theta + \\cos(\\theta+\\beta)\\sin\\theta + \\sin(\\theta+\\beta)\\cos\\theta",
+          "operation_label": "連鎖律と三角関数の導関数の代入",
+          "explanation": "\\frac{d}{d\\theta}(\\theta+\\beta)=1 に連鎖律と正弦・余弦の導関数を適用し、\\frac{d}{d\\theta}\\cos(\\theta+\\beta)=-\\sin(\\theta+\\beta)、\\frac{d}{d\\theta}\\sin(\\theta+\\beta)=\\cos(\\theta+\\beta) および \\cos\\theta, \\sin\\theta の導関数を代入する。",
+          "used_node_ids": [
+            "math.calc.chain_rule_1d",
+            "math.calc.m31_trig_derivatives"
+          ],
+          "sympy_check_hint": "diff(cos(theta + beta), theta)*cos(theta) + cos(theta + beta)*diff(cos(theta), theta) + diff(sin(theta + beta), theta)*sin(theta) + sin(theta + beta)*diff(sin(theta), theta) == -sin(theta + beta)*cos(theta) - cos(theta + beta)*sin(theta) + cos(theta + beta)*sin(theta) + sin(theta + beta)*cos(theta)"
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_u_diff",
+          "from_latex": "u'(\\theta) = -\\sin(\\theta+\\beta)\\cos\\theta - \\cos(\\theta+\\beta)\\sin\\theta + \\cos(\\theta+\\beta)\\sin\\theta + \\sin(\\theta+\\beta)\\cos\\theta",
+          "to_latex": "u'(\\theta) = 0",
+          "operation_label": "加法交換則と加法逆元による相殺",
+          "explanation": "加法の結合法則と交換法則を用いて -\\sin(\\theta+\\beta)\\cos\\theta + \\sin(\\theta+\\beta)\\cos\\theta および -\\cos(\\theta+\\beta)\\sin\\theta + \\cos(\\theta+\\beta)\\sin\\theta の組を作り、加法逆元の公理により 0 へ簡約する。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity",
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law"
+          ],
+          "sympy_check_hint": "-sin(theta + beta)*cos(theta) - cos(theta + beta)*sin(theta) + cos(theta + beta)*sin(theta) + sin(theta + beta)*cos(theta) == 0"
+        },
+        {
+          "step_id": "s2_v_diff",
+          "order": 12,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "v(\\theta) := \\sin(\\theta+\\beta)\\cos\\theta - \\cos(\\theta+\\beta)\\sin\\theta",
+          "to_latex": "v'(\\theta) = 0",
+          "operation_label": "補助関数 v(\\theta) の導関数の零恒等性の導出",
+          "explanation": "補助関数 v(\\theta) に対して微分の線形性、積の微分法、連鎖律、三角関数の導関数、および分配法則による負符号の展開を順に適用し、v'(\\theta) = 0 を導く。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_distributive_law",
+            "math.calc.chain_rule_1d",
+            "math.calc.m15_product_rule",
+            "math.calc.m31_trig_derivatives",
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": "diff(sin(theta + beta)*cos(theta) - cos(theta + beta)*sin(theta), theta) == 0"
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_v_diff",
+          "from_latex": "v(\\theta) := \\sin(\\theta+\\beta)\\cos\\theta - \\cos(\\theta+\\beta)\\sin\\theta",
+          "to_latex": "v'(\\theta) = \\frac{d}{d\\theta}\\big(\\sin(\\theta+\\beta)\\cos\\theta\\big) - \\frac{d}{d\\theta}\\big(\\cos(\\theta+\\beta)\\sin\\theta\\big)",
+          "operation_label": "微分の線形性の適用",
+          "explanation": "v(\\theta) の定義式に微分の線形性を適用し、差の微分を各項の微分の差として書き表す。",
+          "used_node_ids": [
+            "math.calc.leibniz_derivative_notation_def",
+            "math.calc.m36_derivative_linearity"
+          ],
+          "sympy_check_hint": "diff(sin(theta + beta)*cos(theta) - cos(theta + beta)*sin(theta), theta) == diff(sin(theta + beta)*cos(theta), theta) - diff(cos(theta + beta)*sin(theta), theta)"
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_v_diff",
+          "from_latex": "v'(\\theta) = \\frac{d}{d\\theta}\\big(\\sin(\\theta+\\beta)\\cos\\theta\\big) - \\frac{d}{d\\theta}\\big(\\cos(\\theta+\\beta)\\sin\\theta\\big)",
+          "to_latex": "v'(\\theta) = \\left(\\frac{d}{d\\theta}\\sin(\\theta+\\beta)\\right)\\cos\\theta + \\sin(\\theta+\\beta)\\frac{d}{d\\theta}(\\cos\\theta) - \\left(\\left(\\frac{d}{d\\theta}\\cos(\\theta+\\beta)\\right)\\sin\\theta + \\cos(\\theta+\\beta)\\frac{d}{d\\theta}(\\sin\\theta)\\right)",
+          "operation_label": "積の微分法（ライプニッツ則）の適用",
+          "explanation": "第1項 \\sin(\\theta+\\beta)\\cos\\theta と第2項 \\cos(\\theta+\\beta)\\sin\\theta にそれぞれ積の微分法を適用し、第2項全体の負符号を括弧で保持して展開する。",
+          "used_node_ids": [
+            "math.calc.m15_product_rule"
+          ],
+          "sympy_check_hint": "diff(sin(theta + beta)*cos(theta), theta) - diff(cos(theta + beta)*sin(theta), theta) == diff(sin(theta + beta), theta)*cos(theta) + sin(theta + beta)*diff(cos(theta), theta) - (diff(cos(theta + beta), theta)*sin(theta) + cos(theta + beta)*diff(sin(theta), theta))"
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_v_diff",
+          "from_latex": "v'(\\theta) = \\left(\\frac{d}{d\\theta}\\sin(\\theta+\\beta)\\right)\\cos\\theta + \\sin(\\theta+\\beta)\\frac{d}{d\\theta}(\\cos\\theta) - \\left(\\left(\\frac{d}{d\\theta}\\cos(\\theta+\\beta)\\right)\\sin\\theta + \\cos(\\theta+\\beta)\\frac{d}{d\\theta}(\\sin\\theta)\\right)",
+          "to_latex": "v'(\\theta) = \\cos(\\theta+\\beta)\\cos\\theta - \\sin(\\theta+\\beta)\\sin\\theta - \\big(-\\sin(\\theta+\\beta)\\sin\\theta + \\cos(\\theta+\\beta)\\cos\\theta\\big)",
+          "operation_label": "連鎖律と三角関数の導関数の代入",
+          "explanation": "連鎖律と正弦・余弦の導関数公式を用いて、\\frac{d}{d\\theta}\\sin(\\theta+\\beta)=\\cos(\\theta+\\beta)、\\frac{d}{d\\theta}\\cos(\\theta+\\beta)=-\\sin(\\theta+\\beta) および \\cos\\theta, \\sin\\theta の導関数を各因子へ代入する。",
+          "used_node_ids": [
+            "math.calc.chain_rule_1d",
+            "math.calc.m31_trig_derivatives"
+          ],
+          "sympy_check_hint": "diff(sin(theta + beta), theta)*cos(theta) + sin(theta + beta)*diff(cos(theta), theta) - (diff(cos(theta + beta), theta)*sin(theta) + cos(theta + beta)*diff(sin(theta), theta)) == cos(theta + beta)*cos(theta) - sin(theta + beta)*sin(theta) - (-sin(theta + beta)*sin(theta) + cos(theta + beta)*cos(theta))"
+        },
+        {
+          "step_id": "s3_3_4",
+          "order": 16,
+          "granularity_level": 3,
+          "parent_step_id": "s2_v_diff",
+          "from_latex": "v'(\\theta) = \\cos(\\theta+\\beta)\\cos\\theta - \\sin(\\theta+\\beta)\\sin\\theta - \\big(-\\sin(\\theta+\\beta)\\sin\\theta + \\cos(\\theta+\\beta)\\cos\\theta\\big)",
+          "to_latex": "v'(\\theta) = \\cos(\\theta+\\beta)\\cos\\theta - \\sin(\\theta+\\beta)\\sin\\theta + \\sin(\\theta+\\beta)\\sin\\theta - \\cos(\\theta+\\beta)\\cos\\theta = 0",
+          "operation_label": "負符号の分配展開と加法逆元による相殺",
+          "explanation": "分配法則により括弧の前の負符号を展開して +\\sin(\\theta+\\beta)\\sin\\theta - \\cos(\\theta+\\beta)\\cos\\theta とし、加法交換則と加法逆元の公理により 0 へ簡約する。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law",
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": "cos(theta + beta)*cos(theta) - sin(theta + beta)*sin(theta) - (-sin(theta + beta)*sin(theta) + cos(theta + beta)*cos(theta)) == 0"
+        },
+        {
+          "step_id": "s2_invariants_eval",
+          "order": 17,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "u'(\\theta) = 0,\\; v'(\\theta) = 0",
+          "to_latex": "u(\\theta) = \\cos\\beta,\\; v(\\theta) = \\sin\\beta",
+          "operation_label": "定数性補題と原点での初期値評価による回転不変量の確定",
+          "explanation": "導関数が恒等的に零であることから u(\\theta) と v(\\theta) に定数性補題を適用し、\\theta = 0 における値 \\cos 0 = 1, \\sin 0 = 0 を代入してそれぞれ \\cos\\beta と \\sin\\beta に等しいことを確定する。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
+            "math.calc.m26_zero_derivative_constant_lemma"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_invariants_eval",
+          "from_latex": "u'(\\theta) = 0,\\; v'(\\theta) = 0",
+          "to_latex": "u(\\theta) = u(0),\\; v(\\theta) = v(0)",
+          "operation_label": "定数性補題の適用",
+          "explanation": "u'(\\theta) = 0 および v'(\\theta) = 0 が実数全体で成り立つため、定数性補題により u(\\theta) と v(\\theta) はそれぞれ \\theta = 0 での値に等しい定数となる。",
+          "used_node_ids": [
+            "math.calc.m26_zero_derivative_constant_lemma"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_invariants_eval",
+          "from_latex": "u(\\theta) = u(0),\\; v(\\theta) = v(0)",
+          "to_latex": "u(\\theta) = \\cos(0+\\beta)\\cos 0 + \\sin(0+\\beta)\\sin 0,\\; v(\\theta) = \\sin(0+\\beta)\\cos 0 - \\cos(0+\\beta)\\sin 0",
+          "operation_label": "定義式への \\theta = 0 の代入",
+          "explanation": "u(\\theta) と v(\\theta) の定義式に \\theta = 0 を代入して u(0) と v(0) を具体的に書き下す。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 20,
+          "granularity_level": 3,
+          "parent_step_id": "s2_invariants_eval",
+          "from_latex": "u(\\theta) = \\cos(0+\\beta)\\cos 0 + \\sin(0+\\beta)\\sin 0,\\; v(\\theta) = \\sin(0+\\beta)\\cos 0 - \\cos(0+\\beta)\\sin 0",
+          "to_latex": "u(\\theta) = \\cos\\beta \\cdot 1 + \\sin\\beta \\cdot 0,\\; v(\\theta) = \\sin\\beta \\cdot 1 - \\cos\\beta \\cdot 0",
+          "operation_label": "加法単位元 0 と初期値 \\cos 0 = 1, \\sin 0 = 0 の代入",
+          "explanation": "加法単位元の公理 0 + \\beta = \\beta および初期値 \\cos 0 = 1, \\sin 0 = 0 を代入する。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_4",
+          "order": 21,
+          "granularity_level": 3,
+          "parent_step_id": "s2_invariants_eval",
+          "from_latex": "u(\\theta) = \\cos\\beta \\cdot 1 + \\sin\\beta \\cdot 0,\\; v(\\theta) = \\sin\\beta \\cdot 1 - \\cos\\beta \\cdot 0",
+          "to_latex": "u(\\theta) = \\cos\\beta,\\; v(\\theta) = \\sin\\beta",
+          "operation_label": "零乗算と加法単位元による簡約",
+          "explanation": "0 との積が 0 であることおよび加法単位元の公理により不要項を消去し、u(\\theta) = \\cos\\beta と v(\\theta) = \\sin\\beta を得る。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": null
         },
         {
           "step_id": "s2_solve_addition",
-          "order": 4,
+          "order": 22,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "u(\\alpha)\\cos\\alpha - v(\\alpha)\\sin\\alpha = \\cos\\beta\\cos\\alpha - \\sin\\beta\\sin\\alpha",
-          "to_latex": "(\\cos^2\\alpha + \\sin^2\\alpha)\\cos(\\alpha+\\beta) = \\cos(\\alpha+\\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta",
-          "operation_label": "連立消去とピタゴラス恒等式による加法定理の確定",
-          "explanation": "\\theta=\\alpha として u(\\alpha)\\cos\\alpha - v(\\alpha)\\sin\\alpha を計算し、すでに導いた \\cos^2\\alpha+\\sin^2\\alpha=1 を適用することで、余弦の加法定理 \\cos(\\alpha+\\beta)=\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta が得られる。",
+          "from_latex": "u(\\alpha) = \\cos(\\alpha+\\beta)\\cos\\alpha + \\sin(\\alpha+\\beta)\\sin\\alpha = \\cos\\beta,\\; v(\\alpha) = \\sin(\\alpha+\\beta)\\cos\\alpha - \\cos(\\alpha+\\beta)\\sin\\alpha = \\sin\\beta",
+          "to_latex": "\\cos^2\\theta + \\sin^2\\theta = 1,\\quad \\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta",
+          "operation_label": "連立消去とピタゴラス恒等式による余弦の加法定理の確定",
+          "explanation": "\\theta = \\alpha において線形結合 u(\\alpha)\\cos\\alpha - v(\\alpha)\\sin\\alpha を作り、分配展開・交差項相殺・共通因数くくり出しを行ったうえでピタゴラス恒等式を代入し、余弦の加法定理を確定する。",
           "used_node_ids": [
-            "math.calc.m26_zero_derivative_constant_lemma"
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law",
+            "math.alg.real_distributive_law",
+            "math.alg.real_multiplication_associativity"
           ],
-          "sympy_check_hint": "expand_trig(cos(alpha + beta))"
+          "sympy_check_hint": "cos(alpha + beta) == cos(alpha)*cos(beta) - sin(alpha)*sin(beta)"
+        },
+        {
+          "step_id": "s3_5_1",
+          "order": 23,
+          "granularity_level": 3,
+          "parent_step_id": "s2_solve_addition",
+          "from_latex": "u(\\alpha) = \\cos(\\alpha+\\beta)\\cos\\alpha + \\sin(\\alpha+\\beta)\\sin\\alpha = \\cos\\beta,\\; v(\\alpha) = \\sin(\\alpha+\\beta)\\cos\\alpha - \\cos(\\alpha+\\beta)\\sin\\alpha = \\sin\\beta",
+          "to_latex": "\\big(\\cos(\\alpha+\\beta)\\cos\\alpha + \\sin(\\alpha+\\beta)\\sin\\alpha\\big)\\cos\\alpha - \\big(\\sin(\\alpha+\\beta)\\cos\\alpha - \\cos(\\alpha+\\beta)\\sin\\alpha\\big)\\sin\\alpha = \\cos\\beta\\cos\\alpha - \\sin\\beta\\sin\\alpha",
+          "operation_label": "線形結合 u(\\alpha)\\cos\\alpha - v(\\alpha)\\sin\\alpha の構成",
+          "explanation": "\\theta = \\alpha における等式 u(\\alpha)=\\cos\\beta の両辺に \\cos\\alpha を掛け、v(\\alpha)=\\sin\\beta の両辺に \\sin\\alpha を掛けて辺々を減じる。",
+          "used_node_ids": [
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": "(cos(alpha + beta)*cos(alpha) + sin(alpha + beta)*sin(alpha))*cos(alpha) - (sin(alpha + beta)*cos(alpha) - cos(alpha + beta)*sin(alpha))*sin(alpha) == cos(beta)*cos(alpha) - sin(beta)*sin(alpha)"
+        },
+        {
+          "step_id": "s3_5_2",
+          "order": 24,
+          "granularity_level": 3,
+          "parent_step_id": "s2_solve_addition",
+          "from_latex": "\\big(\\cos(\\alpha+\\beta)\\cos\\alpha + \\sin(\\alpha+\\beta)\\sin\\alpha\\big)\\cos\\alpha - \\big(\\sin(\\alpha+\\beta)\\cos\\alpha - \\cos(\\alpha+\\beta)\\sin\\alpha\\big)\\sin\\alpha = \\cos\\beta\\cos\\alpha - \\sin\\beta\\sin\\alpha",
+          "to_latex": "\\cos(\\alpha+\\beta)\\cos^2\\alpha + \\sin(\\alpha+\\beta)\\sin\\alpha\\cos\\alpha - \\sin(\\alpha+\\beta)\\cos\\alpha\\sin\\alpha + \\cos(\\alpha+\\beta)\\sin^2\\alpha = \\cos\\beta\\cos\\alpha - \\sin\\beta\\sin\\alpha",
+          "operation_label": "分配法則と乗法結合則による左辺の展開",
+          "explanation": "分配法則および乗法の結合法則を適用して左辺の2つの括弧を展開し、第2括弧内の負符号を正符号へ変換する。",
+          "used_node_ids": [
+            "math.alg.real_distributive_law",
+            "math.alg.real_multiplication_associativity"
+          ],
+          "sympy_check_hint": "(cos(alpha + beta)*cos(alpha) + sin(alpha + beta)*sin(alpha))*cos(alpha) - (sin(alpha + beta)*cos(alpha) - cos(alpha + beta)*sin(alpha))*sin(alpha) == cos(alpha + beta)*cos(alpha)**2 + sin(alpha + beta)*sin(alpha)*cos(alpha) - sin(alpha + beta)*cos(alpha)*sin(alpha) + cos(alpha + beta)*sin(alpha)**2"
+        },
+        {
+          "step_id": "s3_5_3",
+          "order": 25,
+          "granularity_level": 3,
+          "parent_step_id": "s2_solve_addition",
+          "from_latex": "\\cos(\\alpha+\\beta)\\cos^2\\alpha + \\sin(\\alpha+\\beta)\\sin\\alpha\\cos\\alpha - \\sin(\\alpha+\\beta)\\cos\\alpha\\sin\\alpha + \\cos(\\alpha+\\beta)\\sin^2\\alpha = \\cos\\beta\\cos\\alpha - \\sin\\beta\\sin\\alpha",
+          "to_latex": "\\cos(\\alpha+\\beta)(\\cos^2\\alpha + \\sin^2\\alpha) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta",
+          "operation_label": "交差項の相殺・共通因数のくくり出し・乗法交換則の適用",
+          "explanation": "乗法の交換法則により \\sin\\alpha\\cos\\alpha = \\cos\\alpha\\sin\\alpha として中間の2項を加法逆元の公理で相殺し、左辺に残る2項から分配法則の逆向き適用で \\cos(\\alpha+\\beta) をくくり出し、右辺の積の順序も乗法交換則で揃える。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law",
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": "cos(alpha + beta)*cos(alpha)**2 + sin(alpha + beta)*sin(alpha)*cos(alpha) - sin(alpha + beta)*cos(alpha)*sin(alpha) + cos(alpha + beta)*sin(alpha)**2 == cos(alpha + beta)*(cos(alpha)**2 + sin(alpha)**2)"
+        },
+        {
+          "step_id": "s3_5_4",
+          "order": 26,
+          "granularity_level": 3,
+          "parent_step_id": "s2_solve_addition",
+          "from_latex": "\\cos(\\alpha+\\beta)(\\cos^2\\alpha + \\sin^2\\alpha) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta,\\; \\cos^2\\theta + \\sin^2\\theta = 1",
+          "to_latex": "\\cos^2\\theta + \\sin^2\\theta = 1,\\quad \\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta",
+          "operation_label": "ピタゴラス恒等式（\\theta = \\alpha）を代入・導入して結論を確定",
+          "explanation": "導出したピタゴラス恒等式において \\theta = \\alpha とおいた \\cos^2\\alpha + \\sin^2\\alpha = 1 を左辺へ代入し、ピタゴラス恒等式と余弦の加法定理の代表式を確定する。",
+          "used_node_ids": [],
+          "sympy_check_hint": "cos(alpha + beta)*(cos(alpha)**2 + sin(alpha)**2) == cos(alpha + beta)"
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-07T06:19:38.734920+00:00"
     },
     {
       "id": "drv.link_m38_unit_circle_angle_existence",
@@ -21403,8 +21756,10 @@
       ],
       "required_math_node_ids": [],
       "assumptions": [
-        "n \\in \\mathbb{N}",
-        "a_k, b_k, c \\in \\mathbb{R}\\ (k=1,\\dots,n)"
+        "項数 n は自然数（正の整数）である：n \\in \\mathbb{N}",
+        "各項と定数は実数である：a_k, b_k, c \\in \\mathbb{R}\\ (k=1,\\dots,n)",
+        "有限和の再帰的定義：\\sum_{k=1}^{1} x_k := x_1 および \\sum_{k=1}^{m+1} x_k := \\left(\\sum_{k=1}^{m} x_k\\right) + x_{m+1}\\ (m \\in \\mathbb{N})",
+        "自然数 n \\in \\mathbb{N} に関する数学的帰納法の原理および実数の加法・乗法の閉性"
       ],
       "steps": [
         {
@@ -21414,8 +21769,8 @@
           "parent_step_id": null,
           "from_latex": "\\sum_{k=1}^{n} (a_k + b_k),\\quad \\sum_{k=1}^{n} c\\,a_k",
           "to_latex": "\\sum_{k=1}^{n} (a_k + b_k) = \\sum_{k=1}^{n} a_k + \\sum_{k=1}^{n} b_k,\\quad \\sum_{k=1}^{n} c\\,a_k = c \\sum_{k=1}^{n} a_k",
-          "operation_label": "加法・乗法の代数構造の適用",
-          "explanation": "実数の加法に関する交換法則・結合法則により項を並び替えて和を分解し、分配法則により共通因数 c をくくり出すことで有限和の線形性を導出する。",
+          "operation_label": "数学的帰納法と実数体の代数法則による有限和の線形性の導出",
+          "explanation": "有限和の再帰的定義に基づき、n=1 の基底段階を確認した後、n=m+1 の帰納段階において実数の加法の結合法則・交換法則および分配法則を1操作ずつ厳密に適用し、数学的帰納法により線形性2式を導出する。",
           "used_node_ids": [
             "math.alg.real_addition_associativity",
             "math.alg.real_commutative_law",
@@ -21424,14 +21779,116 @@
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_additive_split",
+          "step_id": "s2_1_base_case",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "\\sum_{k=1}^{n} (a_k + b_k) = (a_1 + b_1) + \\dots + (a_n + b_n)",
-          "to_latex": "\\sum_{k=1}^{n} (a_k + b_k) = \\sum_{k=1}^{n} a_k + \\sum_{k=1}^{n} b_k",
-          "operation_label": "和の項別組み替え",
-          "explanation": "実数の加法の結合法則および交換法則を有限回適用して、a_k の総和と b_k の総和に項をグループ化する。",
+          "from_latex": "\\sum_{k=1}^{1} (a_k + b_k),\\quad \\sum_{k=1}^{1} c\\,a_k",
+          "to_latex": "\\sum_{k=1}^{1} (a_k + b_k) = \\sum_{k=1}^{1} a_k + \\sum_{k=1}^{1} b_k,\\quad \\sum_{k=1}^{1} c\\,a_k = c \\sum_{k=1}^{1} a_k",
+          "operation_label": "基底段階（n=1）における加法性と定数倍性の確認",
+          "explanation": "有限和の n=1 における定義を適用し、和の分解および定数倍のくくり出しの双方について基底段階が成り立つことを示す。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_1",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_base_case",
+          "from_latex": "\\sum_{k=1}^{1} (a_k + b_k)",
+          "to_latex": "a_1 + b_1 = \\sum_{k=1}^{1} a_k + \\sum_{k=1}^{1} b_k",
+          "operation_label": "有限和の定義の適用（加法性の基底段階 n=1）",
+          "explanation": "有限和の n=1 における定義 \\sum_{k=1}^{1} x_k = x_1 を左辺と右辺の各項に適用すると、\\sum_{k=1}^{1}(a_k+b_k) = a_1 + b_1 = \\sum_{k=1}^{1} a_k + \\sum_{k=1}^{1} b_k が得られる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_base_case",
+          "from_latex": "\\sum_{k=1}^{1} c\\,a_k",
+          "to_latex": "c\\,a_1 = c \\sum_{k=1}^{1} a_k",
+          "operation_label": "定数倍式の基底段階（n=1）を導入・展開",
+          "explanation": "定数倍の有限和の n=1 の式を導入し、定義 \\sum_{k=1}^{1} x_k = x_1 を適用すると、\\sum_{k=1}^{1} c\\,a_k = c\\,a_1 = c \\sum_{k=1}^{1} a_k が得られる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_2_add_regroup_init",
+          "order": 5,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\sum_{k=1}^{m+1} (a_k + b_k)",
+          "to_latex": "\\sum_{k=1}^{m} a_k + \\left(\\left(\\sum_{k=1}^{m} b_k + a_{m+1}\\right) + b_{m+1}\\right)",
+          "operation_label": "帰納段階（n=m+1）の展開と結合法則による括弧の組み替え",
+          "explanation": "n=m での加法性を仮定し、n=m+1 の和から末項を分離した上で、加法の結合法則を段階的に適用して中央の2項が隣接する形へ変形する。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_add_regroup_init",
+          "from_latex": "\\sum_{k=1}^{m+1} (a_k + b_k)",
+          "to_latex": "\\left(\\sum_{k=1}^{m} (a_k + b_k)\\right) + (a_{m+1} + b_{m+1})",
+          "operation_label": "有限和の再帰的定義を導入・展開",
+          "explanation": "仮定にある有限和の再帰的定義を m+1 項の和に適用し、第 m 項までの総和と第 m+1 項に分離する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 7,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_add_regroup_init",
+          "from_latex": "\\left(\\sum_{k=1}^{m} (a_k + b_k)\\right) + (a_{m+1} + b_{m+1})",
+          "to_latex": "\\left(\\sum_{k=1}^{m} a_k + \\sum_{k=1}^{m} b_k\\right) + (a_{m+1} + b_{m+1})",
+          "operation_label": "帰納法の仮定（n=m での加法性）を代入・導入",
+          "explanation": "帰納法の仮定 \\sum_{k=1}^{m} (a_k + b_k) = \\sum_{k=1}^{m} a_k + \\sum_{k=1}^{m} b_k を第1項へ代入する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_add_regroup_init",
+          "from_latex": "\\left(\\sum_{k=1}^{m} a_k + \\sum_{k=1}^{m} b_k\\right) + (a_{m+1} + b_{m+1})",
+          "to_latex": "\\sum_{k=1}^{m} a_k + \\left(\\sum_{k=1}^{m} b_k + (a_{m+1} + b_{m+1})\\right)",
+          "operation_label": "加法の結合法則の適用（外側括弧の右結合化）",
+          "explanation": "実数の加法の結合法則 (X + Y) + Z = X + (Y + Z) を、X = \\sum_{k=1}^{m} a_k、Y = \\sum_{k=1}^{m} b_k、Z = a_{m+1} + b_{m+1} として適用する。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity"
+          ],
+          "sympy_check_hint": "(Sa + Sb) + (am1 + bm1) == Sa + (Sb + (am1 + bm1))"
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_add_regroup_init",
+          "from_latex": "\\sum_{k=1}^{m} a_k + \\left(\\sum_{k=1}^{m} b_k + (a_{m+1} + b_{m+1})\\right)",
+          "to_latex": "\\sum_{k=1}^{m} a_k + \\left(\\left(\\sum_{k=1}^{m} b_k + a_{m+1}\\right) + b_{m+1}\\right)",
+          "operation_label": "加法の結合法則の適用（内側括弧の左結合化）",
+          "explanation": "内側の和 \\sum_{k=1}^{m} b_k + (a_{m+1} + b_{m+1}) に対し、実数の加法の結合法則 X + (Y + Z) = (X + Y) + Z を1回適用する。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity"
+          ],
+          "sympy_check_hint": "Sa + (Sb + (am1 + bm1)) == Sa + ((Sb + am1) + bm1)"
+        },
+        {
+          "step_id": "s2_3_add_commute_close",
+          "order": 10,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\sum_{k=1}^{m} a_k + \\left(\\left(\\sum_{k=1}^{m} b_k + a_{m+1}\\right) + b_{m+1}\\right)",
+          "to_latex": "\\sum_{k=1}^{m+1} a_k + \\sum_{k=1}^{m+1} b_k",
+          "operation_label": "交換法則と結合法則による分離および m+1 次の和への再統合",
+          "explanation": "実数の加法の交換法則で隣接項を入れ替えた後、加法の結合法則を2回適用して a 系列と b 系列を分離し、有限和の定義で m+1 次の総和へ戻す。",
           "used_node_ids": [
             "math.alg.real_addition_associativity",
             "math.alg.real_commutative_law"
@@ -21439,20 +21896,162 @@
           "sympy_check_hint": null
         },
         {
-          "step_id": "s3_distributive_factor",
-          "order": 3,
+          "step_id": "s3_3_1",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_add_commute_close",
+          "from_latex": "\\sum_{k=1}^{m} a_k + \\left(\\left(\\sum_{k=1}^{m} b_k + a_{m+1}\\right) + b_{m+1}\\right)",
+          "to_latex": "\\sum_{k=1}^{m} a_k + \\left(\\left(a_{m+1} + \\sum_{k=1}^{m} b_k\\right) + b_{m+1}\\right)",
+          "operation_label": "加法の交換法則の適用",
+          "explanation": "実数の加法の交換法則 X + Y = Y + X を \\sum_{k=1}^{m} b_k + a_{m+1} に適用し、a_{m+1} + \\sum_{k=1}^{m} b_k に並べ替える。",
+          "used_node_ids": [
+            "math.alg.real_commutative_law"
+          ],
+          "sympy_check_hint": "Sa + ((Sb + am1) + bm1) == Sa + ((am1 + Sb) + bm1)"
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_add_commute_close",
+          "from_latex": "\\sum_{k=1}^{m} a_k + \\left(\\left(a_{m+1} + \\sum_{k=1}^{m} b_k\\right) + b_{m+1}\\right)",
+          "to_latex": "\\sum_{k=1}^{m} a_k + \\left(a_{m+1} + \\left(\\sum_{k=1}^{m} b_k + b_{m+1}\\right)\\right)",
+          "operation_label": "加法の結合法則の適用（b 成分の結合）",
+          "explanation": "内側の和 (a_{m+1} + \\sum_{k=1}^{m} b_k) + b_{m+1} に対し、加法の結合法則 (X + Y) + Z = X + (Y + Z) を適用して b 成分をまとめる。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity"
+          ],
+          "sympy_check_hint": "Sa + ((am1 + Sb) + bm1) == Sa + (am1 + (Sb + bm1))"
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_add_commute_close",
+          "from_latex": "\\sum_{k=1}^{m} a_k + \\left(a_{m+1} + \\left(\\sum_{k=1}^{m} b_k + b_{m+1}\\right)\\right)",
+          "to_latex": "\\left(\\sum_{k=1}^{m} a_k + a_{m+1}\\right) + \\left(\\sum_{k=1}^{m} b_k + b_{m+1}\\right)",
+          "operation_label": "加法の結合法則の適用（a 成分の結合）",
+          "explanation": "式全体に対し加法の結合法則 X + (Y + Z) = (X + Y) + Z を X = \\sum_{k=1}^{m} a_k、Y = a_{m+1}、Z = \\sum_{k=1}^{m} b_k + b_{m+1} として適用する。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity"
+          ],
+          "sympy_check_hint": "Sa + (am1 + (Sb + bm1)) == (Sa + am1) + (Sb + bm1)"
+        },
+        {
+          "step_id": "s3_3_4",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_add_commute_close",
+          "from_latex": "\\left(\\sum_{k=1}^{m} a_k + a_{m+1}\\right) + \\left(\\sum_{k=1}^{m} b_k + b_{m+1}\\right)",
+          "to_latex": "\\sum_{k=1}^{m+1} a_k + \\sum_{k=1}^{m+1} b_k",
+          "operation_label": "有限和の再帰的定義による統合",
+          "explanation": "有限和の定義 \\left(\\sum_{k=1}^{m} x_k\\right) + x_{m+1} = \\sum_{k=1}^{m+1} x_k を a 系列および b 系列の括弧内に適用して m+1 次の和へ戻す。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4_scalar_induction",
+          "order": 15,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "\\sum_{k=1}^{n} c\\,a_k = c\\,a_1 + \\dots + c\\,a_n",
-          "to_latex": "\\sum_{k=1}^{n} c\\,a_k = c \\sum_{k=1}^{n} a_k",
-          "operation_label": "分配法則の適用",
-          "explanation": "各項の共通因数 c に対し分配法則を繰り返し適用することで、和の外側へ共通因数 c をくくり出す。",
+          "from_latex": "\\sum_{k=1}^{m+1} c\\,a_k",
+          "to_latex": "c \\sum_{k=1}^{m+1} a_k",
+          "operation_label": "帰納段階（n=m+1）における定数倍の分配法則適用",
+          "explanation": "n=m での定数倍性を仮定し、n=m+1 の和から末項を分離した上で、実数の分配法則を1回適用して共通因数 c をくくり出し、m+1 次の和へ統合する。",
           "used_node_ids": [
             "math.alg.real_distributive_law"
           ],
           "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 16,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_scalar_induction",
+          "from_latex": "\\sum_{k=1}^{m+1} c\\,a_k",
+          "to_latex": "\\left(\\sum_{k=1}^{m} c\\,a_k\\right) + c\\,a_{m+1}",
+          "operation_label": "有限和の再帰的定義を導入・展開",
+          "explanation": "定数倍の総和 \\sum_{k=1}^{m+1} c\\,a_k を導入し、有限和の再帰的定義により第 m 項までの和と第 m+1 項に展開する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_scalar_induction",
+          "from_latex": "\\left(\\sum_{k=1}^{m} c\\,a_k\\right) + c\\,a_{m+1}",
+          "to_latex": "c\\left(\\sum_{k=1}^{m} a_k\\right) + c\\,a_{m+1}",
+          "operation_label": "帰納法の仮定（n=m での定数倍性）を代入・導入",
+          "explanation": "帰納法の仮定 \\sum_{k=1}^{m} c\\,a_k = c\\sum_{k=1}^{m} a_k を第1項へ代入する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_scalar_induction",
+          "from_latex": "c\\left(\\sum_{k=1}^{m} a_k\\right) + c\\,a_{m+1}",
+          "to_latex": "c\\left(\\sum_{k=1}^{m} a_k + a_{m+1}\\right)",
+          "operation_label": "実数の分配法則による共通因数 c のくくり出し",
+          "explanation": "実数の分配法則 cX + cY = c(X + Y) を X = \\sum_{k=1}^{m} a_k、Y = a_{m+1} として適用し、共通因数 c を括弧の外側へくくり出す。",
+          "used_node_ids": [
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": "c*Sa + c*am1 == c*(Sa + am1)"
+        },
+        {
+          "step_id": "s3_4_4",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_scalar_induction",
+          "from_latex": "c\\left(\\sum_{k=1}^{m} a_k + a_{m+1}\\right)",
+          "to_latex": "c \\sum_{k=1}^{m+1} a_k",
+          "operation_label": "有限和の再帰的定義による統合",
+          "explanation": "括弧内の和 \\sum_{k=1}^{m} a_k + a_{m+1} に有限和の定義を適用し、\\sum_{k=1}^{m+1} a_k に統合する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_5_induction_conclusion",
+          "order": 20,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\sum_{k=1}^{1} (a_k + b_k) = \\sum_{k=1}^{1} a_k + \\sum_{k=1}^{1} b_k,\\quad \\sum_{k=1}^{m+1} (a_k + b_k) = \\sum_{k=1}^{m+1} a_k + \\sum_{k=1}^{m+1} b_k,\\quad \\sum_{k=1}^{1} c\\,a_k = c \\sum_{k=1}^{1} a_k,\\quad \\sum_{k=1}^{m+1} c\\,a_k = c \\sum_{k=1}^{m+1} a_k",
+          "to_latex": "\\sum_{k=1}^{n} (a_k + b_k) = \\sum_{k=1}^{n} a_k + \\sum_{k=1}^{n} b_k,\\quad \\sum_{k=1}^{n} c\\,a_k = c \\sum_{k=1}^{n} a_k",
+          "operation_label": "数学的帰納法による一般の自然数 n への結論化と統合",
+          "explanation": "加法性と定数倍性のそれぞれについて、基底段階（n=1）と帰納段階（n=m から n=m+1 への継承）が示されたため、数学的帰納法によりすべての自然数 n に対して線形性2式が成立することを結論付ける。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_1",
+          "order": 21,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5_induction_conclusion",
+          "from_latex": "\\sum_{k=1}^{1} (a_k + b_k) = \\sum_{k=1}^{1} a_k + \\sum_{k=1}^{1} b_k,\\quad \\sum_{k=1}^{m+1} (a_k + b_k) = \\sum_{k=1}^{m+1} a_k + \\sum_{k=1}^{m+1} b_k",
+          "to_latex": "\\sum_{k=1}^{n} (a_k + b_k) = \\sum_{k=1}^{n} a_k + \\sum_{k=1}^{n} b_k",
+          "operation_label": "加法性に対する数学的帰納法の適用",
+          "explanation": "基底段階（n=1）と帰納段階（n=m での成立から n=m+1 での成立）より、数学的帰納法の原理を適用してすべての n \\in \\mathbb{N} に対する加法性の等式を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_2",
+          "order": 22,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5_induction_conclusion",
+          "from_latex": "\\sum_{k=1}^{n} (a_k + b_k) = \\sum_{k=1}^{n} a_k + \\sum_{k=1}^{n} b_k,\\quad \\sum_{k=1}^{1} c\\,a_k = c \\sum_{k=1}^{1} a_k,\\quad \\sum_{k=1}^{m+1} c\\,a_k = c \\sum_{k=1}^{m+1} a_k",
+          "to_latex": "\\sum_{k=1}^{n} (a_k + b_k) = \\sum_{k=1}^{n} a_k + \\sum_{k=1}^{n} b_k,\\quad \\sum_{k=1}^{n} c\\,a_k = c \\sum_{k=1}^{n} a_k",
+          "operation_label": "定数倍性の帰納法結論を代入・導入して線形性2式を統合",
+          "explanation": "定数倍性の基底段階（n=1）と帰納段階（n=m+1）にも数学的帰納法を適用してすべての n \\in \\mathbb{N} での成立を確定し、加法性の式と並べて目標の線形性2式を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-07T06:17:21.130720+00:00"
     },
     {
       "id": "drv.link_alg_frac_split",
