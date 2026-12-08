@@ -22065,8 +22065,9 @@
       ],
       "required_math_node_ids": [],
       "assumptions": [
-        "A, B \\in \\mathbb{R}",
-        "h \\in \\mathbb{R}\\setminus\\{0\\}"
+        "A, B \\in \\mathbb{R} (A, B は実数である。)",
+        "h \\in \\mathbb{R}\\setminus\\{0\\} (h は非零の実数である。)",
+        "h \\neq 0 に対して実数の乗法逆元 h^{-1} \\in \\mathbb{R} が一意に存在し、任意の X \\in \\mathbb{R} に対して除算を \\frac{X}{h} := X h^{-1} と定義する。"
       ],
       "steps": [
         {
@@ -22074,10 +22075,10 @@
           "order": 1,
           "granularity_level": 1,
           "parent_step_id": null,
-          "from_latex": "\\frac{A + B}{h},\\quad \\frac{AB}{h}",
+          "from_latex": "\\frac{A + B}{h},\\quad \\frac{AB}{h} (出発式とする。)",
           "to_latex": "\\frac{A + B}{h} = \\frac{A}{h} + \\frac{B}{h},\\quad \\frac{AB}{h} = \\left(\\frac{A}{h}\\right)B = A\\left(\\frac{B}{h}\\right)",
-          "operation_label": "逆元の積表現と体公理の適用",
-          "explanation": "除算を逆元 h^{-1} の乗算として表現し、分配法則および乗法の結合法則・交換法則を適用して各恒等式を導く。",
+          "operation_label": "逆元の積表現と体公理の適用による分数分解則の導出",
+          "explanation": "h \\neq 0 の除算を乗法逆元 h^{-1} の積として書き換え、実数の分配法則・乗法の結合法則・乗法の交換法則を順に適用して和と積の分数分解恒等式を導く。",
           "used_node_ids": [
             "math.alg.real_commutative_law",
             "math.alg.real_distributive_law",
@@ -22086,35 +22087,215 @@
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_distributive_frac",
+          "step_id": "s2_1",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "\\frac{A + B}{h} = (A + B)h^{-1}",
+          "from_latex": "\\frac{A + B}{h}",
           "to_latex": "\\frac{A + B}{h} = \\frac{A}{h} + \\frac{B}{h}",
-          "operation_label": "分配法則の適用",
-          "explanation": "(A + B)h^{-1} に対し分配法則を適用して Ah^{-1} + Bh^{-1} とし、分数表記に戻す。",
+          "operation_label": "分子の和に対する分配法則の適用と分数分解",
+          "explanation": "分数の除算を逆元 h^{-1} の乗算へ変換し、実数の分配法則で展開した後、各項を再び分数表記へ戻す。",
           "used_node_ids": [
             "math.alg.real_distributive_law"
           ],
-          "sympy_check_hint": null
+          "sympy_check_hint": "(A + B)/h == A/h + B/h"
         },
         {
-          "step_id": "s3_associative_frac",
+          "step_id": "s3_1_1",
           "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\frac{A + B}{h}",
+          "to_latex": "\\frac{A + B}{h} = (A + B)h^{-1}",
+          "operation_label": "除算定義による逆元乗算表記への書き換え",
+          "explanation": "h \\neq 0 に対する除算の定義 \\frac{X}{h} := Xh^{-1} を X = A + B に適用する。",
+          "used_node_ids": [],
+          "sympy_check_hint": "(A + B)/h == (A + B)*h**(-1)"
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\frac{A + B}{h} = (A + B)h^{-1}",
+          "to_latex": "\\frac{A + B}{h} = Ah^{-1} + Bh^{-1}",
+          "operation_label": "実数の右分配法則の適用",
+          "explanation": "(a + b)c = ac + bc において a = A, b = B, c = h^{-1} として分配法則を適用する。",
+          "used_node_ids": [
+            "math.alg.real_distributive_law"
+          ],
+          "sympy_check_hint": "(A + B)*h**(-1) == A*h**(-1) + B*h**(-1)"
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\frac{A + B}{h} = Ah^{-1} + Bh^{-1}",
+          "to_latex": "\\frac{A + B}{h} = \\frac{A}{h} + Bh^{-1}",
+          "operation_label": "第1項の分数表記への復元",
+          "explanation": "第1項 Ah^{-1} に除算の定義 Ah^{-1} = \\frac{A}{h} を適用する。",
+          "used_node_ids": [],
+          "sympy_check_hint": "A*h**(-1) + B*h**(-1) == A/h + B*h**(-1)"
+        },
+        {
+          "step_id": "s3_1_4",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\frac{A + B}{h} = \\frac{A}{h} + Bh^{-1}",
+          "to_latex": "\\frac{A + B}{h} = \\frac{A}{h} + \\frac{B}{h}",
+          "operation_label": "第2項の分数表記への復元",
+          "explanation": "第2項 Bh^{-1} に除算の定義 Bh^{-1} = \\frac{B}{h} を適用して和の分解式を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": "A/h + B*h**(-1) == A/h + B/h"
+        },
+        {
+          "step_id": "s2_2",
+          "order": 7,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
+          "from_latex": "\\frac{AB}{h}",
+          "to_latex": "\\frac{AB}{h} = A\\left(\\frac{B}{h}\\right)",
+          "operation_label": "乗法の結合法則による積の右結合分解",
+          "explanation": "\\frac{AB}{h} を (AB)h^{-1} と表し、乗法の結合法則で A(Bh^{-1}) へ組み替えて分数表記へ戻す。",
+          "used_node_ids": [
+            "math.alg.real_multiplication_associativity"
+          ],
+          "sympy_check_hint": "(A*B)/h == A*(B/h)"
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\frac{AB}{h}",
+          "to_latex": "\\frac{AB}{h} = (AB)h^{-1}",
+          "operation_label": "除算定義による逆元乗算表記への書き換え",
+          "explanation": "h \\neq 0 に対する除算の定義 \\frac{X}{h} := Xh^{-1} を X = AB に適用する。",
+          "used_node_ids": [],
+          "sympy_check_hint": "(A*B)/h == (A*B)*h**(-1)"
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
           "from_latex": "\\frac{AB}{h} = (AB)h^{-1}",
-          "to_latex": "\\frac{AB}{h} = \\left(\\frac{A}{h}\\right)B = A\\left(\\frac{B}{h}\\right)",
-          "operation_label": "乗法の結合則と交換則の適用",
-          "explanation": "乗法の結合法則 (AB)h^{-1} = (Ah^{-1})B および交換法則を併せて A(Bh^{-1}) を得る。",
+          "to_latex": "\\frac{AB}{h} = A(Bh^{-1})",
+          "operation_label": "実数の乗法の結合法則の適用",
+          "explanation": "(ab)c = a(bc) において a = A, b = B, c = h^{-1} として積の括弧を右へ組み替える。",
+          "used_node_ids": [
+            "math.alg.real_multiplication_associativity"
+          ],
+          "sympy_check_hint": "(A*B)*h**(-1) == A*(B*h**(-1))"
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\frac{AB}{h} = A(Bh^{-1})",
+          "to_latex": "\\frac{AB}{h} = A\\left(\\frac{B}{h}\\right)",
+          "operation_label": "因子 Bh^{-1} の分数表記への復元",
+          "explanation": "右辺の括弧内 Bh^{-1} に除算の定義 Bh^{-1} = \\frac{B}{h} を適用する。",
+          "used_node_ids": [],
+          "sympy_check_hint": "A*(B*h**(-1)) == A*(B/h)"
+        },
+        {
+          "step_id": "s2_3",
+          "order": 11,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\frac{AB}{h} = A(Bh^{-1})",
+          "to_latex": "\\frac{AB}{h} = \\left(\\frac{A}{h}\\right)B",
+          "operation_label": "交換法則と結合法則による積の左結合分解",
+          "explanation": "前段階で得た中間等式 \\frac{AB}{h} = A(Bh^{-1}) の右辺に対し、乗法の交換法則と結合法則を順に適用して (Ah^{-1})B へ変形し、分数表記へ戻す。",
           "used_node_ids": [
             "math.alg.real_commutative_law",
             "math.alg.real_multiplication_associativity"
           ],
+          "sympy_check_hint": "A*(B*h**(-1)) == (A/h)*B"
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\frac{AB}{h} = A(Bh^{-1})",
+          "to_latex": "\\frac{AB}{h} = A(h^{-1}B)",
+          "operation_label": "実数の乗法の交換法則の適用",
+          "explanation": "ステップ s3_2_2 で導いた等式の右辺の括弧内 Bh^{-1} に対し、ab = ba を a = B, b = h^{-1} として適用する。",
+          "used_node_ids": [
+            "math.alg.real_commutative_law"
+          ],
+          "sympy_check_hint": "A*(B*h**(-1)) == A*(h**(-1)*B)"
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\frac{AB}{h} = A(h^{-1}B)",
+          "to_latex": "\\frac{AB}{h} = (Ah^{-1})B",
+          "operation_label": "実数の乗法の結合法則の適用",
+          "explanation": "a(bc) = (ab)c を a = A, b = h^{-1}, c = B として適用し、積の括弧を左へ組み替える。",
+          "used_node_ids": [
+            "math.alg.real_multiplication_associativity"
+          ],
+          "sympy_check_hint": "A*(h**(-1)*B) == (A*h**(-1))*B"
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\frac{AB}{h} = (Ah^{-1})B",
+          "to_latex": "\\frac{AB}{h} = \\left(\\frac{A}{h}\\right)B",
+          "operation_label": "因子 Ah^{-1} の分数表記への復元",
+          "explanation": "括弧内の Ah^{-1} に除算の定義 Ah^{-1} = \\frac{A}{h} を適用する。",
+          "used_node_ids": [],
+          "sympy_check_hint": "(A*h**(-1))*B == (A/h)*B"
+        },
+        {
+          "step_id": "s2_4",
+          "order": 15,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\frac{AB}{h} = \\left(\\frac{A}{h}\\right)B",
+          "to_latex": "\\frac{A + B}{h} = \\frac{A}{h} + \\frac{B}{h},\\quad \\frac{AB}{h} = \\left(\\frac{A}{h}\\right)B = A\\left(\\frac{B}{h}\\right)",
+          "operation_label": "導出した各恒等式の連結と統合",
+          "explanation": "導出した積の分解等式 2 本を等号で連結し、先に得た和の分解等式と並置して目標恒等式を完成させる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 16,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\frac{AB}{h} = \\left(\\frac{A}{h}\\right)B",
+          "to_latex": "\\frac{AB}{h} = \\left(\\frac{A}{h}\\right)B = A\\left(\\frac{B}{h}\\right)",
+          "operation_label": "導出した積の右結合分解式 A(B/h) を導入・連結",
+          "explanation": "ステップ s3_2_3 で導いた \\frac{AB}{h} = A\\left(\\frac{B}{h}\\right) を等号の推移律により連結する。",
+          "used_node_ids": [],
+          "sympy_check_hint": "(A/h)*B == A*(B/h)"
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\frac{AB}{h} = \\left(\\frac{A}{h}\\right)B = A\\left(\\frac{B}{h}\\right)",
+          "to_latex": "\\frac{A + B}{h} = \\frac{A}{h} + \\frac{B}{h},\\quad \\frac{AB}{h} = \\left(\\frac{A}{h}\\right)B = A\\left(\\frac{B}{h}\\right)",
+          "operation_label": "導出した和の分解等式を導入・並列統合",
+          "explanation": "ステップ s3_1_4 で導いた \\frac{A + B}{h} = \\frac{A}{h} + \\frac{B}{h} を並置して到達目標の代表式を完成させる。",
+          "used_node_ids": [],
           "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-08T13:04:50.209011+00:00"
     },
     {
       "id": "drv.link_alg_frac_cancel",
