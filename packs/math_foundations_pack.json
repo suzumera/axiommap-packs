@@ -22185,10 +22185,16 @@
       "premise_node_ids": [
         "math.alg.real_multiplication_associativity"
       ],
-      "required_math_node_ids": [],
+      "required_math_node_ids": [
+        "math.alg.abs_triangle_multiplicative",
+        "math.alg.abs_value_def"
+      ],
       "assumptions": [
         "A, B \\in \\mathbb{R}",
-        "c \\in \\mathbb{R}\\setminus\\{0\\}"
+        "c \\in \\mathbb{R}\\setminus\\{0\\}",
+        "実数体 \\mathbb{R} には乗法単位元 1（\\forall x \\in \\mathbb{R},\\; 1 \\cdot x = x \\cdot 1 = x）が存在し、任意の非零実数 x \\neq 0 に対して x\\,x^{-1} = x^{-1}\\,x = 1 を満たす乗法逆元 x^{-1} \\in \\mathbb{R} が存在する。",
+        "任意の実数 X \\in \\mathbb{R} と非零実数 y \\in \\mathbb{R}\\setminus\\{0\\} に対して、商を \\frac{X}{y} := X\\,y^{-1} と定義する。",
+        "等式の整合性により、X = Y かつ z \\in \\mathbb{R} ならば Xz = Yz、zX = zY および |X| = |Y| が成り立つ。"
       ],
       "steps": [
         {
@@ -22198,42 +22204,263 @@
           "parent_step_id": null,
           "from_latex": "c \\neq 0 \\land A = B",
           "to_latex": "\\frac{A}{c} = \\frac{B}{c},\\quad \\left|\\frac{A}{c}\\right| = \\frac{|A|}{|c|}",
-          "operation_label": "非零元による除算と絶対値の乗法性の適用",
-          "explanation": "等式の両辺に非零元 c の逆元 c^{-1} を掛けて除算の成立を示し、実数の絶対値が乗法を保つ性質から商の絶対値法則を導く。",
+          "operation_label": "非零実数による両辺除算則と商の絶対値法則の導出",
+          "explanation": "非零実数 c の乗法逆元 c^{-1} を等式 A = B の両辺に乗じて両辺除算則を示し、さらに絶対値の定義・乗法性と実数の乗法結合法則から |c^{-1}| = |c|^{-1} を導いて商の絶対値法則を導出する。",
           "used_node_ids": [
+            "math.alg.abs_triangle_multiplicative",
+            "math.alg.abs_value_def",
             "math.alg.real_multiplication_associativity"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_equality_division",
+          "step_id": "s2_1",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "A = B",
-          "to_latex": "A\\,c^{-1} = B\\,c^{-1} \\iff \\frac{A}{c} = \\frac{B}{c}",
-          "operation_label": "両辺への同一元の乗算",
-          "explanation": "等式の両辺に一意に存在する乗法逆元 c^{-1} を乗じ、分数の記号法に帰着させる。",
+          "from_latex": "c \\neq 0 \\land A = B",
+          "to_latex": "\\frac{A}{c} = \\frac{B}{c}",
+          "operation_label": "乗法逆元の乗算による等式の両辺除算則の導出",
+          "explanation": "c \\neq 0 より存在する乗法逆元 c^{-1} を等式 A = B の両辺に乗じ、商の定義を適用して等式の除算則を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_1",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "c \\neq 0 \\land A = B",
+          "to_latex": "c\\,c^{-1} = 1 \\land A = B",
+          "operation_label": "非零実数に対する乗法逆元の導入",
+          "explanation": "c \\neq 0 であるから、実数の乗法逆元の存在により c\\,c^{-1} = 1 を満たす実数 c^{-1} が存在する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "c\\,c^{-1} = 1 \\land A = B",
+          "to_latex": "A\\,c^{-1} = B\\,c^{-1}",
+          "operation_label": "等式の両辺への乗法逆元の乗算",
+          "explanation": "等式 A = B の両辺に右から同じ実数 c^{-1} を乗じる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "A\\,c^{-1} = B\\,c^{-1}",
+          "to_latex": "\\frac{A}{c} = \\frac{B}{c}",
+          "operation_label": "実数の商の定義の適用",
+          "explanation": "商の定義 X\\,c^{-1} = \\frac{X}{c} を両辺に適用して除算形式に書き換える。",
+          "used_node_ids": [],
+          "sympy_check_hint": "A*c**(-1) == A/c"
+        },
+        {
+          "step_id": "s2_2",
+          "order": 6,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "c\\,c^{-1} = 1",
+          "to_latex": "|c| \\neq 0 \\land |c|\\,|c^{-1}| = 1",
+          "operation_label": "逆数積の絶対値等式と非零性の導出",
+          "explanation": "関係式 c\\,c^{-1} = 1 の両辺に絶対値をとり、絶対値の乗法性と定義を用いて |c|\\,|c^{-1}| = 1 および |c| \\neq 0 を導く。",
+          "used_node_ids": [
+            "math.alg.abs_triangle_multiplicative",
+            "math.alg.abs_value_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 7,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "c\\,c^{-1} = 1",
+          "to_latex": "|c\\,c^{-1}| = |1|",
+          "operation_label": "等式の両辺への絶対値の適用",
+          "explanation": "等式 c\\,c^{-1} = 1 の両辺に対して絶対値写像を適用する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "|c\\,c^{-1}| = |1|",
+          "to_latex": "|c|\\,|c^{-1}| = |1|",
+          "operation_label": "絶対値の乗法性の適用",
+          "explanation": "実数の絶対値の乗法性 |xy| = |x|\\,|y| を左辺の積 c\\,c^{-1} に適用する。",
+          "used_node_ids": [
+            "math.alg.abs_triangle_multiplicative"
+          ],
+          "sympy_check_hint": "Abs(c*(1/c)) == Abs(c)*Abs(1/c)"
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "|c|\\,|c^{-1}| = |1|",
+          "to_latex": "|c|\\,|c^{-1}| = 1",
+          "operation_label": "絶対値の定義による右辺の評価",
+          "explanation": "1 \\ge 0 であるため、実数の絶対値の定義により |1| = 1 に置き換える。",
+          "used_node_ids": [
+            "math.alg.abs_value_def"
+          ],
+          "sympy_check_hint": "Abs(1) == 1"
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "|c|\\,|c^{-1}| = 1",
+          "to_latex": "|c| \\neq 0 \\land |c|\\,|c^{-1}| = 1",
+          "operation_label": "絶対値の定義による非零性の確認",
+          "explanation": "仮に |c| = 0 ならば 0 \\cdot |c^{-1}| = 0 = 1 となり矛盾するため（または c \\neq 0 と絶対値の定義から |c| > 0 であるため）、|c| \\neq 0 が従う。",
+          "used_node_ids": [
+            "math.alg.abs_value_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_3",
+          "order": 11,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "|c| \\neq 0 \\land |c|\\,|c^{-1}| = 1",
+          "to_latex": "|c^{-1}| = |c|^{-1}",
+          "operation_label": "乗法結合法則を用いた逆数の絶対値公式の導出",
+          "explanation": "|c| \\neq 0 により存在する逆元 |c|^{-1} を等式 |c|\\,|c^{-1}| = 1 の両辺に左から掛け、実数の乗法の結合法則を用いて |c^{-1}| = |c|^{-1} を得る。",
           "used_node_ids": [
             "math.alg.real_multiplication_associativity"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s3_abs_quotient",
-          "order": 3,
-          "granularity_level": 2,
-          "parent_step_id": "s1_overview",
-          "from_latex": "\\left|\\frac{A}{c}\\right| = |A \\cdot c^{-1}| = |A| \\cdot |c^{-1}|",
-          "to_latex": "\\left|\\frac{A}{c}\\right| = \\frac{|A|}{|c|}",
-          "operation_label": "絶対値の積・商の等式変形",
-          "explanation": "絶対値の乗法性 |xy| = |x||y| および |c^{-1}| = |c|^{-1} により商の絶対値表示を得る。",
+          "step_id": "s3_3_1",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "|c| \\neq 0 \\land |c|\\,|c^{-1}| = 1",
+          "to_latex": "|c|^{-1}\\big(|c|\\,|c^{-1}|\\big) = |c|^{-1} \\cdot 1",
+          "operation_label": "非零元 |c| の乗法逆元の左乗算",
+          "explanation": "|c| \\neq 0 より乗法逆元 |c|^{-1} が存在するため、等式 |c|\\,|c^{-1}| = 1 の両辺に左から |c|^{-1} を乗じる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "|c|^{-1}\\big(|c|\\,|c^{-1}|\\big) = |c|^{-1} \\cdot 1",
+          "to_latex": "\\big(|c|^{-1}|c|\\big)|c^{-1}| = |c|^{-1} \\cdot 1",
+          "operation_label": "実数の乗法の結合法則の適用",
+          "explanation": "実数の乗法の結合法則 a(bc) = (ab)c を左辺に適用して括弧の結合位置を移す。",
           "used_node_ids": [
             "math.alg.real_multiplication_associativity"
           ],
+          "sympy_check_hint": "(1/Abs(c))*(Abs(c)*Abs(1/c)) == ((1/Abs(c))*Abs(c))*Abs(1/c)"
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\big(|c|^{-1}|c|\\big)|c^{-1}| = |c|^{-1} \\cdot 1",
+          "to_latex": "1 \\cdot |c^{-1}| = |c|^{-1} \\cdot 1",
+          "operation_label": "乗法逆元の積の簡約",
+          "explanation": "乗法逆元の性質 |c|^{-1}|c| = 1 を左辺の括弧内に代入する。",
+          "used_node_ids": [],
+          "sympy_check_hint": "((1/Abs(c))*Abs(c))*Abs(1/c) == 1*Abs(1/c)"
+        },
+        {
+          "step_id": "s3_3_4",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "1 \\cdot |c^{-1}| = |c|^{-1} \\cdot 1",
+          "to_latex": "|c^{-1}| = |c|^{-1}",
+          "operation_label": "乗法単位元による両辺の簡約",
+          "explanation": "乗法単位元 1 の性質 1 \\cdot x = x \\cdot 1 = x を両辺に適用して |c^{-1}| = |c|^{-1} を得る。",
+          "used_node_ids": [],
           "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4",
+          "order": 16,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\frac{A}{c} = A\\,c^{-1}",
+          "to_latex": "\\left|\\frac{A}{c}\\right| = \\frac{|A|}{|c|}",
+          "operation_label": "商の絶対値法則の導出",
+          "explanation": "商の定義式に絶対値を適用し、絶対値の乗法性および前段で導出した |c^{-1}| = |c|^{-1} を順次代入して商の絶対値法則を得る。",
+          "used_node_ids": [
+            "math.alg.abs_triangle_multiplicative"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\frac{A}{c} = A\\,c^{-1}",
+          "to_latex": "\\left|\\frac{A}{c}\\right| = \\left|A\\,c^{-1}\\right|",
+          "operation_label": "商の定義式の両辺への絶対値の適用",
+          "explanation": "商の定義により成り立つ等式 \\frac{A}{c} = A\\,c^{-1} の両辺に絶対値写像を適用する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\left|\\frac{A}{c}\\right| = \\left|A\\,c^{-1}\\right|",
+          "to_latex": "\\left|\\frac{A}{c}\\right| = |A|\\,|c^{-1}|",
+          "operation_label": "絶対値の乗法性の適用",
+          "explanation": "実数の絶対値の乗法性 |xy| = |x|\\,|y| を右辺の積 A\\,c^{-1} に適用する。",
+          "used_node_ids": [
+            "math.alg.abs_triangle_multiplicative"
+          ],
+          "sympy_check_hint": "Abs(A*c**(-1)) == Abs(A)*Abs(c**(-1))"
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\left|\\frac{A}{c}\\right| = |A|\\,|c^{-1}|",
+          "to_latex": "\\left|\\frac{A}{c}\\right| = |A|\\,|c|^{-1}",
+          "operation_label": "逆数の絶対値等式を代入・導入",
+          "explanation": "先のステップで導出した等式 |c^{-1}| = |c|^{-1} を右辺の因子 |c^{-1}| に代入する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_4",
+          "order": 20,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\left|\\frac{A}{c}\\right| = |A|\\,|c|^{-1}",
+          "to_latex": "\\left|\\frac{A}{c}\\right| = \\frac{|A|}{|c|}",
+          "operation_label": "実数の商の定義の適用",
+          "explanation": "|c| \\neq 0 に対して商の定義 X\\,|c|^{-1} = \\frac{X}{|c|} を右辺に適用し、目標の商の絶対値等式を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": "Abs(A)*Abs(c)**(-1) == Abs(A)/Abs(c)"
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-08T11:15:19.942204+00:00"
     },
     {
       "id": "drv.link_int_abs_eq",
@@ -22443,9 +22670,13 @@
         "math.alg.real_additive_identity",
         "math.alg.real_additive_inverse_axiom"
       ],
-      "required_math_node_ids": [],
+      "required_math_node_ids": [
+        "math.alg.real_commutative_law"
+      ],
       "assumptions": [
-        "A, B, C \\in \\mathbb{R}"
+        "A, B, C \\in \\mathbb{R}（任意の実数であり、導出される同値性は任意の実数の組に対して成り立つ）",
+        "実数の減法の定義：任意の x, y \\in \\mathbb{R} に対して x - y := x + (-y)",
+        "等号の公理（対称律と加法に対する合同性）：任意の x, y, z \\in \\mathbb{R} に対して x = y \\iff y = x、および x = y \\implies x + z = y + z"
       ],
       "steps": [
         {
@@ -22454,45 +22685,324 @@
           "granularity_level": 1,
           "parent_step_id": null,
           "from_latex": "A - B = C",
-          "to_latex": "A = B + C",
-          "operation_label": "両辺への同項加算による移項",
-          "explanation": "等式の両辺に B を加算し、加法の結合律と逆元の性質を用いて左辺を A のみとして同値性を示す。",
+          "to_latex": "A - B = C \\iff A = B + C,\\quad A + B = C \\iff A = C - B",
+          "operation_label": "加法逆元の加算と加法の公理群による移項法則の同値導出",
+          "explanation": "等式の両辺への加法逆元（または元の実数）の加算と加法の結合法則・逆元・単位元・交換法則を用いて第1同値性（A - B = C と A = B + C の同値）の両方向を示し、変数置換と対称律により第2同値性（A + B = C と A = C - B の同値）を導く。",
           "used_node_ids": [
             "math.alg.real_addition_associativity",
             "math.alg.real_additive_identity",
-            "math.alg.real_additive_inverse_axiom"
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_add_b_both_sides",
+          "step_id": "s2_1",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
           "from_latex": "A - B = C",
-          "to_latex": "(A - B) + B = C + B",
-          "operation_label": "両辺への B の加算",
-          "explanation": "等式の基本性質により、両辺に同一の実数 B を加える。",
+          "to_latex": "A + ((-B) + B) = C + B",
+          "operation_label": "第1順方向の前半：減法展開・両辺への B 加算・結合律の適用",
+          "explanation": "左辺の減法を加法逆元の和へ書き換え、等式の両辺に B を加えた上で加法の結合法則により括弧を組み替える。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity",
+            "math.alg.real_additive_inverse_axiom"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_1",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "A - B = C",
+          "to_latex": "A + (-B) = C",
+          "operation_label": "左辺への減法の定義の適用",
+          "explanation": "実数の減法の定義 x - y := x + (-y) を左辺に適用し、A - B を A と B の加法逆元 -B との和に書き換える。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_axiom"
+          ],
+          "sympy_check_hint": "A - B == A + (-B)"
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "A + (-B) = C",
+          "to_latex": "(A + (-B)) + B = C + B",
+          "operation_label": "等式の両辺への B の加算",
+          "explanation": "等号の加法に対する合同性（x = y ならば x + z = y + z）を用い、両辺の右側から同じ実数 B を加算する。",
           "used_node_ids": [],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s3_simplify_lhs",
-          "order": 3,
+          "step_id": "s3_1_3",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "(A + (-B)) + B = C + B",
+          "to_latex": "A + ((-B) + B) = C + B",
+          "operation_label": "左辺への加法の結合法則の適用",
+          "explanation": "実数の加法の結合法則 (a + b) + c = a + (b + c) を左辺に適用し、(-B) と B が先に結合するように括弧を付け替える。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity"
+          ],
+          "sympy_check_hint": "(A + (-B)) + B == A + ((-B) + B)"
+        },
+        {
+          "step_id": "s2_2",
+          "order": 6,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "(A + (-B)) + B = C + B",
+          "from_latex": "A + ((-B) + B) = C + B",
           "to_latex": "A = B + C",
-          "operation_label": "結合律と逆元・単位元による簡約",
-          "explanation": "結合律により A + ((-B) + B) = A + 0 = A となり、加法の交換律により右辺は B + C と等しくなる。",
+          "operation_label": "第1順方向の後半：逆元・単位元・交換律による簡約",
+          "explanation": "左辺を逆元公理と単位元公理で A に簡約し、右辺を交換法則で B + C へ整えて順方向 A - B = C ならば A = B + C を得る。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity",
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 7,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "A + ((-B) + B) = C + B",
+          "to_latex": "A + 0 = C + B",
+          "operation_label": "左辺への加法逆元の公理の適用",
+          "explanation": "実数の加法逆元の公理 (-a) + a = 0 を左辺の (-B) + B に適用し、0 に置き換える。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_axiom"
+          ],
+          "sympy_check_hint": "A + ((-B) + B) == A + 0"
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "A + 0 = C + B",
+          "to_latex": "A = C + B",
+          "operation_label": "左辺への加法単位元の公理の適用",
+          "explanation": "実数の加法単位元の公理 a + 0 = a を左辺の A + 0 に適用し、左辺を A に簡約する。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": "A + 0 == A"
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "A = C + B",
+          "to_latex": "A = B + C",
+          "operation_label": "右辺への加法の交換法則の適用",
+          "explanation": "実数の加法の交換法則 a + b = b + a を右辺の C + B に適用し、B + C に書き換えることで順方向 A - B = C ならば A = B + C を得る。",
+          "used_node_ids": [
+            "math.alg.real_commutative_law"
+          ],
+          "sympy_check_hint": "C + B == B + C"
+        },
+        {
+          "step_id": "s2_3",
+          "order": 10,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "A = B + C",
+          "to_latex": "A + (-B) = C + (B + (-B))",
+          "operation_label": "第1逆方向の前半：交換律・両辺への -B 加算・結合律の適用",
+          "explanation": "逆方向を示すため、A = B + C の右辺を交換法則で入れ替えた後、両辺に -B を加算して結合法則で右辺の括弧を組み替える。",
           "used_node_ids": [
             "math.alg.real_addition_associativity",
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.real_commutative_law"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "A = B + C",
+          "to_latex": "A = C + B",
+          "operation_label": "右辺への加法の交換法則の適用",
+          "explanation": "実数の加法の交換法則を右辺の B + C に適用し、C + B に書き換える。",
+          "used_node_ids": [
+            "math.alg.real_commutative_law"
+          ],
+          "sympy_check_hint": "B + C == C + B"
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "A = C + B",
+          "to_latex": "A + (-B) = (C + B) + (-B)",
+          "operation_label": "等式の両辺への -B の加算",
+          "explanation": "加法逆元の公理により存在する -B を、等号の合同性を用いて両辺の右側から加算する。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_axiom"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "A + (-B) = (C + B) + (-B)",
+          "to_latex": "A + (-B) = C + (B + (-B))",
+          "operation_label": "右辺への加法の結合法則の適用",
+          "explanation": "実数の加法の結合法則を右辺の (C + B) + (-B) に適用し、B と -B が結合するように括弧を付け替える。",
+          "used_node_ids": [
+            "math.alg.real_addition_associativity"
+          ],
+          "sympy_check_hint": "(C + B) + (-B) == C + (B + (-B))"
+        },
+        {
+          "step_id": "s2_4",
+          "order": 14,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "A + (-B) = C + (B + (-B))",
+          "to_latex": "A - B = C \\iff A = B + C",
+          "operation_label": "第1逆方向の後半：右辺の簡約と第1同値性の確立",
+          "explanation": "右辺を逆元公理と単位元公理で C に簡約し、左辺を減法の定義で A - B と表して、順方向と合わせた第1同値性を確立する。",
+          "used_node_ids": [
             "math.alg.real_additive_identity",
             "math.alg.real_additive_inverse_axiom"
           ],
           "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "A + (-B) = C + (B + (-B))",
+          "to_latex": "A + (-B) = C + 0",
+          "operation_label": "右辺への加法逆元の公理の適用",
+          "explanation": "実数の加法逆元の公理 a + (-a) = 0 を右辺の B + (-B) に適用し、0 に置き換える。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_axiom"
+          ],
+          "sympy_check_hint": "C + (B + (-B)) == C + 0"
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 16,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "A + (-B) = C + 0",
+          "to_latex": "A + (-B) = C",
+          "operation_label": "右辺への加法単位元の公理の適用",
+          "explanation": "実数の加法単位元の公理 c + 0 = c を右辺の C + 0 に適用し、右辺を C に簡約する。",
+          "used_node_ids": [
+            "math.alg.real_additive_identity"
+          ],
+          "sympy_check_hint": "C + 0 == C"
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "A + (-B) = C",
+          "to_latex": "A - B = C",
+          "operation_label": "左辺への減法の定義の適用",
+          "explanation": "減法の定義 x + (-y) = x - y を左辺に適用し、A = B + C ならば A - B = C を得る。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_axiom"
+          ],
+          "sympy_check_hint": "A + (-B) == A - B"
+        },
+        {
+          "step_id": "s3_4_4",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "A - B = C",
+          "to_latex": "A - B = C \\iff A = B + C",
+          "operation_label": "順方向 A - B = C \\implies A = B + C を導入・統合",
+          "explanation": "s2_1〜s2_2 で導いた順方向（A - B = C ならば A = B + C）を導入し、s2_3〜s3_4_3 の逆方向（A = B + C ならば A - B = C）と統合して第1同値性 A - B = C \\iff A = B + C を確立する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_5",
+          "order": 19,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "A - B = C \\iff A = B + C",
+          "to_latex": "A - B = C \\iff A = B + C,\\quad A + B = C \\iff A = C - B",
+          "operation_label": "変数置換と対称律による第2同値性の導出と結論統合",
+          "explanation": "確立した第1同値性を実数の組 (C, B, A) に適用し、交換法則と等号・同値の対称律により A + B = C \\iff A = C - B を導いて目標の移項法則を得る。",
+          "used_node_ids": [
+            "math.alg.real_commutative_law"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_1",
+          "order": 20,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "A - B = C \\iff A = B + C",
+          "to_latex": "C - B = A \\iff C = B + A",
+          "operation_label": "任意の実数に対する変数置換 (A, B, C) \\mapsto (C, B, A) の代入・導入",
+          "explanation": "第1同値性は任意の実数に対して成り立つため、文字の役割を A \\mapsto C, B \\mapsto B, C \\mapsto A に置き換えた組 (C, B, A) \\in \\mathbb{R}^3 に適用する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_2",
+          "order": 21,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "C - B = A \\iff C = B + A",
+          "to_latex": "C - B = A \\iff C = A + B",
+          "operation_label": "右の等式への加法の交換法則の適用",
+          "explanation": "実数の加法の交換法則 B + A = A + B を右側の等式 C = B + A に適用する。",
+          "used_node_ids": [
+            "math.alg.real_commutative_law"
+          ],
+          "sympy_check_hint": "B + A == A + B"
+        },
+        {
+          "step_id": "s3_5_3",
+          "order": 22,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "C - B = A \\iff C = A + B",
+          "to_latex": "A + B = C \\iff A = C - B",
+          "operation_label": "等号の対称律と同値関係の対称性の適用",
+          "explanation": "等号の対称律（X = Y \\iff Y = X）により C - B = A を A = C - B へ、C = A + B を A + B = C へそれぞれ反転し、さらに同値関係の対称性により左右の命題を入れ替えて第2同値性 A + B = C \\iff A = C - B を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_4",
+          "order": 23,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5",
+          "from_latex": "A + B = C \\iff A = C - B",
+          "to_latex": "A - B = C \\iff A = B + C,\\quad A + B = C \\iff A = C - B",
+          "operation_label": "第1同値性 (A - B = C \\iff A = B + C) を導入・結合",
+          "explanation": "s2_4 で証明した第1同値性 A - B = C \\iff A = B + C を導入して第2同値性と並置し、実数の等式における移項法則の代表式を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-08T11:14:04.715524+00:00"
     },
     {
       "id": "drv.link_m_lim_abs",
