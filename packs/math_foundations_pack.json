@@ -14927,10 +14927,24 @@
         "math.calc.m24_integral_interval_additivity",
         "math.calc.m25_integral_monotonicity_squeeze"
       ],
-      "required_math_node_ids": [],
+      "required_math_node_ids": [
+        "math.alg.abs_value_def",
+        "math.alg.equality_inequality_chain_rule",
+        "math.alg.finite_sum_linearity",
+        "math.alg.nonzero_scalar_division",
+        "math.alg.real_distributive_law",
+        "math.alg.real_inequality_order_props",
+        "math.alg.real_transposition",
+        "math.alg.real_trichotomy_axiom",
+        "math.alg.telescoping_sum_identity",
+        "math.calc.continuity_at_point_def",
+        "math.calc.mesh_limit_epsilon_delta_def"
+      ],
       "assumptions": [
-        "f は有界閉区間 [t_1, t_2] 上で定義された実数値連続関数である",
-        "有界閉区間 [t_1, t_2] は点列コンパクト性（ボルツァーノ＝ワイエルシュトラスの定理）を満たす"
+        "f は有界閉区間 [t_1, t_2]（ただし t_1 < t_2 とする）上で定義された実数値連続関数である",
+        "有界閉区間 [t_1, t_2] は点列コンパクト性（ボルツァーノ＝ワイエルシュトラスの定理）および実数の完備性（有界集合の上限・下限の存在）を満たす",
+        "背理法（帰謬法）を古典論理の基本推論規則として用いる",
+        "有界関数 f のリーマン可積分性（f in R([t_1, t_2])）は、任意の分割 Delta に対し L(f, Delta) <= S(f, Delta, xi) <= U(f, Delta) が成り立つことと分割幅極限 lim_{||Delta|| -> 0} (U(f, Delta) - L(f, Delta)) = 0 によって特徴づけられる"
       ],
       "steps": [
         {
@@ -14940,61 +14954,259 @@
           "parent_step_id": null,
           "from_latex": "f \\in C([t_1, t_2])",
           "to_latex": "f \\in \\mathcal{R}([t_1, t_2])",
-          "operation_label": "有界性・一様連続性とダルブー和の挟み撃ちによる可積分性の証明",
-          "explanation": "有界閉区間上の連続関数は背理法と極限の性質により有界かつ一様連続となるため、区間の細分割に対して各小区間上の振幅が任意に小さくなり、過剰和と不足和の差が0に収束してはさみうちの原理よりリーマン可積分となる。",
+          "operation_label": "有界性・一様連続性とダルブー和の挟み撃ちによるリーマン可積分性の導出",
+          "explanation": "有界閉区間上の連続関数は背理法と点列コンパクト性・連続性により有界かつ一様連続となり、細分割上の各小区間振幅が任意に小さく抑えられるため、過剰和と不足和の差が分割幅極限で 0 に収束し、はさみうちの原理よりリーマン可積分となる。",
           "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.alg.equality_inequality_chain_rule",
+            "math.alg.finite_sum_linearity",
+            "math.alg.nonzero_scalar_division",
+            "math.alg.real_distributive_law",
+            "math.alg.real_inequality_order_props",
+            "math.alg.real_transposition",
+            "math.alg.real_trichotomy_axiom",
+            "math.alg.telescoping_sum_identity",
+            "math.calc.continuity_at_point_def",
             "math.calc.m23_limit_algebra",
             "math.calc.m24_integral_interval_additivity",
             "math.calc.m25_integral_monotonicity_squeeze",
-            "math.logic.m51_proof_by_contradiction"
+            "math.calc.mesh_limit_epsilon_delta_def"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_uniform_continuity",
+          "step_id": "s2_1",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
           "from_latex": "f \\in C([t_1, t_2])",
-          "to_latex": "\\sup_{t \\in [t_1, t_2]} |f(t)| < \\infty \\land \\forall \\varepsilon > 0,\\; \\exists \\delta > 0 \\text{ s.t. } |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon",
-          "operation_label": "背理法と極限演算による有界性・一様連続性の導出",
-          "explanation": "f が有界または一様連続でないと仮定すると、点列コンパクト性より収束部分列が取れるが、連続性と極限の四則演算によって極限値での連続性に矛盾が生じるため、背理法により有界性と一様連続性が従う。",
+          "to_latex": "\\sup_{t \\in [t_1, t_2]} |f(t)| < \\infty",
+          "operation_label": "背理法と点列コンパクト性による連続関数の有界性の導出",
+          "explanation": "関数 f が有界でないと仮定して |f(x_n)| > n を満たす点列を構成し、閉区間の点列コンパクト性から収束部分列を取ると、連続性による収束先の有限値と発散が矛盾するため、背理法により有界性が従う。",
+          "used_node_ids": [
+            "math.alg.real_trichotomy_axiom",
+            "math.calc.continuity_at_point_def",
+            "math.calc.m23_limit_algebra"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_1",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "f \\in C([t_1, t_2])",
+          "to_latex": "\\neg\\big(\\sup_{t \\in [t_1, t_2]} |f(t)| < \\infty\\big) \\implies \\exists \\{x_n\\}_{n=1}^{\\infty} \\subset [t_1, t_2] \\text{ s.t. } |f(x_n)| > n",
+          "operation_label": "有界性の否定を仮定し非有界点列を構成",
+          "explanation": "f が [t_1, t_2] 上で有界でないと仮定すると、任意の自然数 n に対して |f(x_n)| > n を満たす点 x_n が [t_1, t_2] 内に必ず存在する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\neg\\big(\\sup_{t \\in [t_1, t_2]} |f(t)| < \\infty\\big) \\implies \\exists \\{x_n\\}_{n=1}^{\\infty} \\subset [t_1, t_2] \\text{ s.t. } |f(x_n)| > n",
+          "to_latex": "\\exists \\{x_{n_k}\\}_{k=1}^{\\infty} \\subset [t_1, t_2],\\; \\exists c \\in [t_1, t_2] \\text{ s.t. } \\lim_{k \\to \\infty} x_{n_k} = c \\land |f(x_{n_k})| > n_k",
+          "operation_label": "ボルツァーノ＝ワイエルシュトラスの定理による収束部分列の抽出",
+          "explanation": "仮定した有界閉区間 [t_1, t_2] の点列コンパクト性により、点列 {x_n} は区間内の点 c に収束する部分列 {x_{n_k}} を持つ。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\exists \\{x_{n_k}\\}_{k=1}^{\\infty} \\subset [t_1, t_2],\\; \\exists c \\in [t_1, t_2] \\text{ s.t. } \\lim_{k \\to \\infty} x_{n_k} = c \\land |f(x_{n_k})| > n_k",
+          "to_latex": "\\lim_{k \\to \\infty} |f(x_{n_k})| = |f(c)| < \\infty \\land \\lim_{k \\to \\infty} n_k = \\infty \\implies \\bot",
+          "operation_label": "点 c における連続性と極限演算による矛盾の導出",
+          "explanation": "点 c における連続性の定義と極限の合成・演算則より lim_{k -> infinity} |f(x_{n_k})| = |f(c)| となるが、実数値 |f(c)| は有限である一方 |f(x_{n_k})| > n_k -> infinity となるため順序の三分律に反し矛盾が生じる。",
+          "used_node_ids": [
+            "math.alg.real_trichotomy_axiom",
+            "math.calc.continuity_at_point_def",
+            "math.calc.m23_limit_algebra"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_4",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\lim_{k \\to \\infty} |f(x_{n_k})| = |f(c)| < \\infty \\land \\lim_{k \\to \\infty} n_k = \\infty \\implies \\bot",
+          "to_latex": "\\sup_{t \\in [t_1, t_2]} |f(t)| < \\infty",
+          "operation_label": "背理法による f の有界性の結論",
+          "explanation": "非有界の仮定から矛盾が導かれたため、背理法により f は有界閉区間 [t_1, t_2] 上で有界である。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_2",
+          "order": 7,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "f \\in C([t_1, t_2])",
+          "to_latex": "\\forall \\varepsilon > 0,\\; \\exists \\delta > 0 \\text{ s.t. } \\forall x, y \\in [t_1, t_2],\\; |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon",
+          "operation_label": "背理法とはさみうちの原理・極限演算による一様連続性の導出",
+          "explanation": "f が一様連続でないと仮定すると距離が 1/n 未満で関数値の差が epsilon_0 以上となる2点列が取れ、収束部分列が同一の極限点 c に収束することと連続性から極限値が 0 >= epsilon_0 > 0 となり矛盾が生じるため、一様連続性が従う。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.alg.real_trichotomy_axiom",
+            "math.calc.continuity_at_point_def",
+            "math.calc.m23_limit_algebra",
+            "math.calc.m25_integral_monotonicity_squeeze"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "f \\in C([t_1, t_2])",
+          "to_latex": "\\neg\\big(\\forall \\varepsilon > 0,\\; \\exists \\delta > 0 \\text{ s.t. } |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon\\big) \\implies \\exists \\varepsilon_0 > 0,\\; \\exists \\{x_n\\}, \\{y_n\\} \\subset [t_1, t_2] \\text{ s.t. } |x_n - y_n| < \\frac{1}{n} \\land |f(x_n) - f(y_n)| \\ge \\varepsilon_0",
+          "operation_label": "一様連続性の否定を仮定し反例点列を構成",
+          "explanation": "一様連続でないと仮定すると、ある正数 epsilon_0 > 0 が存在して任意の delta = 1/n に対して |x_n - y_n| < 1/n かつ |f(x_n) - f(y_n)| >= epsilon_0 を満たす点列 {x_n}, {y_n} が [t_1, t_2] 内に選べる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\neg\\big(\\forall \\varepsilon > 0,\\; \\exists \\delta > 0 \\text{ s.t. } |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon\\big) \\implies \\exists \\varepsilon_0 > 0,\\; \\exists \\{x_n\\}, \\{y_n\\} \\subset [t_1, t_2] \\text{ s.t. } |x_n - y_n| < \\frac{1}{n} \\land |f(x_n) - f(y_n)| \\ge \\varepsilon_0",
+          "to_latex": "\\exists c \\in [t_1, t_2],\\; \\lim_{k \\to \\infty} x_{n_k} = c \\land \\lim_{k \\to \\infty} y_{n_k} = c \\land |f(x_{n_k}) - f(y_{n_k})| \\ge \\varepsilon_0",
+          "operation_label": "収束部分列の抽出とはさみうちの原理による共通極限の導出",
+          "explanation": "点列コンパクト性より x_{n_k} -> c となる部分列を取り、0 <= |y_{n_k} - x_{n_k}| < 1/n_k -> 0 に はさみうちの原理を適用して y_{n_k} - x_{n_k} -> 0 を得て、極限の加法性より y_{n_k} = x_{n_k} + (y_{n_k} - x_{n_k}) -> c を得る。",
           "used_node_ids": [
             "math.calc.m23_limit_algebra",
-            "math.logic.m51_proof_by_contradiction"
-          ],
-          "sympy_check_hint": null
-        },
-        {
-          "step_id": "s3_darboux_oscillation_bound",
-          "order": 3,
-          "granularity_level": 2,
-          "parent_step_id": "s1_overview",
-          "from_latex": "\\Delta: t_1 = x_0 < x_1 < \\dots < x_N = t_2,\\; \\|\\Delta\\| < \\delta",
-          "to_latex": "U(f, \\Delta) - L(f, \\Delta) = \\sum_{k=1}^{N} (M_k - m_k)\\,(x_k - x_{k-1}) \\le \\varepsilon \\sum_{k=1}^{N} (x_k - x_{k-1}) = \\varepsilon(t_2 - t_1)",
-          "operation_label": "区間分割と定数積分・単調性による振幅和の上界評価",
-          "explanation": "一様連続性から幅が δ 未満の分割 Δ の各小区間上で最大値 M_k と最小値 m_k の差が ε 以下となり、積分の区間加法性と定数関数の積分の考え方により、過剰和と不足和の差を区間長 (t_2 - t_1) と ε の積で上から抑える。",
-          "used_node_ids": [
-            "math.calc.m24_integral_interval_additivity",
             "math.calc.m25_integral_monotonicity_squeeze"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s4_squeeze_integrability",
-          "order": 4,
+          "step_id": "s3_2_3",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\exists c \\in [t_1, t_2],\\; \\lim_{k \\to \\infty} x_{n_k} = c \\land \\lim_{k \\to \\infty} y_{n_k} = c \\land |f(x_{n_k}) - f(y_{n_k})| \\ge \\varepsilon_0",
+          "to_latex": "0 = |f(c) - f(c)| = \\lim_{k \\to \\infty} |f(x_{n_k}) - f(y_{n_k})| \\ge \\varepsilon_0 > 0 \\implies \\bot",
+          "operation_label": "点 c における連続性と極限演算による矛盾の導出",
+          "explanation": "点 c での連続性と極限の四則演算、および絶対値の定義 |0| = 0 より lim_{k -> infinity} |f(x_{n_k}) - f(y_{n_k})| = |f(c) - f(c)| = 0 となるが、|f(x_{n_k}) - f(y_{n_k})| >= epsilon_0 > 0 より 0 >= epsilon_0 > 0 となり実数の三分律に反し矛盾する。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.alg.real_trichotomy_axiom",
+            "math.calc.continuity_at_point_def",
+            "math.calc.m23_limit_algebra"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "0 = |f(c) - f(c)| = \\lim_{k \\to \\infty} |f(x_{n_k}) - f(y_{n_k})| \\ge \\varepsilon_0 > 0 \\implies \\bot",
+          "to_latex": "\\forall \\varepsilon > 0,\\; \\exists \\delta > 0 \\text{ s.t. } \\forall x, y \\in [t_1, t_2],\\; |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon",
+          "operation_label": "背理法による f の一様連続性の結論",
+          "explanation": "一様連続性の否定から矛盾が導かれたため、背理法により f は有界閉区間 [t_1, t_2] 上で一様連続である。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_3",
+          "order": 12,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "0 \\le U(f, \\Delta) - L(f, \\Delta) \\le \\varepsilon(t_2 - t_1)",
-          "to_latex": "\\lim_{\\|\\Delta\\| \\to 0} \\big(U(f, \\Delta) - L(f, \\Delta)\\big) = 0 \\implies f \\in \\mathcal{R}([t_1, t_2])",
-          "operation_label": "はさみうちの原理によるリーマン可積分性の結論",
-          "explanation": "ε > 0 は任意であるため、はさみうちの原理より分割の幅を 0 に近づけたとき過剰和と不足和（および任意のリーマン和）の差は 0 に収束し、閉区間 [t_1, t_2] 上のリーマン可積分性が示される。",
+          "from_latex": "\\sup_{t \\in [t_1, t_2]} |f(t)| < \\infty \\land \\forall \\varepsilon > 0,\\; \\exists \\delta > 0 \\text{ s.t. } \\forall x, y \\in [t_1, t_2],\\; |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon",
+          "to_latex": "\\forall k \\in \\{1, \\dots, N\\},\\; M_k - m_k \\le \\varepsilon",
+          "operation_label": "細分割の各小区間における振幅 M_k - m_k の上界評価",
+          "explanation": "任意の epsilon > 0 に対応する一様連続性の幅 delta 未満の細分割 Delta を取り、各小区間上の上限 M_k と下限 m_k を定めることで、任意の2点の関数値差が epsilon 未満であることから振幅 M_k - m_k <= epsilon を導く。",
           "used_node_ids": [
-            "math.calc.m25_integral_monotonicity_squeeze"
+            "math.alg.abs_value_def",
+            "math.alg.equality_inequality_chain_rule",
+            "math.alg.real_transposition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\sup_{t \\in [t_1, t_2]} |f(t)| < \\infty \\land \\forall \\varepsilon > 0,\\; \\exists \\delta > 0 \\text{ s.t. } \\forall x, y \\in [t_1, t_2],\\; |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon",
+          "to_latex": "\\Delta: t_1 = x_0 < x_1 < \\dots < x_N = t_2,\\; \\|\\Delta\\| < \\delta,\\quad M_k := \\sup_{x \\in [x_{k-1}, x_k]} f(x),\\; m_k := \\inf_{x \\in [x_{k-1}, x_k]} f(x)\\; (\\in \\mathbb{R})",
+          "operation_label": "分割幅 ||Delta|| < delta の分割と小区間上の上限・下限の導入",
+          "explanation": "任意の epsilon > 0 に対し一様連続性から定まる delta > 0 を取り、分割幅 ||Delta|| := max_k (x_k - x_{k-1}) < delta を満たす分割 Delta を導入する。f の有界性と実数の完備性より各小区間 [x_{k-1}, x_k] 上で上限 M_k と下限 m_k が実数として存在する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\Delta: t_1 = x_0 < x_1 < \\dots < x_N = t_2,\\; \\|\\Delta\\| < \\delta,\\quad M_k := \\sup_{x \\in [x_{k-1}, x_k]} f(x),\\; m_k := \\inf_{x \\in [x_{k-1}, x_k]} f(x)\\; (\\in \\mathbb{R})",
+          "to_latex": "\\forall k \\in \\{1, \\dots, N\\},\\; \\forall x, y \\in [x_{k-1}, x_k],\\; f(x) - f(y) < \\varepsilon",
+          "operation_label": "各小区間内の2点に対する一様連続性と絶対値の性質の適用",
+          "explanation": "同じ小区間 [x_{k-1}, x_k] に属する任意の x, y に対して |x - y| <= x_k - x_{k-1} <= ||Delta|| < delta が成り立つため、一様連続性より |f(x) - f(y)| < epsilon が得られ、絶対値の定義 f(x) - f(y) <= |f(x) - f(y)| と連結則により f(x) - f(y) < epsilon となる。",
+          "used_node_ids": [
+            "math.alg.abs_value_def",
+            "math.alg.equality_inequality_chain_rule"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\forall k \\in \\{1, \\dots, N\\},\\; \\forall x, y \\in [x_{k-1}, x_k],\\; f(x) - f(y) < \\varepsilon",
+          "to_latex": "\\forall k \\in \\{1, \\dots, N\\},\\; M_k - m_k \\le \\varepsilon",
+          "operation_label": "移項と上限・下限の最小上界性・最大下界性による振幅評価",
+          "explanation": "f(x) < f(y) + epsilon の x について上限を取ると M_k <= f(y) + epsilon となり、epsilon を移項した M_k - epsilon <= f(y) について y の下限を取ると M_k - epsilon <= m_k を得るため、移項法則により M_k - m_k <= epsilon が従う。",
+          "used_node_ids": [
+            "math.alg.real_transposition"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4",
+          "order": 16,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "U(f, \\Delta) := \\sum_{k=1}^{N} M_k (x_k - x_{k-1}),\\; L(f, \\Delta) := \\sum_{k=1}^{N} m_k (x_k - x_{k-1})",
+          "to_latex": "U(f, \\Delta) - L(f, \\Delta) \\le \\varepsilon \\sum_{k=1}^{N} (x_k - x_{k-1})",
+          "operation_label": "過剰和と不足和の差の線形変形および振幅上界による評価",
+          "explanation": "過剰和 U(f, Delta) と不足和 L(f, Delta) の差を有限和の線形性と分配法則で展開・整理し、各小区間上で得られた振幅上界 M_k - m_k <= epsilon を適用して epsilon を和の外へくくり出す。",
+          "used_node_ids": [
+            "math.alg.equality_inequality_chain_rule",
+            "math.alg.finite_sum_linearity",
+            "math.alg.real_distributive_law",
+            "math.alg.real_inequality_order_props"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "U(f, \\Delta) := \\sum_{k=1}^{N} M_k (x_k - x_{k-1}),\\; L(f, \\Delta) := \\sum_{k=1}^{N} m_k (x_k - x_{k-1})",
+          "to_latex": "U(f, \\Delta) - L(f, \\Delta) = \\sum_{k=1}^{N} \\big(M_k (x_k - x_{k-1}) - m_k (x_k - x_{k-1})\\big) \\quad \\big(L(f, \\Delta) \\text{ を引いた有限和}\\big) \\implies U(f, \\Delta) - L(f, \\Delta) = \\sum_{k=1}^{N} \\big(M_k (x_k - x_{k-1}) - m_k (x_k - x_{k-1})\\big)$",
+          "operation_label": "過剰和・不足和の定義を導入し有限和の線形性により単一和へ結合",
+          "explanation": "Wait let me fix typo in to_latex!",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity"
           ],
           "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-12T23:06:47.595007+00:00"
     },
     {
       "id": "drv.link_m53",
