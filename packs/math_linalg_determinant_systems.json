@@ -362,11 +362,14 @@
         "math.logic.m51_proof_by_contradiction"
       ],
       "required_math_node_ids": [
-        "math.linalg.det02_leibniz_formula",
-        "math.linalg.vs03_linear_independence_span"
+        "math.alg.finite_sum_linearity",
+        "math.alg.gr01_group_axioms"
       ],
       "assumptions": [
-        "A, B は体 F 上の n 次正方行列である。"
+        "n は正の整数（n >= 1）であり、A, B は体 F 上の n 次正方行列である。",
+        "体 F において 1 != 0 であり、任意の非零元 c != 0 は乗法逆元 c^{-1} を持つ。",
+        "単位行列 I_n の列ベクトルは F^n の標準基底 (e_1, ..., e_n) である。",
+        "行列 A に対して線形写像 T_A: F^n -> F^n を T_A(x) := Ax で定め、A が正則（A in GL_n(F)）であることと T_A が全単射であることは同値である。"
       ],
       "steps": [
         {
@@ -374,15 +377,18 @@
           "order": 1,
           "granularity_level": 1,
           "parent_step_id": null,
-          "from_latex": "F(B):=\\det(AB)\\text{ for fixed } A\\in M_n(\\mathbb{F})",
-          "to_latex": "\\det(AB)=\\det(A)\\det(B),\\quad A\\in\\mathrm{GL}_n(\\mathbb{F})\\iff \\det(A)\\neq 0,\\quad \\det(A^{-1})=(\\det A)^{-1}",
-          "operation_label": "Aを固定した交代多重線形形式の正規化と列独立性との同値性",
-          "explanation": "Bの列に関する写像 B -> det(AB) が交代多重線形であることを示して一意性から乗法性を導き、さらに列の線形従属性がdet=0と同値であることから正則性判定を得る。",
+          "from_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n):=\\det(A\\mathbf{b}_1,\\dots,A\\mathbf{b}_n)\\quad (A,B=(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)\\in M_n(\\mathbb{F}))",
+          "to_latex": "\\det(AB)=\\det(A)\\det(B),\\quad A\\in\\mathrm{GL}_n(\\mathbb{F})\\iff \\det(A)\\neq 0,\\quad \\det(A^{-1})=(\\det A)^{-1} ",
+          "operation_label": "左乗算による交代多重線形形式の構成と正則性の同値判定",
+          "explanation": "Aを固定して定めた写像F(B)=det(AB)が交代多重線形であることを示して乗法性det(AB)=det(A)det(B)を導き、さらに乗法性と核・次元定理・基本変形を用いて正則性とdet(A)!=0の同値性および逆行列の行列式を証明する。",
           "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.alg.gr01_group_axioms",
             "math.linalg.det01_alternating_multilinear_def",
             "math.linalg.det03_elementary_row_ops_transpose",
             "math.linalg.vs08_ker_im_subspace_injectivity",
-            "math.linalg.vs10_rank_nullity_theorem"
+            "math.linalg.vs10_rank_nullity_theorem",
+            "math.logic.m51_proof_by_contradiction"
           ],
           "sympy_check_hint": null
         },
@@ -391,48 +397,363 @@
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "AB = (A\\mathbf{b}_1,\\dots,A\\mathbf{b}_n)",
-          "to_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n):=\\det(A\\mathbf{b}_1,\\dots,A\\mathbf{b}_n)\\text{ is alternating and multilinear}",
-          "operation_label": "左乗算による交代多重線形性の保存",
-          "explanation": "行列積 AB の第j列は A b_j であり、b_j に関して線形かつ b_i=b_j なら Ab_i=Ab_j となるため、det の交代多重線形性より F は B の列に関して交代多重線形となる。",
+          "from_latex": "B=(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)\\in M_n(\\mathbb{F})",
+          "to_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n):=\\det(A\\mathbf{b}_1,\\dots,A\\mathbf{b}_n)\\text{ is alternating and multilinear on }\\mathbb{F}^n",
+          "operation_label": "左乗算を合成した写像Fの多重線形性と交代性の証明",
+          "explanation": "行列積ABの第j列がAb_jであることから、左乗算の線形性とdetの多重線形性・交代性を順に適用し、FがBの列に関して多重線形かつ交代的であることを示す。",
           "used_node_ids": [
             "math.linalg.det01_alternating_multilinear_def"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_2_normalize_at_identity",
+          "step_id": "s3_1_1_col_product_def",
           "order": 3,
-          "granularity_level": 2,
-          "parent_step_id": "s1_overview",
-          "from_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n) = F(\\mathbf{e}_1,\\dots,\\mathbf{e}_n)\\det(B)",
-          "to_latex": "\\det(AB)=\\det(AI_n)\\det(B)=\\det(A)\\det(B)",
-          "operation_label": "交代多重線形形式の一意性によるスカラー定数決定",
-          "explanation": "ライプニッツ公式の導出と同様に任意の交代多重線形形式は D(e_1,...,e_n) det(B) に等しいため、B=I_n での値 F(I_n)=det(A) を係数として乗法性 det(AB)=det(A)det(B) が成立する。",
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_fixed_A_multilinear",
+          "from_latex": "B=(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)\\in M_n(\\mathbb{F})",
+          "to_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n):=\\det(AB)=\\det(A\\mathbf{b}_1,\\dots,A\\mathbf{b}_n) ",
+          "operation_label": "行列積の列表示と補助写像Fの定義",
+          "explanation": "行列Bを列ベクトル表示すると積ABの第j列はAとb_jの積Ab_jとなるため、補助写像F(b_1,...,b_n):=det(AB)をdet(Ab_1,...,Ab_n)と書き表す。",
           "used_node_ids": [
-            "math.linalg.det01_alternating_multilinear_def",
-            "math.linalg.det02_leibniz_formula"
+            "math.linalg.det01_alternating_multilinear_def"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_3_invertibility_equivalence",
+          "step_id": "s3_1_2_col_linearity",
           "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_fixed_A_multilinear",
+          "from_latex": "F(\\mathbf{b}_1,\\dots,\\alpha\\mathbf{b}_k+\\beta\\mathbf{b}'_k,\\dots,\\mathbf{b}_n)=\\det(A\\mathbf{b}_1,\\dots,A(\\alpha\\mathbf{b}_k+\\beta\\mathbf{b}'_k),\\dots,A\\mathbf{b}_n) ",
+          "to_latex": "F(\\mathbf{b}_1,\\dots,\\alpha\\mathbf{b}_k+\\beta\\mathbf{b}'_k,\\dots,\\mathbf{b}_n)=\\det(A\\mathbf{b}_1,\\dots,\\alpha A\\mathbf{b}_k+\\beta A\\mathbf{b}'_k,\\dots,A\\mathbf{b}_n) ",
+          "operation_label": "第k列の線形結合を代入・導入し左乗算の線形性を適用",
+          "explanation": "第k列に \\alpha b_k + \\beta b'_k を代入し、行列積の分配則およびスカラー倍の結合則 A(\\alpha b_k + \\beta b'_k) = \\alpha Ab_k + \\beta Ab'_k を第k列に適用する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_3_det_multilinear",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_fixed_A_multilinear",
+          "from_latex": "F(\\mathbf{b}_1,\\dots,\\alpha\\mathbf{b}_k+\\beta\\mathbf{b}'_k,\\dots,\\mathbf{b}_n)=\\det(A\\mathbf{b}_1,\\dots,\\alpha A\\mathbf{b}_k+\\beta A\\mathbf{b}'_k,\\dots,A\\mathbf{b}_n) ",
+          "to_latex": "F(\\mathbf{b}_1,\\dots,\\alpha\\mathbf{b}_k+\\beta\\mathbf{b}'_k,\\dots,\\mathbf{b}_n)=\\alpha F(\\mathbf{b}_1,\\dots,\\mathbf{b}_k,\\dots,\\mathbf{b}_n)+\\beta F(\\mathbf{b}_1,\\dots,\\mathbf{b}'_k,\\dots,\\mathbf{b}_n) ",
+          "operation_label": "行列式の第k列に関する多重線形性の適用",
+          "explanation": "DET01の多重線形性を第k列に適用して \\alpha\\det(...,Ab_k,...) + \\beta\\det(...,Ab'_k,...) に分解し、Fの定義へ書き戻してFの第k列に関する線形性を得る。",
+          "used_node_ids": [
+            "math.linalg.det01_alternating_multilinear_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_4_alternating_prop",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1_fixed_A_multilinear",
+          "from_latex": "\\mathbf{b}_i=\\mathbf{b}_j\\ (i\\neq j)\\implies A\\mathbf{b}_i=A\\mathbf{b}_j",
+          "to_latex": "\\mathbf{b}_i=\\mathbf{b}_j\\ (i\\neq j)\\implies F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)=\\det(A\\mathbf{b}_1,\\dots,A\\mathbf{b}_n)=0",
+          "operation_label": "同一列条件を代入・導入し行列式の交代性を適用",
+          "explanation": "異なる2列が b_i = b_j で一致するとき Ab_i = Ab_j も一致するため、DET01の交代性により det(Ab_1,...,Ab_n) = 0 となり、Fが交代的であることが示される。",
+          "used_node_ids": [
+            "math.linalg.det01_alternating_multilinear_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_2_normalize_and_multiplicativity",
+          "order": 7,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "A\\in\\mathrm{GL}_n(\\mathbb{F}) \\text{ vs. } \\det(A)\\neq 0",
-          "to_latex": "A\\in\\mathrm{GL}_n(\\mathbb{F})\\iff \\det(A)\\neq 0,\\quad \\det(A^{-1})=(\\det A)^{-1}",
-          "operation_label": "乗法性と基底・次元定理による同値性証明",
-          "explanation": "Aが正則なら 1=det(I_n)=det(AA^{-1})=det(A)det(A^{-1}) より det(A)!=0 かつ det(A^{-1})=(det A)^{-1}。逆にAが非正則なら次元定理より列が線形従属となり、ある列を他列の線形結合で表し基本変形で零列を作れるため det(A)=0 となる（対偶・背理法）。",
+          "from_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)=F\\!\\left(\\sum_{i_1=1}^{n}b_{i_1 1}\\mathbf{e}_{i_1},\\dots,\\sum_{i_n=1}^{n}b_{i_n n}\\mathbf{e}_{i_n}\\right) ",
+          "to_latex": "\\det(AB)=\\det(A)\\det(B) ",
+          "operation_label": "標準基底展開と交代性による乗法性の導出",
+          "explanation": "Bの各列を標準基底で展開してFの多重線形性と交代性を適用し、det(B)の同じ展開と比較することでF(B)=F(I_n)det(B)を導き、F(I_n)=det(A)を代入して乗法性を得る。",
           "used_node_ids": [
-            "math.linalg.det03_elementary_row_ops_transpose",
+            "math.alg.finite_sum_linearity",
+            "math.linalg.det01_alternating_multilinear_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1_basis_expansion",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_normalize_and_multiplicativity",
+          "from_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)=F\\!\\left(\\sum_{i_1=1}^{n}b_{i_1 1}\\mathbf{e}_{i_1},\\dots,\\sum_{i_n=1}^{n}b_{i_n n}\\mathbf{e}_{i_n}\\right) ",
+          "to_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)=\\sum_{i_1=1}^{n}\\cdots\\sum_{i_n=1}^{n}b_{i_1 1}\\cdots b_{i_n n}\\,F(\\mathbf{e}_{i_1},\\dots,\\mathbf{e}_{i_n}) ",
+          "operation_label": "標準基底展開に対する多重線形性の反復適用",
+          "explanation": "第1列から第n列まで順にFの多重線形性（DET01）および有限和の線形性を適用し、n重和とスカラー係数積を和の外へ括り出す。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.linalg.det01_alternating_multilinear_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2_alternating_permutation_sign",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_normalize_and_multiplicativity",
+          "from_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)=\\sum_{i_1=1}^{n}\\cdots\\sum_{i_n=1}^{n}b_{i_1 1}\\cdots b_{i_n n}\\,F(\\mathbf{e}_{i_1},\\dots,\\mathbf{e}_{i_n}) ",
+          "to_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)=F(\\mathbf{e}_1,\\dots,\\mathbf{e}_n)\\sum_{\\sigma\\in S_n}\\operatorname{sgn}(\\sigma)\\,b_{\\sigma(1)1}\\cdots b_{\\sigma(n)n} ",
+          "operation_label": "交代性による重複添字の消去と置換符号の括り出し",
+          "explanation": "重複添字の項は交代性で0となり置換\\sigmaのみが残る。またF(...,u+v,...,u+v,...)=0を多重線形性で展開して列交換で符号が反転することからF(e_{\\sigma(1)},...,e_{\\sigma(n)})=sgn(\\sigma)F(e_1,...,e_n)が従い、定数因子F(e_1,...,e_n)を和の外へ括り出す。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.linalg.det01_alternating_multilinear_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3_compare_with_detB",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_normalize_and_multiplicativity",
+          "from_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)=F(\\mathbf{e}_1,\\dots,\\mathbf{e}_n)\\sum_{\\sigma\\in S_n}\\operatorname{sgn}(\\sigma)\\,b_{\\sigma(1)1}\\cdots b_{\\sigma(n)n} ",
+          "to_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)=F(\\mathbf{e}_1,\\dots,\\mathbf{e}_n)\\det(B) ",
+          "operation_label": "行列式の標準基底展開と正規化条件の適用",
+          "explanation": "行列式det自身に対してもBの標準基底展開と交代性の帰結を適用し、DET01の正規化条件 det(e_1,...,e_n)=1 を用いると和の部分が det(B) に等しくなるため、これを置き換える。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.linalg.det01_alternating_multilinear_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_4_substitute_identity",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2_normalize_and_multiplicativity",
+          "from_latex": "F(\\mathbf{b}_1,\\dots,\\mathbf{b}_n)=F(\\mathbf{e}_1,\\dots,\\mathbf{e}_n)\\det(B) ",
+          "to_latex": "\\det(AB)=\\det(A)\\det(B) ",
+          "operation_label": "補助写像Fの定義と単位行列の代入",
+          "explanation": "(e_1,...,e_n)=I_n より F(e_1,...,e_n)=det(AI_n)=det(A) であり、左辺 F(b_1,...,b_n)=det(AB) と合わせて代入することで乗法性 det(AB)=det(A)det(B) を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_3_forward_invertibility_det",
+          "order": 12,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "A\\in\\mathrm{GL}_n(\\mathbb{F})",
+          "to_latex": "\\det(A)\\neq 0\\land\\det(A)\\det(A^{-1})=1",
+          "operation_label": "正則行列の逆行列と乗法性による非零性の導出",
+          "explanation": "Aが正則であるときAA^{-1}=I_nが成り立つため、乗法性と正規化条件det(I_n)=1からdet(A)det(A^{-1})=1を導き、背理法によりdet(A)!=0を得る。",
+          "used_node_ids": [
+            "math.alg.gr01_group_axioms",
+            "math.linalg.det01_alternating_multilinear_def",
+            "math.logic.m51_proof_by_contradiction"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1_inverse_existence",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_forward_invertibility_det",
+          "from_latex": "A\\in\\mathrm{GL}_n(\\mathbb{F})",
+          "to_latex": "AA^{-1}=I_n",
+          "operation_label": "群の逆元公理による逆行列の等式",
+          "explanation": "乗法群 GL_n(F) の定義および群の公理（GRP01）より、A に対して積が単位元 I_n に等しくなる逆行列 A^{-1} in GL_n(F) が存在する。",
+          "used_node_ids": [
+            "math.alg.gr01_group_axioms"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2_apply_multiplicativity",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_forward_invertibility_det",
+          "from_latex": "AA^{-1}=I_n",
+          "to_latex": "\\det(A)\\det(A^{-1})=\\det(I_n) ",
+          "operation_label": "両辺への行列式の適用と乗法性の展開",
+          "explanation": "等式 AA^{-1}=I_n の両辺に行列式を適用し、左辺の det(AA^{-1}) を前段で証明した乗法性により det(A)det(A^{-1}) へ展開する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3_identity_normalization",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_forward_invertibility_det",
+          "from_latex": "\\det(A)\\det(A^{-1})=\\det(I_n) ",
+          "to_latex": "\\det(A)\\det(A^{-1})=1",
+          "operation_label": "単位行列の正規化条件の適用",
+          "explanation": "単位行列 I_n の列は標準基底 (e_1,...,e_n) であるため、DET01の正規化条件 det(I_n)=det(e_1,...,e_n)=1 を右辺に適用する。",
+          "used_node_ids": [
+            "math.linalg.det01_alternating_multilinear_def"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_4_nonzero_det_contradiction",
+          "order": 16,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3_forward_invertibility_det",
+          "from_latex": "\\det(A)\\det(A^{-1})=1",
+          "to_latex": "\\det(A)\\neq 0\\land\\det(A)\\det(A^{-1})=1",
+          "operation_label": "背理法によるdet(A)の非零性の証明",
+          "explanation": "もし det(A)=0 と仮定すると 0*det(A^{-1})=0=1 となり体の公理 1!=0 に矛盾するため、M51（背理法）より det(A)!=0 が従う。",
+          "used_node_ids": [
+            "math.logic.m51_proof_by_contradiction"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4_noninvertible_col_dependence",
+          "order": 17,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "A\\notin\\mathrm{GL}_n(\\mathbb{F}),\\quad T_A(\\mathbf{x}):=A\\mathbf{x}\\ (\\mathbf{x}\\in\\mathbb{F}^n) ",
+          "to_latex": "\\mathbf{a}_k=-\\sum_{j\\neq k}\\frac{x_j}{x_k}\\mathbf{a}_j\\quad (x_k\\neq 0) ",
+          "operation_label": "非正則行列の核の非自明性と列ベクトルの線形従属性",
+          "explanation": "Aが正則でないとき対応する線形写像T_Aは単射でないことを次元定理と核判定定理から示し、非零な核の元からある列を他列の線形結合として表す。",
+          "used_node_ids": [
             "math.linalg.vs08_ker_im_subspace_injectivity",
             "math.linalg.vs10_rank_nullity_theorem",
             "math.logic.m51_proof_by_contradiction"
           ],
           "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1_rank_nullity",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_noninvertible_col_dependence",
+          "from_latex": "A\\notin\\mathrm{GL}_n(\\mathbb{F}),\\quad T_A(\\mathbf{x}):=A\\mathbf{x}\\ (\\mathbf{x}\\in\\mathbb{F}^n) ",
+          "to_latex": "\\dim(\\ker T_A)+\\dim(\\operatorname{Im}T_A)=n",
+          "operation_label": "線形写像T_Aへの次元定理の適用",
+          "explanation": "線形写像 T_A: F^n -> F^n に対して次元定理（VS10）を適用し、核の次元と像の次元の和が定義域 F^n の次元 n に等しいことを得る。",
+          "used_node_ids": [
+            "math.linalg.vs10_rank_nullity_theorem"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2_nontrivial_kernel",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_noninvertible_col_dependence",
+          "from_latex": "\\dim(\\ker T_A)+\\dim(\\operatorname{Im}T_A)=n",
+          "to_latex": "\\ker T_A\\neq\\{\\mathbf{0}\\} ",
+          "operation_label": "背理法と核による単射性判定定理の適用",
+          "explanation": "Aは正則でないためT_Aは全単射ではない。もし ker T_A={0} ならVS08よりT_Aは単射となり、次元定理から dim(Im T_A)=n で全射かつ全単射となって矛盾するため、M51により ker T_A!={0} を得る。",
+          "used_node_ids": [
+            "math.linalg.vs08_ker_im_subspace_injectivity",
+            "math.linalg.vs10_rank_nullity_theorem",
+            "math.logic.m51_proof_by_contradiction"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3_kernel_linear_comb",
+          "order": 20,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_noninvertible_col_dependence",
+          "from_latex": "\\ker T_A\\neq\\{\\mathbf{0}\\} ",
+          "to_latex": "\\exists\\mathbf{x}=(x_1,\\dots,x_n)^\\top\\neq\\mathbf{0},\\quad \\sum_{j=1}^{n}x_j\\mathbf{a}_j=\\mathbf{0} ",
+          "operation_label": "非零核ベクトルの選択と列の線形結合表示",
+          "explanation": "ker T_A!={0} より非零ベクトル x=(x_1,...,x_n)^T in ker T_A を選ぶと Ax=0 であり、行列とベクトルの積 Ax をAの列ベクトル a_j の線形結合として展開する。",
+          "used_node_ids": [
+            "math.linalg.vs08_ker_im_subspace_injectivity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_4_solve_for_column",
+          "order": 21,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4_noninvertible_col_dependence",
+          "from_latex": "\\exists\\mathbf{x}=(x_1,\\dots,x_n)^\\top\\neq\\mathbf{0},\\quad \\sum_{j=1}^{n}x_j\\mathbf{a}_j=\\mathbf{0} ",
+          "to_latex": "\\mathbf{a}_k=-\\sum_{j\\neq k}\\frac{x_j}{x_k}\\mathbf{a}_j\\quad (x_k\\neq 0) ",
+          "operation_label": "非零成分の移項と非零スカラー除算",
+          "explanation": "x!=0 よりある添字kに対して x_k!=0 である。x_k a_k 以外の項を右辺へ移項して x_k a_k = -\\sum_{j!=k} x_j a_j とし、両辺に非零スカラー x_k^{-1} を掛けて a_k を他列の線形結合で表す。",
+          "used_node_ids": [
+            "math.alg.finite_sum_linearity",
+            "math.alg.gr01_group_axioms"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_5_det_zero_and_equivalence",
+          "order": 22,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\mathbf{a}_k=-\\sum_{j\\neq k}\\frac{x_j}{x_k}\\mathbf{a}_j\\quad (x_k\\neq 0) ",
+          "to_latex": "\\det(AB)=\\det(A)\\det(B),\\quad A\\in\\mathrm{GL}_n(\\mathbb{F})\\iff \\det(A)\\neq 0,\\quad \\det(A^{-1})=(\\det A)^{-1} ",
+          "operation_label": "基本変形によるdet(A)=0の証明と正則性同値・逆行列式の確定",
+          "explanation": "転置不変性と行加算基本変形により零列を作ってdet(A)=0を導き、対偶により正則性との同値性を確定させ、さらにdet(A)det(A^{-1})=1から逆行列の行列式を求めて結論を統合する。",
+          "used_node_ids": [
+            "math.alg.gr01_group_axioms",
+            "math.linalg.det01_alternating_multilinear_def",
+            "math.linalg.det03_elementary_row_ops_transpose",
+            "math.logic.m51_proof_by_contradiction"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_1_transpose_and_row_ops",
+          "order": 23,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5_det_zero_and_equivalence",
+          "from_latex": "\\mathbf{a}_k=-\\sum_{j\\neq k}\\frac{x_j}{x_k}\\mathbf{a}_j\\quad (x_k\\neq 0) ",
+          "to_latex": "\\det(A)=\\det(A^\\top)=\\det\\!\\left(\\left(\\prod_{j\\neq k}E_{kj}\\!\\left(\\frac{x_j}{x_k}\\right)\\right)A^\\top\\right) ",
+          "operation_label": "転置不変性と行加算基本変形の反復適用",
+          "explanation": "DET03の転置不変性 det(A)=det(A^T) を適用し、続いてA^Tの第k行に第j行（j!=k）の x_j/x_k 倍を加える行基本変形 E_{kj}(x_j/x_k) を反復適用してもDET03より行列式が不変であることを用いる。",
+          "used_node_ids": [
+            "math.linalg.det03_elementary_row_ops_transpose"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_2_zero_column_vanish",
+          "order": 24,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5_det_zero_and_equivalence",
+          "from_latex": "\\det(A)=\\det(A^\\top)=\\det\\!\\left(\\left(\\prod_{j\\neq k}E_{kj}\\!\\left(\\frac{x_j}{x_k}\\right)\\right)A^\\top\\right) ",
+          "to_latex": "\\det(A)=\\det(\\mathbf{a}_1,\\dots,\\mathbf{0},\\dots,\\mathbf{a}_n)=0",
+          "operation_label": "零列への還元と多重線形性による行列式の消滅",
+          "explanation": "変形後の行列の第k行は a_k^T + \\sum_{j!=k}(x_j/x_k)a_j^T = 0^T となるため、DET03の転置不変性で列に戻すと第k列が 0=0*0 の行列となり、DET01の多重線形性から det(A)=0*det(...)=0 を得る。",
+          "used_node_ids": [
+            "math.linalg.det01_alternating_multilinear_def",
+            "math.linalg.det03_elementary_row_ops_transpose"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_3_contrapositive_equivalence",
+          "order": 25,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5_det_zero_and_equivalence",
+          "from_latex": "(A\\in\\mathrm{GL}_n(\\mathbb{F})\\implies\\det(A)\\neq 0)\\land(A\\notin\\mathrm{GL}_n(\\mathbb{F})\\implies\\det(A)=0) ",
+          "to_latex": "A\\in\\mathrm{GL}_n(\\mathbb{F})\\iff\\det(A)\\neq 0",
+          "operation_label": "前段の順方向結果を導入し対偶により同値性を結合",
+          "explanation": "前段で示した順方向と非正則時の帰結を導入し、A notin GL_n(F) => det(A)=0 の対偶（M51）である det(A)!=0 => A in GL_n(F) をとることで双方向の同値性を確定させる。",
+          "used_node_ids": [
+            "math.logic.m51_proof_by_contradiction"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_5_4_inverse_det_and_combine",
+          "order": 26,
+          "granularity_level": 3,
+          "parent_step_id": "s2_5_det_zero_and_equivalence",
+          "from_latex": "\\det(A)\\det(A^{-1})=1,\\quad\\det(A)\\neq 0,\\quad\\det(AB)=\\det(A)\\det(B),\\quad A\\in\\mathrm{GL}_n(\\mathbb{F})\\iff\\det(A)\\neq 0",
+          "to_latex": "\\det(AB)=\\det(A)\\det(B),\\quad A\\in\\mathrm{GL}_n(\\mathbb{F})\\iff \\det(A)\\neq 0,\\quad \\det(A^{-1})=(\\det A)^{-1} ",
+          "operation_label": "逆元公式の乗算を代入・導入し最終結論を統合",
+          "explanation": "前段で得た det(A)det(A^{-1})=1 および乗法性を導入し、det(A)!=0 の逆元 (det A)^{-1} in F^\\times（GRP01）を両辺に掛けて det(A^{-1})=(det A)^{-1} を導き、3つの結論を並べて目標式を得る。",
+          "used_node_ids": [
+            "math.alg.gr01_group_axioms"
+          ],
+          "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-14T03:12:03.415519+00:00"
     },
     {
       "id": "math.linalg.drv_det06_cofactor_expansion",
