@@ -9753,150 +9753,298 @@
         "math.calc.m02_fundamental_theorem_calc"
       ],
       "required_math_node_ids": [
-        "math.calc.m08_partial_total_diff"
+        "math.alg.real_additive_inverse_axiom",
+        "math.alg.telescoping_sum_identity",
+        "math.calc.continuous_composition_closure",
+        "math.calc.derivative_leibniz_lagrange_equiv",
+        "math.calc.fundamental_theorem_calculus_2",
+        "math.calc.line_surface_domain_additivity",
+        "math.calc.m02d_c1_function_class_def",
+        "math.calc.m13_vector_component_derivative",
+        "math.calc.m52_continuous_function_integrability",
+        "math.calc.m53_continuous_algebra_closure",
+        "math.calc.m54_integral_equality_preservation"
       ],
       "assumptions": [
-        "スカラー場 U(\\mathbf{r}) は領域 \\Omega \\subset \\mathbb{R}^3 上で C^1 級（連続的偏微分可能）であるとする。",
-        "積分経路 C \\subset \\Omega は r_1 から r_2 へ至る区分的に滑らか（区分的 C^1 級）な向き付き曲線 r:[t_1,t_2]\\to\\Omega で与えられる。"
+        "領域 \\Omega \\subset \\mathbb{R}^3 は開集合であり、スカラー場 U(\\mathbf{r}) は \\Omega 上で C^1 級（連続的偏微分可能）である。",
+        "積分経路 C \\subset \\Omega は始点 \\mathbf{r}_1 から終点 \\mathbf{r}_2 へ至る区分的に滑らか（区分的 C^1 級）な向き付き曲線であり、連続なパラメータ表示 \\mathbf{r}: [t_1, t_2] \\to \\Omega によって与えられる。",
+        "区間 [t_1, t_2] の有限分割 t_1 = \\tau_0 < \\tau_1 < \\dots < \\tau_m = t_2 が存在し、各閉部分区間 [\\tau_{k-1}, \\tau_k] 上で \\mathbf{r} は C^1 級であり、境界条件 \\mathbf{r}(t_1) = \\mathbf{r}_1 および \\mathbf{r}(t_2) = \\mathbf{r}_2 を満たす。",
+        "空間座標には定数の正規直交基底 \\{\\mathbf{e}_1, \\mathbf{e}_2, \\mathbf{e}_3\\}（\\mathbf{e}_i \\cdot \\mathbf{e}_j = \\delta_{ij},\\; \\dot{\\mathbf{e}}_i = \\mathbf{0}）を用い、位置ベクトルを \\mathbf{r}(t) = \\sum_{i=1}^3 x_i(t)\\mathbf{e}_i と表す。"
       ],
       "steps": [
         {
-          "step_id": "s1",
+          "step_id": "s1_overview",
           "order": 1,
           "granularity_level": 1,
           "parent_step_id": null,
-          "from_latex": "\\int_{\\mathbf{r}_1}^{\\mathbf{r}_2} \\nabla U \\cdot d\\mathbf{r} = \\int_{C} \\nabla U \\cdot d\\mathbf{r}",
-          "to_latex": "U(\\mathbf{r}_2) - U(\\mathbf{r}_1),\\quad \\oint_{C} \\nabla U \\cdot d\\mathbf{r} = 0",
-          "operation_label": "線積分定理の一括導出（経路独立性を含む）",
-          "explanation": "線積分のパラメータ表示の定義を適用し、勾配の成分表示と内積および多変数連鎖律によって被積分関数を合成関数の時間導関数 (d/dt)U(r(t)) に帰着させ、区分的に滑らかな区間の分割と微積分学の基本定理により始点と終点のポテンシャル差 U(r2)-U(r1) のみに依存することを導く。",
+          "from_latex": "\\int_{C} \\nabla U \\cdot d\\mathbf{r}",
+          "to_latex": "\\int_{\\mathbf{r}_1}^{\\mathbf{r}_2} \\nabla U \\cdot d\\mathbf{r} = U(\\mathbf{r}_2) - U(\\mathbf{r}_1)",
+          "operation_label": "勾配ベクトル場の線積分定理と経路独立性の全体導出",
+          "explanation": "区分的 C^1 級曲線 C を滑らかな部分弧へ分割してパラメータ表示し、勾配と速度の内積を多変数連鎖律により合成関数の時間導関数へ帰着させ、微分積分学の第2基本定理と伸縮和によって始点・終点のポテンシャル差のみに依存することを導く。",
           "used_node_ids": [
-            "math.calc.m02_fundamental_theorem_calc",
+            "math.alg.real_additive_inverse_axiom",
+            "math.alg.telescoping_sum_identity",
+            "math.calc.continuous_composition_closure",
+            "math.calc.derivative_leibniz_lagrange_equiv",
+            "math.calc.fundamental_theorem_calculus_2",
+            "math.calc.line_surface_domain_additivity",
+            "math.calc.m02d_c1_function_class_def",
+            "math.calc.m13_vector_component_derivative",
             "math.calc.m35_multivariable_chain_rule",
-            "math.vec.m27_vector_component_differentiation",
-            "math.vec.m28_dot_product_component_def",
-            "math.vec.m33_gradient_definition",
-            "math.vec.m34_vector_line_integral_def"
+            "math.calc.m52_continuous_function_integrability",
+            "math.calc.m53_continuous_algebra_closure",
+            "math.calc.m54_integral_equality_preservation"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s1_1",
+          "step_id": "s2_1",
           "order": 2,
           "granularity_level": 2,
-          "parent_step_id": "s1",
+          "parent_step_id": "s1_overview",
           "from_latex": "\\int_{C} \\nabla U \\cdot d\\mathbf{r}",
-          "to_latex": "\\int_{t_1}^{t_2} \\nabla U(\\mathbf{r}(t)) \\cdot \\dot{\\mathbf{r}}(t)\\,dt",
-          "operation_label": "曲線のパラメータ表示による線積分の展開",
-          "explanation": "曲線 C を r(t_1)=r_1, r(t_2)=r_2 を満たす区分的 C^1 級パラメータ表示 r(t) で表し、線積分の定義から 1 変数定積分に書き換える。",
+          "to_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\nabla U(\\mathbf{r}(t)) \\cdot \\dot{\\mathbf{r}}(t)\\,dt",
+          "operation_label": "曲線の滑らかな部分区間への分割とパラメータ表示",
+          "explanation": "曲線 C を各部分区間 [\\tau_{k-1}, \\tau_k] 上で C^1 級となる滑らかな部分弧 C_k へ分割し、各 C_k に対して線積分のパラメータ定義を適用する。",
           "used_node_ids": [
-            "math.vec.m34_vector_line_integral_def"
+            "math.calc.line_surface_domain_additivity"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s1_2",
+          "step_id": "s2_2",
           "order": 3,
           "granularity_level": 2,
-          "parent_step_id": "s1",
-          "from_latex": "\\int_{t_1}^{t_2} \\nabla U(\\mathbf{r}(t)) \\cdot \\dot{\\mathbf{r}}(t)\\,dt",
-          "to_latex": "\\int_{t_1}^{t_2} \\frac{d}{dt} U\\big(\\mathbf{r}(t)\\big)\\,dt",
-          "operation_label": "勾配・内積・多変数連鎖律による全導関数化",
-          "explanation": "勾配の成分定義と速度ベクトルの成分表示の内積を計算し、各滑らかな部分区間上で多変数合成微分法則を適用して、被積分関数を (d/dt)U(r(t)) に等置する。",
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\nabla U(\\mathbf{r}(t)) \\cdot \\dot{\\mathbf{r}}(t)\\,dt",
+          "to_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\frac{d}{dt}U\\big(\\mathbf{r}(t)\\big)\\,dt",
+          "operation_label": "成分展開・内積計算・多変数連鎖律による全導関数化",
+          "explanation": "勾配ベクトルと速度ベクトルを正規直交基底で成分表示して内積を積和へ変換し、多変数連鎖律によって被積分関数を合成関数の時間導関数へ書き換える。",
           "used_node_ids": [
+            "math.calc.m13_vector_component_derivative",
             "math.calc.m35_multivariable_chain_rule",
-            "math.vec.m27_vector_component_differentiation",
-            "math.vec.m28_dot_product_component_def",
-            "math.vec.m33_gradient_definition"
+            "math.calc.m54_integral_equality_preservation"
           ],
-          "sympy_check_hint": "sp.diff(U(x(t), y(t), z(t)), t)"
+          "sympy_check_hint": null
         },
         {
-          "step_id": "s1_3",
+          "step_id": "s2_3",
           "order": 4,
           "granularity_level": 2,
-          "parent_step_id": "s1",
-          "from_latex": "\\int_{t_1}^{t_2} \\frac{d}{dt} U\\big(\\mathbf{r}(t)\\big)\\,dt",
-          "to_latex": "U(\\mathbf{r}_2) - U(\\mathbf{r}_1),\\quad \\oint_{C} \\nabla U \\cdot d\\mathbf{r} = 0",
-          "operation_label": "微積分学の基本定理の適用と経路独立性",
-          "explanation": "区分的に滑らかな分割ごとに微積分学の基本定理を適用して畳み込み和（テレスコーピング和）をとることで端点値のみの差 U(r2)-U(r1) を得て、経路独立性および閉曲線での零積分条件を確立する。",
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\frac{d}{dt}U\\big(\\mathbf{r}(t)\\big)\\,dt",
+          "to_latex": "U\\big(\\mathbf{r}(t_2)\\big) - U\\big(\\mathbf{r}(t_1)\\big)",
+          "operation_label": "微積分学の第2基本定理と伸縮和による端点値の導出",
+          "explanation": "各滑らかな部分区間上で合成関数 U\\circ\\mathbf{r} が C^1 級であることを確かめて微分積分学の第2基本定理を適用し、伸縮和によって中間項を相殺する。",
           "used_node_ids": [
-            "math.calc.m02_fundamental_theorem_calc"
+            "math.alg.telescoping_sum_identity",
+            "math.calc.continuous_composition_closure",
+            "math.calc.derivative_leibniz_lagrange_equiv",
+            "math.calc.fundamental_theorem_calculus_2",
+            "math.calc.m02d_c1_function_class_def",
+            "math.calc.m52_continuous_function_integrability",
+            "math.calc.m53_continuous_algebra_closure"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s1_2_1",
+          "step_id": "s2_4",
           "order": 5,
-          "granularity_level": 3,
-          "parent_step_id": "s1_2",
-          "from_latex": "\\nabla U(\\mathbf{r}(t)) \\cdot \\dot{\\mathbf{r}}(t)",
-          "to_latex": "\\left(\\sum_{i=1}^{3} \\frac{\\partial U}{\\partial x_i}\\big(\\mathbf{r}(t)\\big)\\,\\mathbf{e}_i\\right) \\cdot \\left(\\sum_{j=1}^{3} \\dot{x}_j(t)\\,\\mathbf{e}_j\\right)",
-          "operation_label": "勾配ベクトルと接線ベクトルの成分展開",
-          "explanation": "勾配の定義により ∇U を偏導関数の基底展開で表し、ベクトル値関数の成分微分定義により ṙ(t) を成分表示する。",
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "U\\big(\\mathbf{r}(t_2)\\big) - U\\big(\\mathbf{r}(t_1)\\big)",
+          "to_latex": "\\int_{\\mathbf{r}_1}^{\\mathbf{r}_2} \\nabla U \\cdot d\\mathbf{r} = U(\\mathbf{r}_2) - U(\\mathbf{r}_1)",
+          "operation_label": "境界条件の代入と経路独立記法の確定",
+          "explanation": "始点・終点の境界条件を代入し、積分結果が経路 C に依存せず両端点のみで決まることから端点記法による勾配の線積分定理を確定する。",
           "used_node_ids": [
-            "math.vec.m27_vector_component_differentiation",
-            "math.vec.m33_gradient_definition"
+            "math.alg.real_additive_inverse_axiom"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s1_2_2",
+          "step_id": "s3_1_1",
           "order": 6,
           "granularity_level": 3,
-          "parent_step_id": "s1_2",
-          "from_latex": "\\left(\\sum_{i=1}^{3} \\frac{\\partial U}{\\partial x_i}\\big(\\mathbf{r}(t)\\big)\\,\\mathbf{e}_i\\right) \\cdot \\left(\\sum_{j=1}^{3} \\dot{x}_j(t)\\,\\mathbf{e}_j\\right)",
-          "to_latex": "\\sum_{i=1}^{3} \\frac{\\partial U}{\\partial x_i}\\big(\\mathbf{r}(t)\\big)\\,\\dot{x}_i(t)",
-          "operation_label": "正規直交基底における内積の成分計算",
-          "explanation": "デカルト座標の正規直交性および内積の成分定義を用いて、2つのベクトルの内積を対応成分の積和へ簡約する。",
+          "parent_step_id": "s2_1",
+          "from_latex": "\\int_{C} \\nabla U \\cdot d\\mathbf{r}",
+          "to_latex": "\\sum_{k=1}^{m} \\int_{C_k} \\nabla U \\cdot d\\mathbf{r}",
+          "operation_label": "区分的滑らかさに基づく積分経路の分割",
+          "explanation": "分割点 \\tau_0 < \\tau_1 < \\dots < \\tau_m に対応して曲線 C を各々 C^1 級である有限個の滑らかな部分弧 C_k の和集合 \\bigcup_{k=1}^m C_k に分解し、線積分の領域加法性を適用する。",
           "used_node_ids": [
-            "math.vec.m28_dot_product_component_def"
+            "math.calc.line_surface_domain_additivity"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s1_2_3",
+          "step_id": "s3_1_2",
           "order": 7,
           "granularity_level": 3,
-          "parent_step_id": "s1_2",
-          "from_latex": "\\sum_{i=1}^{3} \\frac{\\partial U}{\\partial x_i}\\big(\\mathbf{r}(t)\\big)\\,\\dot{x}_i(t)",
-          "to_latex": "\\frac{d}{dt} U\\big(\\mathbf{r}(t)\\big)",
-          "operation_label": "多変数関数の連鎖律による合成微分への同定",
-          "explanation": "C^1 級関数 U と滑らかな区間上の r(t) に対する多変数合成微分法則を逆向きに適用し、偏微分の積和を合成関数 U(r(t)) の 1 階時間導関数にまとめる。",
-          "used_node_ids": [
-            "math.calc.m08_partial_total_diff",
-            "math.calc.m35_multivariable_chain_rule"
-          ],
+          "parent_step_id": "s2_1",
+          "from_latex": "\\sum_{k=1}^{m} \\int_{C_k} \\nabla U \\cdot d\\mathbf{r}",
+          "to_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\nabla U(\\mathbf{r}(t)) \\cdot \\dot{\\mathbf{r}}(t)\\,dt",
+          "operation_label": "各部分弧への線積分のパラメータ表示の代入",
+          "explanation": "各部分弧 C_k（\\tau_{k-1} \\le t \\le \\tau_k）に対してベクトル場の線積分の定義を \\mathbf{F} = \\nabla U として代入し、1変数定積分の和へ変換する。",
+          "used_node_ids": [],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s1_3_1",
+          "step_id": "s3_2_1",
           "order": 8,
           "granularity_level": 3,
-          "parent_step_id": "s1_3",
-          "from_latex": "\\int_{t_1}^{t_2} \\frac{d}{dt} U\\big(\\mathbf{r}(t)\\big)\\,dt = \\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\frac{d}{dt} U\\big(\\mathbf{r}(t)\\big)\\,dt",
-          "to_latex": "\\sum_{k=1}^{m} \\Big(U\\big(\\mathbf{r}(\\tau_k)\\big) - U\\big(\\mathbf{r}(\\tau_{k-1})\\big)\\Big) = U\\big(\\mathbf{r}(t_2)\\big) - U\\big(\\mathbf{r}(t_1)\\big)",
-          "operation_label": "区分的滑らかな分割上での微積分学の基本定理とテレスコーピング和",
-          "explanation": "r(t) が C^1 級となる各部分区間 [τ_{k-1}, τ_k] (τ_0=t_1, τ_m=t_2) 上で (d/dt)U(r(t)) が連続であることから微積分学の基本定理を適用し、U(r(t)) の連続性により中間項を相殺する。",
+          "parent_step_id": "s2_2",
+          "from_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\nabla U(\\mathbf{r}(t)) \\cdot \\dot{\\mathbf{r}}(t)\\,dt",
+          "to_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\left(\\sum_{i=1}^{3} \\frac{\\partial U}{\\partial x_i}\\big(\\mathbf{r}(t)\\big)\\,\\mathbf{e}_i\\right) \\cdot \\dot{\\mathbf{r}}(t)\\,dt",
+          "operation_label": "勾配ベクトルの成分定義の代入",
+          "explanation": "スカラー場 U の勾配の定義を各点 \\mathbf{r}(t) に適用し、\\nabla U(\\mathbf{r}(t)) を偏導関数と基底ベクトル \\mathbf{e}_i の線形結合に置き換える。",
           "used_node_ids": [
-            "math.calc.m02_fundamental_theorem_calc"
+            "math.calc.m54_integral_equality_preservation"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s1_3_2",
+          "step_id": "s3_2_2",
           "order": 9,
           "granularity_level": 3,
-          "parent_step_id": "s1_3",
-          "from_latex": "U\\big(\\mathbf{r}(t_2)\\big) - U\\big(\\mathbf{r}(t_1)\\big)",
-          "to_latex": "U(\\mathbf{r}_2) - U(\\mathbf{r}_1),\\quad \\oint_{C} \\nabla U \\cdot d\\mathbf{r} = 0",
-          "operation_label": "端点条件の代入とポテンシャル条件の導出",
-          "explanation": "境界条件 r(t_1)=r_1, r(t_2)=r_2 を代入して U(r_2)-U(r_1) を得る。積分値が経路 C の取り方に依存せず端点のみに依存し、特に任意の閉曲線 (r_2=r_1) に沿う周回積分が 0 となるポテンシャル条件が従う。",
+          "parent_step_id": "s2_2",
+          "from_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\left(\\sum_{i=1}^{3} \\frac{\\partial U}{\\partial x_i}\\big(\\mathbf{r}(t)\\big)\\,\\mathbf{e}_i\\right) \\cdot \\dot{\\mathbf{r}}(t)\\,dt",
+          "to_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\left(\\sum_{i=1}^{3} \\frac{\\partial U}{\\partial x_i}\\big(\\mathbf{r}(t)\\big)\\,\\mathbf{e}_i\\right) \\cdot \\left(\\sum_{j=1}^{3} \\dot{x}_j(t)\\,\\mathbf{e}_j\\right)\\,dt",
+          "operation_label": "速度ベクトルの直交基底成分導関数への展開",
+          "explanation": "各区間 [\\tau_{k-1}, \\tau_k] 上で位置ベクトル \\mathbf{r}(t) = \\sum_{j=1}^3 x_j(t)\\mathbf{e}_j の時間導関数を、定数基底 \\dot{\\mathbf{e}}_j = \\mathbf{0} の下で成分導関数の和 \\sum_{j=1}^3 \\dot{x}_j(t)\\mathbf{e}_j として代入する。",
           "used_node_ids": [
-            "math.vec.m34_vector_line_integral_def"
+            "math.calc.m13_vector_component_derivative",
+            "math.calc.m54_integral_equality_preservation"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\left(\\sum_{i=1}^{3} \\frac{\\partial U}{\\partial x_i}\\big(\\mathbf{r}(t)\\big)\\,\\mathbf{e}_i\\right) \\cdot \\left(\\sum_{j=1}^{3} \\dot{x}_j(t)\\,\\mathbf{e}_j\\right)\\,dt",
+          "to_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\left(\\sum_{i=1}^{3} \\frac{\\partial U}{\\partial x_i}\\big(\\mathbf{r}(t)\\big)\\,\\dot{x}_i(t)\\right)\\,dt",
+          "operation_label": "正規直交基底における内積の成分和への簡約",
+          "explanation": "内積の成分定義と基底の正規直交条件 \\mathbf{e}_i \\cdot \\mathbf{e}_j = \\delta_{ij} を用いて、2つの基底展開の内積を i=j の単一和 \\sum_{i=1}^3 (\\partial U / \\partial x_i)(\\mathbf{r}(t))\\dot{x}_i(t) へ簡約する。",
+          "used_node_ids": [
+            "math.calc.m13_vector_component_derivative",
+            "math.calc.m54_integral_equality_preservation"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_4",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\left(\\sum_{i=1}^{3} \\frac{\\partial U}{\\partial x_i}\\big(\\mathbf{r}(t)\\big)\\,\\dot{x}_i(t)\\right)\\,dt",
+          "to_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\frac{d}{dt}U\\big(\\mathbf{r}(t)\\big)\\,dt",
+          "operation_label": "多変数関数の連鎖律による合成関数の時間導関数への同定",
+          "explanation": "U \\in C^1(\\Omega) かつ各部分区間 [\\tau_{k-1}, \\tau_k] 上で \\mathbf{r} \\in C^1 であることから、多変数関数の合成微分法則（曲線に沿う連鎖律）を適用して偏導関数と速度成分の積和を全導関数 (d/dt)U(\\mathbf{r}(t)) へまとめる。",
+          "used_node_ids": [
+            "math.calc.m35_multivariable_chain_rule",
+            "math.calc.m54_integral_equality_preservation"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} \\frac{d}{dt}U\\big(\\mathbf{r}(t)\\big)\\,dt",
+          "to_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} (U \\circ \\mathbf{r})'(t)\\,dt",
+          "operation_label": "合成関数の連続的微分可能性の確認とプライム記法への書換え",
+          "explanation": "各 [\\tau_{k-1}, \\tau_k] 上で連続関数 \\partial_{x_i}U と \\mathbf{r} の合成および \\dot{x}_i との積・和が連続であることより、(U\\circ\\mathbf{r})' \\in C([\\tau_{k-1}, \\tau_k]) かつ U\\circ\\mathbf{r} \\in C^1([\\tau_{k-1}, \\tau_k])（従って被積分関数はリーマン可積分）であることを確認し、導関数のライプニッツ記法をプライム記法へ書き換える。",
+          "used_node_ids": [
+            "math.calc.continuous_composition_closure",
+            "math.calc.derivative_leibniz_lagrange_equiv",
+            "math.calc.m02d_c1_function_class_def",
+            "math.calc.m52_continuous_function_integrability",
+            "math.calc.m53_continuous_algebra_closure"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\sum_{k=1}^{m} \\int_{\\tau_{k-1}}^{\\tau_k} (U \\circ \\mathbf{r})'(t)\\,dt",
+          "to_latex": "\\sum_{k=1}^{m} \\Big(U\\big(\\mathbf{r}(\\tau_k)\\big) - U\\big(\\mathbf{r}(\\tau_{k-1})\\big)\\Big)",
+          "operation_label": "各滑らかな区間への微分積分学の第2基本定理の適用",
+          "explanation": "U\\circ\\mathbf{r} \\in C^1([\\tau_{k-1}, \\tau_k]) かつ (U\\circ\\mathbf{r})' \\in C([\\tau_{k-1}, \\tau_k]) が各部分区間で成立するため、微分積分学の第2基本定理を適用して各定積分を区間両端の値の差で表す。",
+          "used_node_ids": [
+            "math.calc.fundamental_theorem_calculus_2"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\sum_{k=1}^{m} \\Big(U\\big(\\mathbf{r}(\\tau_k)\\big) - U\\big(\\mathbf{r}(\\tau_{k-1})\\big)\\Big)",
+          "to_latex": "U\\big(\\mathbf{r}(\\tau_m)\\big) - U\\big(\\mathbf{r}(\\tau_0)\\big)",
+          "operation_label": "伸縮和による中間項の相殺",
+          "explanation": "\\mathbf{r} と U の連続性により各接続点 \\tau_k での値 U(\\mathbf{r}(\\tau_k)) が隣接区間で一致するため、有限伸縮和（テレスコーピング和）の恒等式を適用して k=1, \\dots, m-1 の中間項をすべて相殺する。",
+          "used_node_ids": [
+            "math.alg.telescoping_sum_identity"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_4",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "U\\big(\\mathbf{r}(\\tau_m)\\big) - U\\big(\\mathbf{r}(\\tau_0)\\big)",
+          "to_latex": "U\\big(\\mathbf{r}(t_2)\\big) - U\\big(\\mathbf{r}(t_1)\\big)",
+          "operation_label": "分割端点 \\tau_0 = t_1 および \\tau_m = t_2 の代入",
+          "explanation": "区間分割の両端点の定義 \\tau_0 = t_1 および \\tau_m = t_2 を代入して、パラメータ区間全体の始点時刻と終点時刻による表現を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 16,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "U\\big(\\mathbf{r}(t_2)\\big) - U\\big(\\mathbf{r}(t_1)\\big)",
+          "to_latex": "U(\\mathbf{r}_2) - U(\\mathbf{r}_1)",
+          "operation_label": "曲線の始点・終点境界条件の代入",
+          "explanation": "曲線の端点条件 \\mathbf{r}(t_1) = \\mathbf{r}_1 および \\mathbf{r}(t_2) = \\mathbf{r}_2 を代入し、積分値を空間上の始点・終点におけるポテンシャル値の差として表す。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "U(\\mathbf{r}_2) - U(\\mathbf{r}_1)",
+          "to_latex": "\\int_{C} \\nabla U \\cdot d\\mathbf{r} = U(\\mathbf{r}_2) - U(\\mathbf{r}_1)",
+          "operation_label": "出発式との等置による線積分公式の結合",
+          "explanation": "これまでの一連の等式変形の結果を出発式 \\int_C \\nabla U \\cdot d\\mathbf{r} と等置し、任意の区分的 C^1 級曲線 C に沿う線積分が経路の形状に依存せず両端点 \\mathbf{r}_1, \\mathbf{r}_2 のみで決まることを確定する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\int_{C} \\nabla U \\cdot d\\mathbf{r} = U(\\mathbf{r}_2) - U(\\mathbf{r}_1)",
+          "to_latex": "\\int_{\\mathbf{r}_1}^{\\mathbf{r}_2} \\nabla U \\cdot d\\mathbf{r} = U(\\mathbf{r}_2) - U(\\mathbf{r}_1)",
+          "operation_label": "経路独立性に基づく端点記法への書換え",
+          "explanation": "線積分の値が経路 C の選択に依存しない（特に \\mathbf{r}_2 = \\mathbf{r}_1 の閉曲線では加法逆元公理により U(\\mathbf{r}_1) - U(\\mathbf{r}_1) = 0 となる）ため、積分範囲を始点・終点のみで記す \\int_{\\mathbf{r}_1}^{\\mathbf{r}_2} \\nabla U \\cdot d\\mathbf{r} へ書き換えて到達目標式を得る。",
+          "used_node_ids": [
+            "math.alg.real_additive_inverse_axiom"
           ],
           "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-16T11:49:23.974317+00:00"
     },
     {
       "id": "deriv.math.ode.m06_linear_ode_2nd.equivalence_rigorous",

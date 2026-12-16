@@ -527,13 +527,13 @@
       "premise_node_ids": [
         "phys.qm.wm03_tdse"
       ],
-      "required_math_node_ids": [
-        "math.calc.m08_partial_total_diff",
-        "math.calc.m15_product_rule"
-      ],
+      "required_math_node_ids": [],
       "assumptions": [
-        "ポテンシャル V(r) は時間 t に陽に依存しない",
-        "解は空間部分と時間部分の積 psi(r,t) = phi(r)T(t) の形で表される"
+        "ポテンシャル V(r,t) は時間 t に陽に依存せず V(r,t) = V(r) と表される",
+        "解は空間部分と時間部分の積 psi(r,t) = phi(r)T(t) の形で表される",
+        "phi(r) は空間座標に関して2回連続微分可能、T(t) は時間 t に関して1回連続微分可能である",
+        "非自明な解を扱うため考察領域において phi(r) != 0 および T(t) != 0 が成り立つ",
+        "変数分離積の任意定数因子は空間関数 phi(r) に吸収できるため、一般性を失わず T(0) = 1 と規格化する"
       ],
       "steps": [
         {
@@ -541,15 +541,11 @@
           "order": 1,
           "granularity_level": 1,
           "parent_step_id": null,
-          "from_latex": "i\\hbar\\frac{\\partial \\psi}{\\partial t} = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\psi,\\quad \\psi(\\mathbf{r},t) = \\phi(\\mathbf{r})T(t)",
+          "from_latex": "i\\hbar\\frac{\\partial \\psi(\\mathbf{r},t)}{\\partial t} = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r},t)\\right)\\psi(\\mathbf{r},t) ",
           "to_latex": "\\psi(\\mathbf{r},t) = \\phi(\\mathbf{r})e^{-iEt/\\hbar},\\qquad \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E\\phi(\\mathbf{r})",
-          "operation_label": "変数分離による定常状態とTISEの導出",
-          "explanation": "時間に依存しないポテンシャルのTDSEに変数分離形を代入し、時間微分方程式を積分して定常位相因子と空間固有値方程式を導く。",
-          "used_node_ids": [
-            "math.calc.m08_partial_total_diff",
-            "math.calc.m15_product_rule",
-            "phys.qm.wm03_tdse"
-          ],
+          "operation_label": "変数分離による定常状態と時間非依存シュレーディンガー方程式の導出",
+          "explanation": "時間に依存しないポテンシャル下の時間依存シュレーディンガー方程式に変数分離仮設を代入し、時間常微分方程式と空間固有値方程式を分離して定常状態の波動関数とTISEを導く。",
+          "used_node_ids": [],
           "sympy_check_hint": null
         },
         {
@@ -557,32 +553,232 @@
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "i\\hbar\\frac{\\partial \\psi}{\\partial t} = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\psi,\\quad \\psi(\\mathbf{r},t) = \\phi(\\mathbf{r})T(t)",
-          "to_latex": "\\frac{i\\hbar}{T(t)}\\frac{dT}{dt} = \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
-          "operation_label": "変数分離定数 E の導入",
-          "explanation": "TDSEに psi = phi(r)T(t) を代入して両辺を phi(r)T(t) で割ると、左辺は t のみ、右辺は r のみの関数となるため共通の定数 E に等しい。",
-          "used_node_ids": [
-            "math.calc.m08_partial_total_diff",
-            "math.calc.m15_product_rule",
-            "phys.qm.wm03_tdse"
-          ],
+          "from_latex": "i\\hbar\\frac{\\partial \\psi(\\mathbf{r},t)}{\\partial t} = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r},t)\\right)\\psi(\\mathbf{r},t) ",
+          "to_latex": "i\\hbar\\phi(\\mathbf{r})\\frac{dT(t)}{dt} = T(t)\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r})",
+          "operation_label": "時間非依存ポテンシャルの適用と変数分離仮設の代入・微分分離",
+          "explanation": "時間非依存性 V(r,t) = V(r) を適用し、変数分離形 psi(r,t) = phi(r)T(t) を代入して時間微分と空間演算子をそれぞれの依存変数のみに作用させる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_1",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "i\\hbar\\frac{\\partial \\psi(\\mathbf{r},t)}{\\partial t} = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r},t)\\right)\\psi(\\mathbf{r},t) ",
+          "to_latex": "i\\hbar\\frac{\\partial \\psi(\\mathbf{r},t)}{\\partial t} = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\psi(\\mathbf{r},t) ",
+          "operation_label": "ポテンシャルの時間非依存条件の適用",
+          "explanation": "ポテンシャルが時間 t に陽に依存しないという仮定 V(r,t) = V(r) を時間依存シュレーディンガー方程式に適用する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "i\\hbar\\frac{\\partial \\psi(\\mathbf{r},t)}{\\partial t} = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\psi(\\mathbf{r},t) ",
+          "to_latex": "i\\hbar\\frac{\\partial}{\\partial t}\\big(\\phi(\\mathbf{r})T(t)\\big) = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\big(\\phi(\\mathbf{r})T(t)\\big) ",
+          "operation_label": "変数分離仮設の代入・導入",
+          "explanation": "波動関数に変数分離形の仮設 psi(r,t) = phi(r)T(t) を代入する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_3",
+          "order": 5,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "i\\hbar\\frac{\\partial}{\\partial t}\\big(\\phi(\\mathbf{r})T(t)\\big) = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\big(\\phi(\\mathbf{r})T(t)\\big) ",
+          "to_latex": "i\\hbar\\phi(\\mathbf{r})\\frac{dT(t)}{dt} = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\big(\\phi(\\mathbf{r})T(t)\\big) ",
+          "operation_label": "時間微分の実行と全微分への書き換え",
+          "explanation": "phi(r) は時間 t に依存しないため時間偏微分の外に出し、T(t) は t のみの1変数関数であるため偏微分を常微分 dT(t)/dt に書き換える。",
+          "used_node_ids": [],
+          "sympy_check_hint": "diff(phi*T(t), t) == phi*diff(T(t), t)"
+        },
+        {
+          "step_id": "s3_1_4",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "i\\hbar\\phi(\\mathbf{r})\\frac{dT(t)}{dt} = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\big(\\phi(\\mathbf{r})T(t)\\big) ",
+          "to_latex": "i\\hbar\\phi(\\mathbf{r})\\frac{dT(t)}{dt} = T(t)\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r})",
+          "operation_label": "空間演算子の外への時間因子のくくり出し",
+          "explanation": "T(t) は空間座標 r に依存しないため、空間微分演算子およびポテンシャル V(r) の乗算の外へ T(t) をくくり出す。",
+          "used_node_ids": [],
           "sympy_check_hint": null
         },
         {
           "step_id": "s2_2",
-          "order": 3,
+          "order": 7,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
-          "from_latex": "\\frac{i\\hbar}{T(t)}\\frac{dT}{dt} = \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "from_latex": "i\\hbar\\phi(\\mathbf{r})\\frac{dT(t)}{dt} = T(t)\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r})",
+          "to_latex": "\\frac{i\\hbar}{T(t)}\\frac{dT(t)}{dt} = E,\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "operation_label": "変数分離と分離定数 E による2方程式への分割",
+          "explanation": "両辺を phi(r)T(t) で割って時間側と空間側に変数を分離し、独立変数への非依存性から共通の分離定数 E を導入して2つの方程式に分ける。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_1",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "i\\hbar\\phi(\\mathbf{r})\\frac{dT(t)}{dt} = T(t)\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r})",
+          "to_latex": "\\frac{i\\hbar}{T(t)}\\frac{dT(t)}{dt} = \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) ",
+          "operation_label": "両辺を空間因子と時間因子の積で除算",
+          "explanation": "phi(r) != 0 かつ T(t) != 0 の仮定のもとで両辺を phi(r)T(t) で割り、t のみの式を左辺、r のみの式を右辺へ分離する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 9,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\frac{i\\hbar}{T(t)}\\frac{dT(t)}{dt} = \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) ",
+          "to_latex": "\\frac{i\\hbar}{T(t)}\\frac{dT(t)}{dt} = \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "operation_label": "変数分離定数 E の導入",
+          "explanation": "左辺は t のみ、右辺は r のみの関数であり、独立変数 (r,t) の任意の値で恒等的に等しいため、両辺は r にも t にも依存しない定数 E に等しいとおく。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "\\frac{i\\hbar}{T(t)}\\frac{dT(t)}{dt} = \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "to_latex": "\\frac{i\\hbar}{T(t)}\\frac{dT(t)}{dt} = E,\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "operation_label": "時間方程式と空間方程式への分離",
+          "explanation": "連等式を時間因子 T(t) に関する常微分方程式と空間因子 phi(r) に関する偏微分方程式の2式に書き分ける。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_3",
+          "order": 11,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\frac{i\\hbar}{T(t)}\\frac{dT(t)}{dt} = E,\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "to_latex": "\\frac{T(t)}{T(0)} = e^{-iEt/\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "operation_label": "時間常微分方程式の整理と積分による指数解の導出",
+          "explanation": "時間方程式の係数を整理して時刻 0 から t まで積分し、両辺の指数関数をとることで時間因子を初期値との比として表す。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\frac{i\\hbar}{T(t)}\\frac{dT(t)}{dt} = E,\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "to_latex": "\\frac{1}{T(t)}\\frac{dT(t)}{dt} = \\frac{E}{i\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "operation_label": "時間方程式の両辺を非ゼロ定数 i*hbar で除算",
+          "explanation": "時間方程式の両辺を 0 でない定数 i*hbar で割り、左辺を対数微分の形に孤立させる。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\frac{1}{T(t)}\\frac{dT(t)}{dt} = \\frac{E}{i\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "to_latex": "\\frac{1}{T(t)}\\frac{dT(t)}{dt} = -\\frac{iE}{\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "operation_label": "虚数単位の分母有理化",
+          "explanation": "右辺の分母にある虚数単位 i に対して恒等式 1/i = -i を適用し、右辺を -iE/hbar と書き換える。",
+          "used_node_ids": [],
+          "sympy_check_hint": "E/(I*hbar) == -I*E/hbar"
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 14,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\frac{1}{T(t)}\\frac{dT(t)}{dt} = -\\frac{iE}{\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "to_latex": "\\ln\\frac{T(t)}{T(0)} = -\\frac{iE}{\\hbar}t,\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "operation_label": "時間区間 [0, t] における定積分の実行",
+          "explanation": "時間方程式の両辺を 0 から t まで定積分し、左辺に対数微分の基本定理を適用して ln(T(t)/T(0)) = -(iE/hbar)t を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": "integrate(-I*E/hbar, (tau, 0, t)) == -I*E*t/hbar"
+        },
+        {
+          "step_id": "s3_3_4",
+          "order": 15,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\ln\\frac{T(t)}{T(0)} = -\\frac{iE}{\\hbar}t,\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "to_latex": "\\frac{T(t)}{T(0)} = e^{-iEt/\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "operation_label": "両辺の指数関数適用による対数の消去",
+          "explanation": "両辺を指数関数 exp の肩に乗せることで左辺の自然対数を解消する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_4",
+          "order": 16,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "\\frac{T(t)}{T(0)} = e^{-iEt/\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
           "to_latex": "\\psi(\\mathbf{r},t) = \\phi(\\mathbf{r})e^{-iEt/\\hbar},\\qquad \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E\\phi(\\mathbf{r})",
-          "operation_label": "時間常微分方程式の積分とTISEの分離",
-          "explanation": "時間側の1階常微分方程式 i*hbar*dT/dt = E*T を解いて T(t) = exp(-iEt/hbar) を得ると同時に、空間側の時間非依存シュレーディンガー方程式を得る。",
-          "used_node_ids": [
-            "math.calc.m08_partial_total_diff"
-          ],
-          "sympy_check_hint": "dsolve(I*hbar*diff(T(t), t) - E*T(t), T(t))"
+          "operation_label": "定常状態波動関数の再構成とTISEの導出",
+          "explanation": "T(t) を求めて変数分離仮設へ代入し、規格化条件 T(0)=1 を適用して定常状態波動関数を得るとともに、空間方程式の両辺に phi(r) を掛けてTISEを導く。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_1",
+          "order": 17,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\frac{T(t)}{T(0)} = e^{-iEt/\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "to_latex": "T(t) = T(0)e^{-iEt/\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "operation_label": "時間方程式の両辺への初期値 T(0) の乗算",
+          "explanation": "時間側の式の両辺に T(0) を掛けて T(t) について明示的に解く。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_2",
+          "order": 18,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "T(t) = T(0)e^{-iEt/\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "to_latex": "\\psi(\\mathbf{r},t) = T(0)\\phi(\\mathbf{r})e^{-iEt/\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "operation_label": "変数分離仮設への時間因子 T(t) の代入・導入",
+          "explanation": "得られた T(t) = T(0)exp(-iEt/hbar) を変数分離の定義式 psi(r,t) = phi(r)T(t) に代入して波動関数を構成する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_3",
+          "order": 19,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\psi(\\mathbf{r},t) = T(0)\\phi(\\mathbf{r})e^{-iEt/\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "to_latex": "\\psi(\\mathbf{r},t) = \\phi(\\mathbf{r})e^{-iEt/\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "operation_label": "初期時間因子 T(0)=1 の規格化条件の適用",
+          "explanation": "定数因子 T(0) を空間関数 phi(r) に吸収する規格化仮定 T(0) = 1 を適用し、定常状態の標準形 psi(r,t) = phi(r)exp(-iEt/hbar) を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_4_4",
+          "order": 20,
+          "granularity_level": 3,
+          "parent_step_id": "s2_4",
+          "from_latex": "\\psi(\\mathbf{r},t) = \\phi(\\mathbf{r})e^{-iEt/\\hbar},\\qquad \\frac{1}{\\phi(\\mathbf{r})}\\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E",
+          "to_latex": "\\psi(\\mathbf{r},t) = \\phi(\\mathbf{r})e^{-iEt/\\hbar},\\qquad \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\phi(\\mathbf{r}) = E\\phi(\\mathbf{r})",
+          "operation_label": "空間方程式の両辺への空間関数 phi(r) の乗算",
+          "explanation": "空間方程式の両辺に phi(r) を掛けて分母を払い、時間非依存シュレーディンガー方程式（TISE）を導出する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-16T11:48:00.252988+00:00"
     },
     {
       "id": "deriv.qm.wm06_1",

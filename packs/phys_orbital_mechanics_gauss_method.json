@@ -262,9 +262,17 @@
         "phys.mech.p02_newton_second_law",
         "phys.mech.p17_universal_gravitation"
       ],
-      "required_math_node_ids": [],
+      "required_math_node_ids": [
+        "math.alg.real_commutative_law",
+        "math.alg.real_multiplication_associativity",
+        "math.linalg.vs01_vector_space_axioms"
+      ],
       "assumptions": [
-        "中心天体の質量 M に対して衛星・小天体の質量 m が十分に小さく (m ≪ M)、中心天体を慣性系の原点とみなせる（または相対座標で μ = G(M+m) とおく）。"
+        "中心天体の質量 M に対して衛星・小天体の質量 m が十分に小さく (m ≪ M)、中心天体を慣性系の原点とみなせる（または相対座標で μ = G(M+m) とおく）。",
+        "小天体の質量 m は時間に対して一定（dm/dt = 0）であり、厳密に正（m > 0、ゆえに m ≠ 0）である。",
+        "2天体間の距離 r = ||r|| は厳密に正（r > 0、衝突点 r = 0 を除く）であり、動径単位ベクトル e_r = r/r が定義できる。",
+        "位置ベクトル r(t) は時刻 t に関して2階微分可能である。",
+        "小天体に働く合力は中心天体からの万有引力のみであり、他の外力や摂動力は存在しない。"
       ],
       "steps": [
         {
@@ -272,46 +280,181 @@
           "order": 1,
           "granularity_level": 1,
           "parent_step_id": null,
-          "from_latex": "m\\ddot{\\mathbf{r}} = -\\frac{GMm}{r^2}\\mathbf{e}_r",
-          "to_latex": "\\ddot{\\mathbf{r}} = -\\frac{\\mu}{r^3}\\mathbf{r}\\quad (\\mu = GM)",
-          "operation_label": "運動方程式と万有引力の結合・規格化",
-          "explanation": "ニュートンの第2法則に万有引力の式を代入し、両辺を質量 m で割って単位ベクトル e_r = r/r を位置ベクトルで書き換える。",
+          "from_latex": "\\mathbf{F} = \\frac{d\\mathbf{p}}{dt} = m\\ddot{\\mathbf{r}},\\quad \\mathbf{F} = -\\frac{GMm}{r^2}\\mathbf{e}_r",
+          "to_latex": "\\ddot{\\mathbf{r}} = -\\frac{\\mu}{r^3}\\mathbf{r},\\quad \\mu = GM",
+          "operation_label": "運動方程式と万有引力の法則からの2体問題相対運動方程式の導出",
+          "explanation": "ニュートンの第2法則と万有引力の法則を等置し、動径単位ベクトルを位置ベクトルで表して分母をまとめた後、両辺を非ゼロの質量 m で割って重力定数 μ = GM を導入する。",
           "used_node_ids": [
-            "phys.mech.p02_newton_second_law",
-            "phys.mech.p17_universal_gravitation"
+            "math.alg.real_commutative_law",
+            "math.alg.real_multiplication_associativity",
+            "math.linalg.vs01_vector_space_axioms"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s2_equate_force",
+          "step_id": "s2_1",
           "order": 2,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
+          "from_latex": "\\mathbf{F} = \\frac{d\\mathbf{p}}{dt} = m\\ddot{\\mathbf{r}},\\quad \\mathbf{F} = -\\frac{GMm}{r^2}\\mathbf{e}_r",
+          "to_latex": "m\\ddot{\\mathbf{r}} = -\\frac{GMm}{r^2}\\mathbf{e}_r",
+          "operation_label": "運動の第2法則と万有引力の法則の等置",
+          "explanation": "質量一定の仮定のもとで運動の第2法則から加速度形を取り出し、万有引力ベクトルと等置する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_1",
+          "order": 3,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
+          "from_latex": "\\mathbf{F} = \\frac{d\\mathbf{p}}{dt} = m\\ddot{\\mathbf{r}},\\quad \\mathbf{F} = -\\frac{GMm}{r^2}\\mathbf{e}_r",
+          "to_latex": "\\mathbf{F} = m\\ddot{\\mathbf{r}},\\quad \\mathbf{F} = -\\frac{GMm}{r^2}\\mathbf{e}_r",
+          "operation_label": "質量一定の運動方程式を取り出す",
+          "explanation": "質量 m が時間に対して一定であることから、運動の第2法則の等式鎖のうち加速度を用いた表現 F = m d^2r/dt^2 を取り出す。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_1_2",
+          "order": 4,
+          "granularity_level": 3,
+          "parent_step_id": "s2_1",
           "from_latex": "\\mathbf{F} = m\\ddot{\\mathbf{r}},\\quad \\mathbf{F} = -\\frac{GMm}{r^2}\\mathbf{e}_r",
+          "to_latex": "m\\ddot{\\mathbf{r}} = -\\frac{GMm}{r^2}\\mathbf{e}_r",
+          "operation_label": "両式の右辺を等置する",
+          "explanation": "外力が万有引力のみであることから、同じ合力 F を表す2つの右辺どうしを等号で結ぶ。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s2_2",
+          "order": 5,
+          "granularity_level": 2,
+          "parent_step_id": "s1_overview",
+          "from_latex": "m\\ddot{\\mathbf{r}} = -\\frac{GMm}{r^2}\\mathbf{e}_r",
           "to_latex": "m\\ddot{\\mathbf{r}} = -\\frac{GMm}{r^3}\\mathbf{r}",
-          "operation_label": "万有引力ベクトルの代入",
-          "explanation": "動径単位ベクトル e_r = r / r を用いて万有引力を位置ベクトル r で表し、運動方程式の左辺に代入する。",
+          "operation_label": "動径単位ベクトルの展開と分母の整理",
+          "explanation": "動径単位ベクトルを位置ベクトルと距離の比で置き換え、スカラー係数と分母のべき乗を結合する。",
           "used_node_ids": [
-            "phys.mech.p02_newton_second_law",
-            "phys.mech.p17_universal_gravitation"
+            "math.alg.real_multiplication_associativity",
+            "math.linalg.vs01_vector_space_axioms"
           ],
           "sympy_check_hint": null
         },
         {
-          "step_id": "s3_define_mu",
-          "order": 3,
+          "step_id": "s3_2_1",
+          "order": 6,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "m\\ddot{\\mathbf{r}} = -\\frac{GMm}{r^2}\\mathbf{e}_r",
+          "to_latex": "m\\ddot{\\mathbf{r}} = -\\frac{GMm}{r^2}\\left(\\frac{\\mathbf{r}}{r}\\right)",
+          "operation_label": "動径単位ベクトルの定義を代入",
+          "explanation": "r > 0 のもとで動径単位ベクトルの定義 e_r = r / r を右辺に代入する。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_2",
+          "order": 7,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "m\\ddot{\\mathbf{r}} = -\\frac{GMm}{r^2}\\left(\\frac{\\mathbf{r}}{r}\\right)",
+          "to_latex": "m\\ddot{\\mathbf{r}} = \\left(-\\frac{GMm}{r^2}\\cdot\\frac{1}{r}\\right)\\mathbf{r}",
+          "operation_label": "スカラー倍の結合法則の適用",
+          "explanation": "r/r = (1/r)r に対し、ベクトル空間のスカラー倍の結合法則 α(βv) = (αβ)v を適用してスカラー係数を1つにまとめる。",
+          "used_node_ids": [
+            "math.linalg.vs01_vector_space_axioms"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_2_3",
+          "order": 8,
+          "granularity_level": 3,
+          "parent_step_id": "s2_2",
+          "from_latex": "m\\ddot{\\mathbf{r}} = \\left(-\\frac{GMm}{r^2}\\cdot\\frac{1}{r}\\right)\\mathbf{r}",
+          "to_latex": "m\\ddot{\\mathbf{r}} = -\\frac{GMm}{r^3}\\mathbf{r}",
+          "operation_label": "分母のべき乗を結合",
+          "explanation": "実数の乗法の結合法則により分母の r^2 と r の積を r^3 にまとめる。",
+          "used_node_ids": [
+            "math.alg.real_multiplication_associativity"
+          ],
+          "sympy_check_hint": "(-G*M*m/r**2)*(1/r) == -G*M*m/r**3"
+        },
+        {
+          "step_id": "s2_3",
+          "order": 9,
           "granularity_level": 2,
           "parent_step_id": "s1_overview",
           "from_latex": "m\\ddot{\\mathbf{r}} = -\\frac{GMm}{r^3}\\mathbf{r}",
-          "to_latex": "\\ddot{\\mathbf{r}} = -\\frac{\\mu}{r^3}\\mathbf{r}\\quad (\\mu \\equiv GM)",
+          "to_latex": "\\ddot{\\mathbf{r}} = -\\frac{\\mu}{r^3}\\mathbf{r},\\quad \\mu = GM",
           "operation_label": "質量 m の消去と重力定数 μ の導入",
-          "explanation": "両辺を m で割り、重力パラメータ μ = GM を定義することで2体問題の標準運動方程式を得る。",
+          "explanation": "両辺に 1/m を掛けて質量 m を約分し、重力定数 μ = GM を定義して代入する。",
           "used_node_ids": [
-            "phys.mech.p17_universal_gravitation"
+            "math.alg.real_commutative_law",
+            "math.alg.real_multiplication_associativity",
+            "math.linalg.vs01_vector_space_axioms"
           ],
           "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_1",
+          "order": 10,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "m\\ddot{\\mathbf{r}} = -\\frac{GMm}{r^3}\\mathbf{r}",
+          "to_latex": "\\frac{1}{m}(m\\ddot{\\mathbf{r}}) = \\frac{1}{m}\\left(-\\frac{GMm}{r^3}\\mathbf{r}\\right)",
+          "operation_label": "両辺に 1/m を掛ける",
+          "explanation": "小天体の質量が非ゼロ（m > 0）であるため、等式の両辺にスカラー 1/m を左から掛ける。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_2",
+          "order": 11,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\frac{1}{m}(m\\ddot{\\mathbf{r}}) = \\frac{1}{m}\\left(-\\frac{GMm}{r^3}\\mathbf{r}\\right)",
+          "to_latex": "\\left(\\frac{1}{m}\\cdot m\\right)\\ddot{\\mathbf{r}} = \\left(\\frac{1}{m}\\cdot\\left(-\\frac{GMm}{r^3}\\right)\\right)\\mathbf{r}",
+          "operation_label": "スカラー倍の結合法則の適用",
+          "explanation": "両辺に対してベクトル空間のスカラー倍の結合法則 α(βv) = (αβ)v を適用し、スカラー係数どうしを括弧内にまとめる。",
+          "used_node_ids": [
+            "math.linalg.vs01_vector_space_axioms"
+          ],
+          "sympy_check_hint": null
+        },
+        {
+          "step_id": "s3_3_3",
+          "order": 12,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\left(\\frac{1}{m}\\cdot m\\right)\\ddot{\\mathbf{r}} = \\left(\\frac{1}{m}\\cdot\\left(-\\frac{GMm}{r^3}\\right)\\right)\\mathbf{r}",
+          "to_latex": "\\ddot{\\mathbf{r}} = -\\frac{GM}{r^3}\\mathbf{r}",
+          "operation_label": "係数内の質量 m を約分し単位元を消去",
+          "explanation": "実数乗法の交換法則と結合法則を用いて (1/m)・m = 1 と約分し、ベクトル空間の単位スカラー倍 1v = v により左辺を簡約する。",
+          "used_node_ids": [
+            "math.alg.real_commutative_law",
+            "math.alg.real_multiplication_associativity",
+            "math.linalg.vs01_vector_space_axioms"
+          ],
+          "sympy_check_hint": "(1/m)*(-G*M*m/r**3) == -G*M/r**3"
+        },
+        {
+          "step_id": "s3_3_4",
+          "order": 13,
+          "granularity_level": 3,
+          "parent_step_id": "s2_3",
+          "from_latex": "\\ddot{\\mathbf{r}} = -\\frac{GM}{r^3}\\mathbf{r}",
+          "to_latex": "\\ddot{\\mathbf{r}} = -\\frac{\\mu}{r^3}\\mathbf{r},\\quad \\mu = GM",
+          "operation_label": "重力定数 μ = GM の定義と代入",
+          "explanation": "万有引力定数と中心天体質量の積を重力定数 μ = GM として定義し、分子の GM を μ で置き換えて目標式を得る。",
+          "used_node_ids": [],
+          "sympy_check_hint": null
         }
-      ]
+      ],
+      "rigor_version": 2,
+      "refined_at": "2026-12-16T11:53:13.022791+00:00"
     },
     {
       "id": "deriv.phys.orbit.g03_coplanarity",
